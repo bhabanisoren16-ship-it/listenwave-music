@@ -4,7 +4,7 @@
 
 create table if not exists public.profiles (
   id uuid primary key references auth.users (id) on delete cascade,
-  email text not null,
+  email text not null default '',
   full_name text not null default '',
   display_name text not null default '',
   preferred_platform text not null default 'android'
@@ -17,6 +17,19 @@ create table if not exists public.profiles (
   registered_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+-- Ensure Wave registration columns exist even if a starter public.profiles table already existed
+alter table public.profiles add column if not exists email text not null default '';
+alter table public.profiles add column if not exists full_name text not null default '';
+alter table public.profiles add column if not exists display_name text not null default '';
+alter table public.profiles add column if not exists preferred_platform text not null default 'android';
+alter table public.profiles add column if not exists device_model text not null default '';
+alter table public.profiles add column if not exists favorite_genres text[] not null default '{}';
+alter table public.profiles add column if not exists beta_tester boolean not null default false;
+alter table public.profiles add column if not exists newsletter_opt_in boolean not null default false;
+alter table public.profiles add column if not exists notes text not null default '';
+alter table public.profiles add column if not exists registered_at timestamptz not null default now();
+alter table public.profiles add column if not exists updated_at timestamptz not null default now();
 
 create table if not exists public.app_registrations (
   id uuid primary key default gen_random_uuid(),
