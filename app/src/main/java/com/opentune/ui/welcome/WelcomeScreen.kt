@@ -138,7 +138,7 @@ import androidx.compose.ui.unit.Dp
 
 /** The welcome's steps, in order. */
 internal enum class WelcomeStep {
-    LANGUAGE, ARTISTS, LOOK, SIGN_IN, COMMUNITY;
+    LANGUAGE, ARTISTS, LOOK, SIGN_IN;
 
     val previous: WelcomeStep? get() = entries.getOrNull(ordinal - 1)
 }
@@ -261,8 +261,7 @@ fun WelcomeScreen(
             }
             WelcomeStep.ARTISTS -> { follow(); step = WelcomeStep.LOOK }
             WelcomeStep.LOOK -> step = WelcomeStep.SIGN_IN
-            WelcomeStep.SIGN_IN -> if (AccountStore.signedIn.value) step = WelcomeStep.COMMUNITY else signingIn = true
-            WelcomeStep.COMMUNITY -> finish()
+            WelcomeStep.SIGN_IN -> if (AccountStore.signedIn.value) finish() else signingIn = true
         }
     }
 
@@ -271,8 +270,7 @@ fun WelcomeScreen(
             WelcomeStep.LANGUAGE -> next()
             WelcomeStep.ARTISTS -> step = WelcomeStep.LOOK
             WelcomeStep.LOOK -> step = WelcomeStep.SIGN_IN
-            WelcomeStep.SIGN_IN -> step = WelcomeStep.COMMUNITY
-            WelcomeStep.COMMUNITY -> finish()
+            WelcomeStep.SIGN_IN -> finish()
         }
     }
 
@@ -318,7 +316,7 @@ fun WelcomeScreen(
                             step = step,
                             picks = picks,
                             onContinue = ::next,
-                            onNotNow = { step = WelcomeStep.COMMUNITY },
+                            onNotNow = ::finish,
                         )
                     }
                 },
@@ -366,7 +364,6 @@ fun WelcomeScreen(
                             )
                             WelcomeStep.LOOK -> LookStep(picks)
                             WelcomeStep.SIGN_IN -> SignInStep()
-                            WelcomeStep.COMMUNITY -> CommunityStep(ui.reduceAnimation)
                         }
                     }
                 }
@@ -376,7 +373,7 @@ fun WelcomeScreen(
                     // The app's own sign-in page. Its back arrow lands here too; a session moves on.
                     LoginScreen(onDone = {
                         signingIn = false
-                        if (AccountStore.signedIn.value) step = WelcomeStep.COMMUNITY
+                        if (AccountStore.signedIn.value) finish()
                     })
                 }
             }
@@ -404,7 +401,7 @@ private fun BoxScope.WelcomeTopBar(step: WelcomeStep, onBack: () -> Unit, onSkip
         }
         StepDots(step, reduceMotion, Modifier.align(Alignment.Center))
         // The look and the sign-in have their own way on in the bar below.
-        val skippable = step == WelcomeStep.LANGUAGE || step == WelcomeStep.ARTISTS || step == WelcomeStep.COMMUNITY
+        val skippable = step == WelcomeStep.LANGUAGE || step == WelcomeStep.ARTISTS
         AnimatedVisibility(skippable, Modifier.align(Alignment.CenterEnd), enter = fadeIn(), exit = fadeOut()) {
             Surface(
                 onClick = onSkip,
@@ -464,8 +461,7 @@ private fun BoxScope.WelcomeBottomBar(step: WelcomeStep, picks: List<ExploreFeed
                 else -> com.opentune.i18n.Tr.f("Done · {0} artists", picked)
             }
             WelcomeStep.LOOK -> "Continue"
-            WelcomeStep.SIGN_IN -> if (signedIn) "Continue" else "Sign in to YouTube Music"
-            WelcomeStep.COMMUNITY -> "Start listening"
+            WelcomeStep.SIGN_IN -> if (signedIn) "Start listening" else "Sign in to YouTube Music"
         }
         Button(
             onClick = onContinue,
