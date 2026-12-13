@@ -109,6 +109,9 @@ fun LoginScreen(onDone: () -> Unit) {
                     visibility = android.view.View.INVISIBLE
                     settings.javaScriptEnabled = true
                     settings.domStorageEnabled = true
+                    settings.allowFileAccess = false
+                    settings.allowContentAccess = false
+                    settings.mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW
                     CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
                     // Some phones are sent back to YouTube's own site (m.youtube.com) rather than
                     // YouTube Music once signed in, and the screen sat on YouTube's home page. The
@@ -137,6 +140,11 @@ fun LoginScreen(onDone: () -> Unit) {
                         main.post { leave() }
                     }
                     webViewClient = object : WebViewClient() {
+                        override fun shouldOverrideUrlLoading(view: WebView, request: android.webkit.WebResourceRequest): Boolean {
+                            val scheme = request.url.scheme?.lowercase()
+                            return scheme != "https" && scheme != "http"
+                        }
+
                         override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) {
                             if (!gone.get()) { loading = true; pageAddress = addressLabel(url); view.visibility = android.view.View.VISIBLE }
                         }

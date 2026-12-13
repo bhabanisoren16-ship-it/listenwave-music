@@ -117,6 +117,8 @@ class SpotifyConnectActivity : ComponentActivity() {
         setBackgroundColor(Color.WHITE)
         settings.javaScriptEnabled = true
         settings.domStorageEnabled = true
+        settings.allowFileAccess = false
+        settings.allowContentAccess = false
         settings.javaScriptCanOpenWindowsAutomatically = true
         settings.setSupportMultipleWindows(true)
         settings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
@@ -131,7 +133,7 @@ class SpotifyConnectActivity : ComponentActivity() {
     private inner class Client : WebViewClient() {
         override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
             // Sign-in stays in here; app links (intent://, spotify:) go nowhere.
-            val scheme = request.url.scheme
+            val scheme = request.url.scheme?.lowercase()
             return scheme != "https" && scheme != "http"
         }
 

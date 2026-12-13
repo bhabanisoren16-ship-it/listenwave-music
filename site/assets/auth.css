@@ -312,6 +312,15 @@
   }
 }
 
+.card-sub-tight {
+  margin-bottom: 0;
+}
+
+.footer-tag {
+  margin-top: 12px;
+  max-width: 34ch;
+}
+
 .auth-nav-pill {
   padding: 8px 14px;
   border-radius: 999px;

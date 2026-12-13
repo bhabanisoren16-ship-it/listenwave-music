@@ -145,6 +145,9 @@ private fun DiscordWebPageView(
                 visibility = android.view.View.INVISIBLE
                 settings.javaScriptEnabled = true
                 settings.domStorageEnabled = true
+                settings.allowFileAccess = false
+                settings.allowContentAccess = false
+                settings.mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW
                 // Discord's mobile/WebView entry point can render an empty app shell.
                 // Use its browser layout on every OEM, preserving this WebView's Chromium version.
                 settings.userAgentString = discordBrowserUserAgent(settings.userAgentString)
@@ -501,6 +504,10 @@ private fun CaptchaView(asked: DiscordLogin.Step.Captcha, modifier: Modifier, on
             WebView(context).apply {
                 settings.javaScriptEnabled = true
                 settings.domStorageEnabled = true
+                settings.allowFileAccess = false
+                settings.allowContentAccess = false
+                settings.mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW
+                // Discord's mobile/WebView entry point can render an empty app shell.
                 setBackgroundColor(android.graphics.Color.TRANSPARENT)
                 addJavascriptInterface(object {
                     @android.webkit.JavascriptInterface fun solved(key: String) { main.post { onSolved(key) } }
@@ -510,7 +517,10 @@ private fun CaptchaView(asked: DiscordLogin.Step.Captcha, modifier: Modifier, on
                     override fun shouldOverrideUrlLoading(view: WebView, request: android.webkit.WebResourceRequest): Boolean {
                         // The puzzle's own frames load as they like; a link it opens in the page (its terms) goes outside.
                         if (!request.isForMainFrame) return false
-                        runCatching { context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, request.url)) }
+                        val scheme = request.url.scheme?.lowercase()
+                        if (scheme == "https" || scheme == "http") {
+                            runCatching { context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, request.url)) }
+                        }
                         return true
                     }
                 }

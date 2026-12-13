@@ -3,12 +3,35 @@ import { createClient } from '@supabase/supabase-js';
 const DEFAULT_SUPABASE_URL = 'https://jfcszjyhlykswgpgrwsv.supabase.co';
 const DEFAULT_SUPABASE_KEY = 'sb_publishable_-1vZlcrLdKNOoSREbORZ1w_It0Qn_P0';
 const ALLOWED_PLATFORMS = new Set(['android', 'android_tv', 'windows', 'macos', 'linux', 'other']);
+const MAX_JSON_BODY_BYTES = 16_384;
+const ALLOWED_ORIGINS = new Set(['https://add-free-music.vercel.app']);
 
 function sendJson(res, statusCode, body) {
   res.statusCode = statusCode;
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
   res.setHeader('Cache-Control', 'no-store');
+  res.setHeader('Pragma', 'no-cache');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'no-referrer');
   res.end(JSON.stringify(body));
+}
+
+function isTrustedOrigin(req) {
+  const origin = req.headers?.origin || req.headers?.Origin;
+  if (!origin) return true;
+  if (typeof origin !== 'string') return false;
+  if (ALLOWED_ORIGINS.has(origin)) return true;
+  try {
+    const parsed = new URL(origin);
+    if (parsed.protocol === 'http:' && (parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1')) {
+      return true;
+    }
+    const host = req.headers?.host;
+    return Boolean(host && parsed.protocol === 'https:' && parsed.host === host);
+  } catch {
+    return false;
+  }
 }
 
 function extractBearerToken(req) {
@@ -64,6 +87,10 @@ export function createMeHandler(deps = {}) {
       return sendJson(res, 405, { error: 'Method not allowed' });
     }
 
+    if (req.method === 'PUT' && !isTrustedOrigin(req)) {
+      return sendJson(res, 403, { error: 'Cross-origin mutation rejected' });
+    }
+
     const token = extractBearerToken(req);
     if (!token) {
       return sendJson(res, 401, { error: 'Missing Bearer access token' });
@@ -104,11 +131,16 @@ export function createMeHandler(deps = {}) {
 
     let body = req.body;
     if (typeof body === 'string') {
+      if (Buffer.byteLength(body, 'utf8') > MAX_JSON_BODY_BYTES) {
+        return sendJson(res, 413, { error: 'Request payload too large' });
+      }
       try {
         body = JSON.parse(body);
       } catch {
         return sendJson(res, 400, { error: 'Malformed JSON body' });
       }
+    } else if (body && Buffer.byteLength(JSON.stringify(body), 'utf8') > MAX_JSON_BODY_BYTES) {
+      return sendJson(res, 413, { error: 'Request payload too large' });
     }
 
     const parsed = sanitizeProfileInput(body);
@@ -127,7 +159,12 @@ export function createMeHandler(deps = {}) {
       .single();
 
     if (error) {
-      return sendJson(res, 400, { error: error.message || 'Failed to save profile' });
+      const schemaMissing = error.code === '42P01' || error.code === 'PGRST205';
+      return sendJson(
+        res,
+        schemaMissing ? 503 : 400,
+        { error: schemaMissing ? 'Database migration pending' : 'Unable to save profile' },
+      );
     }
 
     return sendJson(res, 200, { authenticated: true, profile: data });

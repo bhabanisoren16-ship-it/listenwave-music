@@ -143,4 +143,41 @@ describe('/api/me protected handler', () => {
     assert.equal(validRes.json().profile.full_name, 'Alex Rivera');
     assert.deepEqual(validRes.json().profile.favorite_genres, ['Jazz', 'Indie']);
   });
+
+  it('enforces same-origin on PUT, rejects oversized payloads, and sets security headers', async () => {
+    const handler = createMeHandler({
+      createScopedClient: () => ({
+        auth: {
+          async getUser() {
+            return { data: { user: { id: 'user-123', email: 'alex@example.com' } }, error: null };
+          },
+        },
+      }),
+    });
+
+    const evilRes = mockRes();
+    await handler(
+      {
+        method: 'PUT',
+        headers: { origin: 'https://evil.example', authorization: 'Bearer valid-jwt' },
+        body: { full_name: 'Hacker' },
+      },
+      evilRes,
+    );
+    assert.equal(evilRes.statusCode, 403);
+    assert.equal(evilRes.headers['x-content-type-options'], 'nosniff');
+    assert.equal(evilRes.headers['x-frame-options'], 'DENY');
+    assert.equal(evilRes.headers['referrer-policy'], 'no-referrer');
+
+    const bigRes = mockRes();
+    await handler(
+      {
+        method: 'PUT',
+        headers: { origin: 'https://add-free-music.vercel.app', authorization: 'Bearer valid-jwt' },
+        body: { notes: 'a'.repeat(20_000) },
+      },
+      bigRes,
+    );
+    assert.equal(bigRes.statusCode, 413);
+  });
 });

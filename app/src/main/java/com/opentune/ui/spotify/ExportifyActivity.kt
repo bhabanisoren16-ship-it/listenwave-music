@@ -104,7 +104,7 @@ class ExportifyActivity : ComponentActivity() {
             isIndeterminate = true
             visibility = View.GONE
         }
-        web = newWebView()
+        web = newWebView(exposeBridge = true)
         val frame = FrameLayout(this).apply { addView(web) }
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -145,11 +145,13 @@ class ExportifyActivity : ComponentActivity() {
     }
 
     @SuppressLint("SetJavaScriptEnabled", "JavascriptInterface")
-    private fun newWebView(): WebView = WebView(this).apply {
+    private fun newWebView(exposeBridge: Boolean = false): WebView = WebView(this).apply {
         setBackgroundColor(Color.rgb(0x12, 0x12, 0x12))
         settings.javaScriptEnabled = true
         settings.domStorageEnabled = true
         settings.databaseEnabled = true
+        settings.allowFileAccess = false
+        settings.allowContentAccess = false
         settings.javaScriptCanOpenWindowsAutomatically = true
         settings.setSupportMultipleWindows(true)
         settings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
@@ -157,13 +159,15 @@ class ExportifyActivity : ComponentActivity() {
         settings.userAgentString = settings.userAgentString.replace("; wv", "").replace(Regex("""Version/\d+\.\d+ """), "")
         CookieManager.getInstance().setAcceptCookie(true)
         CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
-        addJavascriptInterface(Bridge(), "OpenTuneExport")
+        if (exposeBridge) {
+            addJavascriptInterface(Bridge(), "OpenTuneExport")
+        }
         webViewClient = Client()
         webChromeClient = Chrome()
         setDownloadListener { url, _, disposition, mime, _ ->
             val name = URLUtil.guessFileName(url, disposition, mime)
             if (url.startsWith("blob:") || url.startsWith("data:")) {
-                evaluateJavascript("window.__openTuneRead && window.__openTuneRead(${quote(url)}, ${quote(name)})", null)
+                evaluateJavascript("window.__openTuneRead && window.__openTuneRead(${org.json.JSONObject.quote(url)}, ${org.json.JSONObject.quote(name)})", null)
             }
         }
     }
@@ -171,7 +175,7 @@ class ExportifyActivity : ComponentActivity() {
     private inner class Client : WebViewClient() {
         override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
             // Exportify and Spotify's login stay in here; app links (intent://, spotify:) go nowhere.
-            val scheme = request.url.scheme
+            val scheme = request.url.scheme?.lowercase()
             return scheme != "https" && scheme != "http"
         }
 
@@ -208,7 +212,7 @@ class ExportifyActivity : ComponentActivity() {
 
         /** Facebook and Apple sign-in open a window; it gets its own WebView over the page until it closes. */
         override fun onCreateWindow(view: WebView, isDialog: Boolean, isUserGesture: Boolean, resultMsg: Message): Boolean {
-            val child = newWebView()
+            val child = newWebView(exposeBridge = false)
             popup = child
             (web.parent as FrameLayout).addView(child)
             (resultMsg.obj as WebView.WebViewTransport).webView = child
@@ -231,7 +235,13 @@ class ExportifyActivity : ComponentActivity() {
     private inner class Bridge {
         @JavascriptInterface
         fun receive(fileName: String, dataUrl: String) {
-            runOnUiThread { caught(fileName, dataUrl) }
+            runOnUiThread {
+                val activeUrl = web?.url
+                if (activeUrl == null || !activeUrl.startsWith(EXPORTIFY) || dataUrl.length > MAX_DATA_URL_CHARS) {
+                    return@runOnUiThread
+                }
+                caught(fileName, dataUrl)
+            }
         }
     }
 
@@ -258,8 +268,7 @@ class ExportifyActivity : ComponentActivity() {
     companion object {
         private const val TAG = "Exportify"
         const val EXPORTIFY = "https://exportify.app"
-
-        private fun quote(s: String) = "'" + s.replace("\\", "\\\\").replace("'", "\\'") + "'"
+        private const val MAX_DATA_URL_CHARS = 16_000_000
 
         /**
          * Exportify saves files the FileSaver.js way: a link with a download
