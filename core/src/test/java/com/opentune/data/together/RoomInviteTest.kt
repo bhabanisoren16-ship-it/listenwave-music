@@ -15,8 +15,8 @@ class RoomInviteTest {
     }
     @Test fun refusesUnrelatedHostsPathsAndPartialCodes() {
         assertNull(RoomCode.parse("https://evil.test/together/${code.raw}"))
-        assertNull(RoomCode.parse("https://justshivv.github.io.evil.test/Opentune/together/#code=${code.raw}"))
-        assertNull(RoomCode.parse("https://justshivv.github.io/Other/together/#code=${code.raw}"))
+        assertNull(RoomCode.parse("https://add-free-music.vercel.app.evil.test/together/#code=${code.raw}"))
+        assertNull(RoomCode.parse("https://add-free-music.vercel.app/Other/together/#code=${code.raw}"))
         assertNull(RoomCode.parse("${code.appLink}AAAA"))
         assertNull(RoomCode.parse("https://add-free-music.vercel.app/together/"))
     }
