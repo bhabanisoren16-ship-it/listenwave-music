@@ -44,3 +44,4 @@ website-reports/
 # Excluded GitHub workflows and Vercel link metadata
 .github/workflows/
 .vercel
+.env*
