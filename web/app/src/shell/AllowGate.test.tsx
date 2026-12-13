@@ -8,12 +8,14 @@ import type { HostAccess } from '@/extension/useHostAccess';
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 const state = vi.hoisted(() => ({
+  desktop: false,
   extension: { state: 'missing' } as ExtensionStatus,
   lyrics: 'unavailable' as HostAccess,
   requestLyrics: vi.fn(),
   allowSources: vi.fn(() => Promise.resolve()),
 }));
 
+vi.mock('@/desktop/desktop', () => ({ get isDesktop() { return state.desktop; } }));
 vi.mock('@/lib/platform', () => ({ isMobileBrowser: () => false }));
 vi.mock('@/extension/useExtension', () => ({ useExtension: () => state.extension, recheckExtension: () => undefined }));
 vi.mock('@/extension/useHostAccess', () => ({
@@ -61,10 +63,10 @@ const present: ExtensionStatus = {
   extension: { info: { version: '0.5.0', browser: 'chromium', capabilities: [] } } as never,
 };
 const button = (label: string) => [...document.querySelectorAll('button')].find((b) => b.textContent?.trim() === label);
-const steps = () => [...document.querySelectorAll('[data-step-state]')].map((s) => s.getAttribute('data-step-state'));
 
 beforeEach(() => {
   localStorage.clear();
+  state.desktop = false;
   state.extension = { state: 'missing' };
   state.lyrics = 'unavailable';
   useAddons.setState({ locked: ['a1'] });
@@ -75,55 +77,17 @@ afterEach(() => {
   document.body.innerHTML = '';
 });
 
-it('locks the player until the extension is installed', async () => {
-  await render();
-  expect(document.querySelector('[role="dialog"]')).toBeTruthy();
-  expect(locked).toBe(true);
-  expect(steps()).toEqual(['todo', 'waiting', 'waiting']);
-  // The download for this browser is right there.
-  expect(document.querySelector('a[download]')).toBeTruthy();
-});
-
-it('asks for the lyric and add-on hosts once the extension is in', async () => {
-  await render();
-  state.extension = present;
-  state.lyrics = 'needed';
-  await rerender();
-  expect(steps()).toEqual(['done', 'todo', 'todo']);
-  expect(locked).toBe(true);
-  act(() => button('Allow')!.click());
-  expect(state.requestLyrics).toHaveBeenCalled();
-  await act(async () => button('Allow')!.click());
-  expect(state.allowSources).toHaveBeenCalledWith([expect.objectContaining({ id: 'a1' })]);
-});
-
-it('unlocks once everything is allowed, and stays out of the way next time', async () => {
-  await render();
-  state.extension = present;
-  state.lyrics = 'granted';
-  await act(async () => useAddons.setState({ locked: [] }));
-  await rerender();
-  expect(steps()).toEqual(['done', 'done', 'done']);
-  expect(locked).toBe(false);
-  act(() => button('Start Listening')!.click());
-  expect(document.querySelector('[role="dialog"]')).toBeNull();
-  expect(localStorage.getItem('opentune:allow-gate-done')).toBe('1');
-
-  // A later visit with everything still allowed never shows it.
-  act(() => root?.unmount());
+it('opens the web player directly without a setup popup when the extension is missing', async () => {
   await render();
   expect(document.querySelector('[role="dialog"]')).toBeNull();
   expect(locked).toBe(false);
 });
 
-it('comes back if a host is no longer allowed', async () => {
-  localStorage.setItem('opentune:allow-gate-done', '1');
-  state.extension = present;
-  state.lyrics = 'needed';
-  useAddons.setState({ locked: [] });
+it('stays unlocked while checking the extension for a first-time visitor', async () => {
+  state.extension = { state: 'checking', seenBefore: false };
   await render();
-  expect(document.querySelector('[role="dialog"]')).toBeTruthy();
-  expect(locked).toBe(true);
+  expect(document.querySelector('[role="dialog"]')).toBeNull();
+  expect(locked).toBe(false);
 });
 
 it('stays out of the way while an extension seen here before wakes, with a quiet note after a moment', async () => {
@@ -138,7 +102,6 @@ it('stays out of the way while an extension seen here before wakes, with a quiet
       await vi.advanceTimersByTimeAsync(1600);
     });
     expect(document.querySelector('[data-extension-hint="connecting"]')?.textContent).toContain('Connecting to the Wave extension');
-    // It answers: the note goes, and no popup ever showed.
     state.extension = present;
     state.lyrics = 'granted';
     await act(async () => useAddons.setState({ locked: [] }));
@@ -149,7 +112,7 @@ it('stays out of the way while an extension seen here before wakes, with a quiet
   }
 });
 
-it('says the extension isn’t responding, rather than "install it", when one seen before stays silent', async () => {
+it('says the extension isn’t responding, rather than locking the player, when one seen before stays silent', async () => {
   localStorage.setItem('opentune:allow-gate-done', '1');
   state.extension = { state: 'missing', seenBefore: true };
   await render();
@@ -158,20 +121,12 @@ it('says the extension isn’t responding, rather than "install it", when one se
   const note = document.querySelector('[data-extension-hint="silent"]');
   expect(note?.textContent).toContain('isn’t responding');
   expect(button('Try Again')).toBeTruthy();
-  // A slow extension doesn't undo the setup someone finished.
-  expect(localStorage.getItem('opentune:allow-gate-done')).toBe('1');
 });
 
-it('shows a first-time visitor the setup popup at once, while it looks', async () => {
-  state.extension = { state: 'checking', seenBefore: false };
+it('still prompts on desktop when an add-on host needs permission', async () => {
+  state.desktop = true;
+  state.extension = present;
   await render();
   expect(document.querySelector('[role="dialog"]')).toBeTruthy();
-  expect(steps()[0]).toBe('checking');
-});
-
-it('says plainly when the installed extension is too old for this page', async () => {
-  state.extension = { state: 'missing', seenBefore: true, refused: { code: 'protocol', message: 'speaks 2' } };
-  await render();
-  expect(document.querySelector('[role="dialog"]')?.textContent).toContain('too old for this page');
-  expect(document.querySelector('a[download]')).toBeTruthy();
+  expect(locked).toBe(true);
 });

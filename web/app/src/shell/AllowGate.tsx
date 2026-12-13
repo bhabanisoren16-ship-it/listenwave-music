@@ -67,10 +67,10 @@ function useAddonAccess(present: boolean) {
 }
 
 /**
- * The web player's first-run popup: install the OpenTune extension, then let it
- * reach the lyric providers and the audio add-ons' hosts. The player behind it
- * is locked until all three are done. Phones skip it: their browsers can't run
- * the extension, and the shell already points them at the app.
+ * On desktop, asks once to allow any audio add-ons whose hosts aren't granted yet.
+ * Browser visitors aren't gated behind the "Set up the web player" extension popup
+ * so the web player opens directly (non-blocking extension status hints still show
+ * if a previously connected extension is waking or unresponsive).
  */
 export function useAllowGate(): { locked: boolean; gate: ReactNode } {
   const extension = useExtension();
@@ -100,9 +100,9 @@ export function useAllowGate(): { locked: boolean; gate: ReactNode } {
   const addonsStep: StepState = !present ? 'waiting' : !addons.checked ? 'checking' : addons.waiting.length ? 'todo' : 'done';
   const steps = [extensionStep, lyricsStep, addonsStep];
   const allDone = steps.every((s) => s === 'done');
-  // Someone who has been through it before isn't shown it while the checks run, only if one fails.
-  // In the desktop app the window is the player: the popup is only for add-on hosts still to allow.
-  const needed = isDesktop ? addonsStep === 'todo' : mobile || quiet ? false : steps.includes('todo') || (!rememberedDone() && !allDone);
+  // Browser visitors open the player directly without the blocking extension setup modal;
+  // in the desktop app, prompt only when an audio add-on host still needs permission.
+  const needed = isDesktop ? addonsStep === 'todo' : false;
 
   // Once open it stays open until "Start Listening", so the last step's tick is seen.
   const [open, setOpen] = useState(false);
