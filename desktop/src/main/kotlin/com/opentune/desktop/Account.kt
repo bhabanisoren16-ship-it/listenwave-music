@@ -130,7 +130,7 @@ private fun SignInWithPhone(onClose: () -> Unit) {
             // through the Discord app on this computer, which needs no token.
             val current = withContext(Dispatchers.IO) { PairingReceiver(take = setOf(PairingExtras.LASTFM)) }
             receiver = current
-            status = "On your phone, open Wave, go to Settings, then Link a device, then Computer, and scan this code. Approve it on the phone, where you can sign this computer in to Last.fm too. Both must be on the same network; the code lasts two minutes. This computer is at ${current.offer.host}."
+            status = "On your phone, open Waves, go to Settings, then Link a device, then Computer, and scan this code. Approve it on the phone, where you can sign this computer in to Last.fm too. Both must be on the same network; the code lasts two minutes. This computer is at ${current.offer.host}."
             var lastFm = false
             withContext(Dispatchers.IO) {
                 current.receive(extras = { shared ->
@@ -151,7 +151,7 @@ private fun SignInWithPhone(onClose: () -> Unit) {
                 PairingFailed.Reason.BAD_SESSION -> "A phone reached this computer, but its YouTube Music sign-in wasn't complete. Sign out and in again on the phone, then make a new code."
                 PairingFailed.Reason.TOO_MANY_TRIES -> "Too many connections that weren't your phone. The code was closed to be safe. Make a new one."
                 PairingFailed.Reason.STOPPED -> "The code was closed. Make a new one."
-                else -> "No phone reached this computer in two minutes. Make a new code. If the phone said it couldn't reach the computer, connect both to the same network, and allow Wave through this computer's firewall for private networks."
+                else -> "No phone reached this computer in two minutes. Make a new code. If the phone said it couldn't reach the computer, connect both to the same network, and allow Waves through this computer's firewall for private networks."
             }
         } finally {
             receiver?.close(); receiver = null

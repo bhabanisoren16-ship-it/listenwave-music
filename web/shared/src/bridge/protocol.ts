@@ -88,7 +88,7 @@ export interface YtAccount {
 export interface YtAuthState {
   /** The browser holds a YouTube session (a SAPISID cookie). */
   browserSignedIn: boolean;
-  /** The user lets OpenTune use it; "Disconnect" turns this off without signing out of Google. */
+  /** The user lets Waves use it; "Disconnect" turns this off without signing out of Google. */
   connected: boolean;
   /** True when signed-in requests will be made: signed in, connected, and a channel chosen. */
   signedIn: boolean;
@@ -107,7 +107,7 @@ export interface YtAuthState {
   retryAfterMs?: number | null;
 }
 
-/** The browser's open.spotify.com session, as OpenTune may use it (prompt §7.1). Names only, never tokens. */
+/** The browser's open.spotify.com session, as Waves may use it (prompt §7.1). Names only, never tokens. */
 export interface SpotifyAuthState {
   /** The browser holds a Spotify session (an `sp_dc` cookie). */
   browserSignedIn: boolean;
@@ -166,7 +166,7 @@ export interface DiscordPresenceOptions {
   status: 'online' | 'idle' | 'dnd' | 'invisible';
   /** Lead with the song title rather than the artist in member lists. */
   useDetails: boolean;
-  /** Replaces "OpenTune" after "Listening to"; empty keeps it. */
+  /** Replaces "Waves" after "Listening to"; empty keeps it. */
   activityName: string;
   button1Text: string;
   button1Visible: boolean;
@@ -206,14 +206,14 @@ export interface VaultInfo {
 export interface LastFmState {
   /** Whether there's a Last.fm application to sign in with: this build's own, or the listener's key and secret. */
   canSignIn: boolean;
-  /** Whether this build carries Wave's own Last.fm application. */
+  /** Whether this build carries Waves' own Last.fm application. */
   buildHasKeys: boolean;
   /** The listener's own application's API key (not its secret), or empty. */
   ownKey: string;
   signedIn: boolean;
   user: string | null;
   scrobbling: boolean;
-  /** Waiting for the listener to allow Wave on last.fm, in their browser. */
+  /** Waiting for the listener to allow Waves on last.fm, in their browser. */
   waiting: boolean;
   /** Scrobbles kept until Last.fm takes them. */
   queued: number;
@@ -276,7 +276,7 @@ export type TelegramStep =
   | { step: 'password'; hint: string }
   /** Scan [link] (tg://login?token=…) as a QR code in Telegram on a phone that's signed in. */
   | { step: 'qr'; link: string }
-  /** The number has no Telegram account; Wave doesn't make one. */
+  /** The number has no Telegram account; Waves doesn't make one. */
   | { step: 'no-account' }
   /** Telegram wants a step only its own apps can take (an email address, a purchase). */
   | { step: 'finish-in-telegram' }
@@ -509,7 +509,7 @@ export interface BridgeMethods {
   'lastfm.cancelSignIn': { params: Record<string, never>; result: LastFmState };
   'lastfm.signOut': { params: Record<string, never>; result: LastFmState };
   'lastfm.setScrobbling': { params: { enabled: boolean }; result: LastFmState };
-  /** The listener's own Last.fm application, for a build without Wave's; empty strings forget it. */
+  /** The listener's own Last.fm application, for a build without Waves'; empty strings forget it. */
   'lastfm.setKeys': { params: { apiKey: string; secret: string }; result: LastFmState };
   /** A song started playing. */
   'lastfm.nowPlaying': { params: { track: LastFmTrack }; result: Record<string, never> };

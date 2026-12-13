@@ -1,12 +1,12 @@
 {
   "name": "@opentune/desktop",
-  "productName": "Wave",
-  "description": "Wave for Windows, macOS and Linux: the web player in its own window, with the extension's work done by the app itself.",
+  "productName": "Waves",
+  "description": "Waves for Windows, macOS and Linux: the web player in its own window, with the extension's work done by the app itself.",
   "version": "1.1.0",
   "private": true,
   "type": "module",
   "main": "dist/main/index.cjs",
-  "author": "Wave",
+  "author": "Waves",
   "license": "GPL-3.0-only",
   "homepage": "https://github.com/justshivv/Opentune",
   "scripts": {
@@ -33,8 +33,8 @@
   },
   "build": {
     "appId": "com.opentune.wave",
-    "productName": "Wave",
-    "copyright": "Wave contributors, GPL-3.0",
+    "productName": "Waves",
+    "copyright": "Waves contributors, GPL-3.0",
     "directories": {
       "output": "release",
       "buildResources": "build"
@@ -53,7 +53,7 @@
     "electronLanguages": [
       "en-US"
     ],
-    "artifactName": "Wave-${version}-${os}-${arch}.${ext}",
+    "artifactName": "Waves-${version}-${os}-${arch}.${ext}",
     "mac": {
       "category": "public.app-category.music",
       "icon": "build/icon.icns",
@@ -84,7 +84,7 @@
       "oneClick": false,
       "perMachine": false,
       "allowToChangeInstallationDirectory": true,
-      "shortcutName": "Wave"
+      "shortcutName": "Waves"
     },
     "linux": {
       "icon": "build/icon.png",
@@ -95,7 +95,7 @@
       ],
       "synopsis": "Music from YouTube Music, with lyrics and lossless add-ons",
       "executableName": "wave",
-      "maintainer": "Wave <78946189+justshivv@users.noreply.github.com>"
+      "maintainer": "Waves <78946189+justshivv@users.noreply.github.com>"
     },
     "deb": {
       "depends": [

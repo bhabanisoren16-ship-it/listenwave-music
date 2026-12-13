@@ -54,7 +54,7 @@ internal fun keyColour(): Color = readableKey(railAccent(), darkTheme())
 @Composable
 internal fun selectedFill(): Color = Ink.selected
 
-/** OpenTune's mark, the wave alone without its tile, in [tint], as the web's sidebar and player show it bare. */
+/** Waves' mark, the wave alone without its tile, in [tint], as the web's sidebar and player show it bare. */
 @Composable
 internal fun LogoMark(size: Dp, tint: Color, modifier: Modifier = Modifier) {
     // The wave is wider than tall; fitted into a square box it sits in the middle, as the web's does.

@@ -13,7 +13,7 @@ data class AudioAddon(val key: String, val base: String, val manifest: AddonMani
                       val ownerOff: Boolean = false)
 /**
  * The Monochrome source OpenTune used to offer: the built-in module and the "Add Monochrome" shortcut both
- * saved OpenTune's own service at /monochrome/ (or its root serving that manifest). It is no longer
+ * saved Waves' own service at /monochrome/ (or its root serving that manifest). It is no longer
  * offered, so a saved one is dropped and songs play from the remaining sources. A listener's own
  * server is kept, whatever its manifest says.
  */
@@ -52,7 +52,7 @@ object AddonStore {
     }
     @Synchronized fun add(base: String, manifest: AddonManifest) {
         val normalized = AddonProtocol.normalize(base)
-        require(!RetiredSources.matches(AudioAddon("", normalized, manifest))) { "Wave no longer offers this source." }
+        require(!RetiredSources.matches(AudioAddon("", normalized, manifest))) { "Waves no longer offers this source." }
         // A source is its manifest id, not its address: a fresh personal link for a source
         // that is already installed updates that entry's address instead of adding a
         // second copy of the same source.

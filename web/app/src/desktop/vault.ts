@@ -51,8 +51,8 @@ export function vaultText(info: VaultInfo | null): string | null {
     case 'plain':
       return 'No keyring: sign-ins are kept in a file only your user can read.';
     case 'session':
-      return 'No keyring: sign-ins last until Wave quits.';
+      return 'No keyring: sign-ins last until Waves quits.';
     case 'undecided':
-      return 'No keyring: sign-ins last until Wave quits, until you choose below.';
+      return 'No keyring: sign-ins last until Waves quits, until you choose below.';
   }
 }

@@ -35,7 +35,7 @@ public final class FfmpegLibrary {
 
   private static final String TAG = "FfmpegLibrary";
 
-  /** The decoders in OpenTune's FFmpeg build: Dolby Digital and Dolby Digital Plus (and Atmos's bed). */
+  /** The decoders in Waves' FFmpeg build: Dolby Digital and Dolby Digital Plus (and Atmos's bed). */
   private static final java.util.Set<String> BUILT_DECODERS =
       new java.util.HashSet<>(java.util.Arrays.asList("ac3", "eac3"));
 

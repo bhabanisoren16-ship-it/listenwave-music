@@ -25,7 +25,7 @@ internal interface KeyBackend {
     fun save(key: ByteArray)
 
     companion object {
-        /** The one this system has, or null where there's none OpenTune can use. */
+        /** The one this system has, or null where there's none Waves can use. */
         fun forThisSystem(root: File): KeyBackend? = when {
             // The tests' own, so no run of them touches (or waits on) this computer's keyring.
             System.getProperty("opentune.vault") == "memory" -> InMemoryKeys()
@@ -64,10 +64,10 @@ internal class WindowsDataProtection(private val file: File) : KeyBackend {
     }
 }
 
-/** The login keychain on macOS, as a generic password under OpenTune's own service name. */
+/** The login keychain on macOS, as a generic password under Waves' own service name. */
 internal object MacKeychain : KeyBackend {
     override val label = "the macOS Keychain"
-    private const val SERVICE = "OpenTune Desktop"
+    private const val SERVICE = "Waves Desktop"
     private const val ACCOUNT = "vault-key"
     private const val NOT_FOUND = -25300
 
@@ -114,7 +114,7 @@ internal object MacKeychain : KeyBackend {
 
 /**
  * The desktop's keyring through libsecret (the Secret Service: GNOME Keyring,
- * KWallet and others), as a password labelled "OpenTune Desktop" in the
+ * KWallet and others), as a password labelled "Waves Desktop" in the
  * default collection.
  */
 internal object SecretService : KeyBackend {
@@ -172,7 +172,7 @@ internal object SecretService : KeyBackend {
     override fun save(key: ByteArray) {
         val error = PointerByReference()
         val ok = lib.getFunction("secret_password_store_sync").invokeInt(
-            arrayOf(schema, "default", "OpenTune Desktop", Base64.getEncoder().encodeToString(key), null, error, "kind", "vault-key", null),
+            arrayOf(schema, "default", "Waves Desktop", Base64.getEncoder().encodeToString(key), null, error, "kind", "vault-key", null),
         )
         failure(error)?.let { error(it) }
         check(ok != 0) { "The keyring didn't keep the key" }

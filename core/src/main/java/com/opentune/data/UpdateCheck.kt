@@ -155,7 +155,7 @@ object UpdateCheck {
     internal fun fromPage(finalUrl: String, abis: List<String>): Release? {
         val version = TAG_IN_URL.find(finalUrl.substringBefore('?'))?.groupValues?.get(1) ?: return null
         val abi = abis.firstOrNull { it in BUILT_FOR } ?: "universal"
-        val name = "Wave-v$version-$abi.apk"
+        val name = "Waves-v$version-$abi.apk"
         return Release(
             version = version,
             page = "$RELEASES_PAGE/tag/v$version",
@@ -273,7 +273,7 @@ object UpdateCheck {
         )
         val notification = NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(com.opentune.core.R.drawable.ic_stat_opentune)
-            .setContentTitle(com.opentune.i18n.Tr.f("Wave {0} is out", release.version))
+            .setContentTitle(com.opentune.i18n.Tr.f("Waves {0} is out", release.version))
             .setContentText(com.opentune.i18n.Tr.f("Tap to update from {0}", BuildConfig.VERSION_NAME))
             .setContentIntent(open)
             .setAutoCancel(true)

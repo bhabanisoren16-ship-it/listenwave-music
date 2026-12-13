@@ -14,7 +14,7 @@ export const LIKED_ID = 'liked';
 
 function bridge() {
   const b = getBridge();
-  if (!b) throw new Error('The Wave extension is not installed');
+  if (!b) throw new Error('The Waves extension is not installed');
   return b;
 }
 

@@ -38,7 +38,7 @@ import com.opentune.data.recognize.Recognized
 import com.opentune.data.settings.AppSettings
 import com.opentune.data.settings.ThemeMode
 import com.opentune.data.settings.ThemeSettings
-import com.opentune.ui.theme.OpenTuneTheme
+import com.opentune.ui.theme.__HOLD_0__
 import java.io.File
 import org.junit.Before
 import org.junit.Rule
@@ -86,7 +86,7 @@ class RecognizeOverlayScreenshotTest {
             "listening" to RecognizeOverlay.Card.Listening(),
             "found" to RecognizeOverlay.Card.Found(song),
             "no-match" to RecognizeOverlay.Card.NoMatch,
-            "refused" to RecognizeOverlay.Card.Failed("Android didn't let Wave listen over this app", openApp = true),
+            "refused" to RecognizeOverlay.Card.Failed("Android didn't let Waves listen over this app", openApp = true),
         )
         for (m in listOf(ThemeMode.DARK, ThemeMode.LIGHT)) {
             for ((name, c) in states) {

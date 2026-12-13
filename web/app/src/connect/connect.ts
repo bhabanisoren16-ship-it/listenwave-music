@@ -577,7 +577,7 @@ export function moveQueuedRemote(from: number, to: number, track: CTrack): void 
   const target = controllingOf(useConnect.getState().view);
   if (!target) return;
   session?.moveOn(target.id, from, to, track, () =>
-    toast(`${target.name || 'The other device'} couldn’t reorder its Up Next. Updating Wave there adds it.`),
+    toast(`${target.name || 'The other device'} couldn’t reorder its Up Next. Updating Waves there adds it.`),
   );
 }
 /** Seeks the device playing elsewhere to [ms]. */

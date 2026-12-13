@@ -76,8 +76,8 @@ export function DesktopDiscordStatus() {
       </section>
       <p className={settingsUi.footer}>
         {discord.connected
-          ? 'The card goes through the Discord app on this computer and shows on the account it’s signed in to. Wave never sees your Discord account.'
-          : 'This build has no Discord application of its own. Make one at discord.com/developers, name it what the card should say, and paste its Application ID here. Wave never sees your Discord account.'}
+          ? 'The card goes through the Discord app on this computer and shows on the account it’s signed in to. Waves never sees your Discord account.'
+          : 'This build has no Discord application of its own. Make one at discord.com/developers, name it what the card should say, and paste its Application ID here. Waves never sees your Discord account.'}
         {save.isError && ` ${save.error instanceof Error ? save.error.message : 'That ID wasn’t saved.'}`}
       </p>
     </>

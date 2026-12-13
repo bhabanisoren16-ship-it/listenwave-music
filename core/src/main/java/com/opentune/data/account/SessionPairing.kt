@@ -139,7 +139,7 @@ class PairingExtras(val discord: Discord? = null, val lastFm: LastFm? = null) {
     /**
      * A Last.fm session key works only with the application key that made it. [apiKey] names
      * that application; [secret] comes along only when it's the person's own application
-     * rather than OpenTune's, whose secret every OpenTune build already has.
+     * rather than Waves', whose secret every OpenTune build already has.
      */
     class LastFm(val session: String, val username: String, val apiKey: String? = null, val secret: String? = null)
 

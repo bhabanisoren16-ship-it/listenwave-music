@@ -131,7 +131,7 @@ class RemoteInvite internal constructor(
     /** What a scanned code turned out to be, for the phone to say. */
     sealed interface Read {
         data class Invite(val invite: RemoteInvite) : Read
-        /** Not a pairing code for the remote at all (it may be another Wave code: see [ScannedCode]). */
+        /** Not a pairing code for the remote at all (it may be another Waves code: see [ScannedCode]). */
         data object NotAnInvite : Read
         /** It starts like one, but the rest is cut off or garbled. */
         data object Damaged : Read
@@ -182,7 +182,7 @@ class RemoteInvite internal constructor(
 }
 
 /**
- * Which kind of Wave code a scan read, so either of the phone's scanners can hand it to the
+ * Which kind of Waves code a scan read, so either of the phone's scanners can hand it to the
  * right place: a TV shows one code to sign it in and another to pair the phone as a remote.
  */
 enum class ScannedCode {
@@ -192,9 +192,9 @@ enum class ScannedCode {
     WEB_SIGN_IN,
     /** A TV's code for pairing this phone as its remote: opentune://remote/… */
     REMOTE,
-    /** Some other Wave link. */
+    /** Some other Waves link. */
     OTHER_WAVE,
-    /** Not a Wave code. */
+    /** Not a Waves code. */
     NOT_WAVE;
 
     companion object {

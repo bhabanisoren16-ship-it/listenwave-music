@@ -31,7 +31,7 @@ import org.json.JSONObject
  *
  * Sign-in is Last.fm's desktop flow: a token approved on last.fm in the
  * browser, then traded for a session key. No password passes through
- * OpenTune. Kept in ~/.opentune/lastfm.json, sealed by [SecretVault].
+ * Waves. Kept in ~/.opentune/lastfm.json, sealed by [SecretVault].
  */
 object LastFmDesktop {
     private const val API = "https://ws.audioscrobbler.com/2.0/"
@@ -95,7 +95,7 @@ object LastFmDesktop {
 
     /**
      * Opens Last.fm's approval page in the browser and waits for the listener to
-     * allow OpenTune there; [done] gets null on success, else what went wrong.
+     * allow Waves there; [done] gets null on success, else what went wrong.
      */
     fun signIn(done: (String?) -> Unit) {
         val keys = loginKeys() ?: return done("Add a Last.fm API key and secret first.")
@@ -137,7 +137,7 @@ object LastFmDesktop {
     /**
      * The phone's Last.fm sign-in, which the person chose to hand over when the phone signed
      * this computer in. A session key works only with the application key that made it: this
-     * build's own (OpenTune's), whose secret it has, or the person's own application, whose
+     * build's own (Waves'), whose secret it has, or the person's own application, whose
      * secret came with it (or was typed here). With neither it's left alone: false. Signing out
      * here later forgets it here only; the phone stays signed in.
      */

@@ -128,7 +128,7 @@ async function signedFetch(input: RequestInfo | URL, init?: RequestInit): Promis
   if (!isInnertubeCall(url)) return simpleRequestFetch(input, init);
 
   const bridge = getBridge();
-  if (!bridge) throw new Error('Signed-in requests need the Wave extension');
+  if (!bridge) throw new Error('Signed-in requests need the Waves extension');
   // The extension may first have to read the account (up to 20 s, lib/ytAuth.ts), then make the request (25 s).
   const response = await bridge.call('yt.fetch', await signedBridgeParams(input, init), {
     timeoutMs: SIGNED_CALL_TIMEOUT_MS,

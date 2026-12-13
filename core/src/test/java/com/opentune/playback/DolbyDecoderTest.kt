@@ -6,7 +6,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Test
 
 /**
- * OpenTune's FFmpeg build has the Dolby decoders only: it never claims another format, so the
+ * Waves' FFmpeg build has the Dolby decoders only: it never claims another format, so the
  * phone's own decoders keep FLAC, AAC, Opus and the rest. (The native library isn't loaded on
  * the JVM, so the Dolby formats read as unsupported here; on a phone they're FFmpeg's.)
  */

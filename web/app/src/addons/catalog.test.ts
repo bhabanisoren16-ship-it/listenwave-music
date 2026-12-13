@@ -3,7 +3,7 @@ import { isRetiredSource, mergeCatalog, publishedOf } from './catalog';
 
 describe('published sources', () => {
   const mine = { id: 'm1', name: 'Mine', url: 'https://mine.example/manifest.json', enabled: true };
-  it('drops the retired Monochrome sources and keeps the rest of OpenTune’s and the listener’s own', () => {
+  it('drops the retired Monochrome sources and keeps the rest of Waves’ and the listener’s own', () => {
     for (const url of ['https://addon-opentune.rethinknow.in/monochrome/manifest.json', 'https://addon-opentune.rethinknow.in/manifest.json',
       'https://opentune-lossless-addon.create-a-new-site-with-sites.workers.dev/monochrome/manifest.json']) expect(isRetiredSource(url)).toBe(true);
     for (const url of ['https://addon-opentune.rethinknow.in/archive/manifest.json', 'https://other.example/monochrome/manifest.json', 'not a url'])

@@ -25,7 +25,7 @@ Estimates are in working days for one engineer who knows the codebase, and inclu
 | Gapless, crossfade, automix | none | The phone has crossfade and Automix (in `:core` PlaybackService). The desktop has neither. |
 | Tray | `Tray.kt` | AWT tray with play controls. |
 | Shortcuts | `Shortcuts.kt` | In-window keys only. No global media keys. |
-| Discord | `DiscordPresence.kt` | Local IPC to the Discord app with OpenTune's own application id. No token. This already matches the rules below. |
+| Discord | `DiscordPresence.kt` | Local IPC to the Discord app with Waves' own application id. No token. This already matches the rules below. |
 | Last.fm | `LastFmDesktop.kt` | Desktop auth flow, session key in `~/.opentune/lastfm.json` with owner-only permissions where the OS supports POSIX permissions. Plaintext. |
 | YouTube account | `Account.kt`, shared `AccountStore`, `SessionPairing` | Signed in by scanning a QR code with the phone. The cookie lands in the desktop's `SharedPreferences` stand-in, a `.properties` file. Plaintext. |
 | Library | `Library.kt` (SQLite via sqlite-jdbc), `AccountLibrary.kt`, `Playlists.kt` | Local likes, history and playlists, and the YouTube Music library. |

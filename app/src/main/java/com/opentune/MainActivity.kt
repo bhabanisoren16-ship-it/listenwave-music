@@ -28,7 +28,7 @@ import com.opentune.ui.AppRoot
 import com.opentune.ui.welcome.WelcomeScreen
 import com.opentune.ui.Links
 import com.opentune.ui.PlayerViewModel
-import com.opentune.ui.theme.OpenTuneTheme
+import com.opentune.ui.theme.__HOLD_0__
 import com.opentune.ui.theme.rememberArtworkSeed
 import com.opentune.ui.player.HeldInPictureInPicture
 import com.opentune.ui.player.PictureInPicture

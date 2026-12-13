@@ -14,7 +14,7 @@ import com.opentune.data.remote.RemoteMessage
 import kotlinx.coroutines.flow.MutableStateFlow
 
 class MainActivity : ComponentActivity() {
-    /** What was asked of the TV's voice search ("play … on Wave"), until Search picks it up. */
+    /** What was asked of the TV's voice search ("play … on Waves"), until Search picks it up. */
     private val voice = MutableStateFlow<String?>(null)
     private lateinit var remote: TvRemote
     private var remoteHook: ((RemoteMessage) -> Unit)? = null
@@ -23,7 +23,7 @@ class MainActivity : ComponentActivity() {
         com.opentune.data.AppInUse.started.value = true
         super.onCreate(savedInstanceState)
         voice.value = spokenQuery(intent)
-        // Paired phones find this TV and control it for as long as OpenTune is open here.
+        // Paired phones find this TV and control it for as long as Waves is open here.
         remote = TvRemote(this, PairedPhones(PrefsStorage(this, "remote_phones")))
         remote.start()
         // Keys and text a phone sends through Connect, when it isn't on this TV's Wi-Fi.
@@ -33,7 +33,7 @@ class MainActivity : ComponentActivity() {
         setContent { TvTheme { TvRoot(viewModel(), voice, remote) } }
     }
 
-    /** Leaving Wave for the TV's home or another app pauses the music, when asked to (#137). */
+    /** Leaving Waves for the TV's home or another app pauses the music, when asked to (#137). */
     override fun onStop() {
         super.onStop()
         if (!isChangingConfigurations && com.opentune.data.settings.AppSettings.playback.value.pauseWhenLeaving) {

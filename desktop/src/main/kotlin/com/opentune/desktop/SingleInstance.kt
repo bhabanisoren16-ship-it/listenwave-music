@@ -15,7 +15,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /**
- * One OpenTune at a time. The first to start holds a lock on ~/.opentune/instance.lock and
+ * One Waves at a time. The first to start holds a lock on ~/.opentune/instance.lock and
  * listens on the loopback address; a second start finds the lock taken, hands its arguments
  * (an opentune:// link, or nothing) to the first and quits, and the first comes to the front.
  *

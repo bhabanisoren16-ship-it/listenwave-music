@@ -33,21 +33,21 @@ test('picks this system’s installer, and nothing it can’t install itself', (
     // The Kotlin app's files share some endings with this app's; they're never picked.
     'Wave-Classic-v1.2.0-linux-x86_64.AppImage',
     'Wave-Classic-v1.2.0-linux-amd64.deb',
-    'Wave-1.2.0-win-x64.exe',
-    'Wave-1.2.0-win-arm64.exe',
-    'Wave-1.2.0-mac-arm64.dmg',
-    'Wave-1.2.0-mac-x64.dmg',
-    'Wave-1.2.0-linux-x86_64.AppImage',
-    'Wave-1.2.0-linux-amd64.deb',
-    'Wave-desktop-v1.2.0-SHA256SUMS.txt',
+    'Waves-1.2.0-win-x64.exe',
+    'Waves-1.2.0-win-arm64.exe',
+    'Waves-1.2.0-mac-arm64.dmg',
+    'Waves-1.2.0-mac-x64.dmg',
+    'Waves-1.2.0-linux-x86_64.AppImage',
+    'Waves-1.2.0-linux-amd64.deb',
+    'Waves-desktop-v1.2.0-SHA256SUMS.txt',
     'Wave-Classic-v1.2.0-windows-x64-setup.exe',
   ].map(asset);
   const at = (host: Partial<Host>) => pickAsset(assets, { platform: 'linux', arch: 'x64', execPath: '/usr/bin/x', ...host });
-  assert.deepEqual(at({ platform: 'win32', arch: 'arm64' })?.asset.name, 'Wave-1.2.0-win-arm64.exe');
+  assert.deepEqual(at({ platform: 'win32', arch: 'arm64' })?.asset.name, 'Waves-1.2.0-win-arm64.exe');
   assert.equal(at({ platform: 'win32' })?.kind, 'run');
   assert.deepEqual(at({ platform: 'darwin', arch: 'arm64' }), { asset: assets[4], kind: 'open' });
-  assert.deepEqual(at({ appImage: '/home/me/Wave.AppImage' }), { asset: assets[6], kind: 'replace-appimage' });
-  assert.deepEqual(at({ execPath: '/opt/Wave/wave' }), { asset: assets[7], kind: 'open' });
+  assert.deepEqual(at({ appImage: '/home/me/Waves.AppImage' }), { asset: assets[6], kind: 'replace-appimage' });
+  assert.deepEqual(at({ execPath: '/opt/Waves/wave' }), { asset: assets[7], kind: 'open' });
   // Run from an unpacked folder: no installer fits.
   assert.equal(at({}), null);
   assert.equal(at({ platform: 'freebsd' }), null);
@@ -56,9 +56,9 @@ test('picks this system’s installer, and nothing it can’t install itself', (
 test('reads sha256sum output, text and binary mode', () => {
   const a = 'a'.repeat(64);
   const b = 'B'.repeat(64);
-  const sums = parseSums(`${a}  Wave-1.2.0-win-x64.exe\n${b} *Wave-1.2.0-mac-x64.dmg\r\nnot a line\n`);
-  assert.equal(sums.get('Wave-1.2.0-win-x64.exe'), a);
-  assert.equal(sums.get('Wave-1.2.0-mac-x64.dmg'), 'b'.repeat(64));
+  const sums = parseSums(`${a}  Waves-1.2.0-win-x64.exe\n${b} *Waves-1.2.0-mac-x64.dmg\r\nnot a line\n`);
+  assert.equal(sums.get('Waves-1.2.0-win-x64.exe'), a);
+  assert.equal(sums.get('Waves-1.2.0-mac-x64.dmg'), 'b'.repeat(64));
   assert.equal(sums.size, 2);
 });
 
@@ -86,10 +86,10 @@ interface Fixture {
 
 function setUp(f: Fixture = {}) {
   const installer = f.installer ?? bytes('the installer');
-  const name = 'Wave-1.3.0-win-x64.exe';
+  const name = 'Waves-1.3.0-win-x64.exe';
   const tag = 'v1.3.0';
-  const sumsName = `Wave-desktop-${tag}-SHA256SUMS.txt`;
-  const sums = bytes(`${sha(f.listed ?? installer)}  ${name}\n${'0'.repeat(64)}  Wave-1.3.0-mac-x64.dmg\n`);
+  const sumsName = `Waves-desktop-${tag}-SHA256SUMS.txt`;
+  const sums = bytes(`${sha(f.listed ?? installer)}  ${name}\n${'0'.repeat(64)}  Waves-1.3.0-mac-x64.dmg\n`);
   const files = new Map<string, Uint8Array>([
     [name, installer],
     [sumsName, sums],
@@ -114,7 +114,7 @@ function setUp(f: Fixture = {}) {
   const downloadDir = mkdtempSync(join(tmpdir(), 'wave-update-test-'));
   const updater = new Updater({
     version: f.version ?? '1.2.0',
-    host: { platform: 'win32', arch: 'x64', execPath: 'C:\\Wave\\Wave.exe' },
+    host: { platform: 'win32', arch: 'x64', execPath: 'C:\\Waves\\Waves.exe' },
     publicKey: f.publicKey ?? PUBLIC,
     downloadDir,
     fetch: fakeFetch,

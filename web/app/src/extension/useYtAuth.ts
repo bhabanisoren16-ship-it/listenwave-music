@@ -173,7 +173,7 @@ export function useRefreshYtAuth() {
   return useMutation({ mutationFn: () => loadYtAuth(true) });
 }
 
-/** Connect or disconnect OpenTune from the browser's YouTube session (it stays signed in to Google). */
+/** Connect or disconnect Waves from the browser's YouTube session (it stays signed in to Google). */
 export function useSetConnected() {
   return useMutation({
     mutationFn: async (connected: boolean) => {

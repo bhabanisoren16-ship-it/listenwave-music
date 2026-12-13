@@ -1,8 +1,8 @@
 <resources>
-    <string name="app_name" translatable="false">Wave</string>
+    <string name="app_name" translatable="false">Waves</string>
     <string name="widget_description">What\'s playing, with play, skip and like</string>
     <string name="widget_nothing_playing">Nothing playing</string>
-    <string name="widget_open">Tap to open Wave</string>
+    <string name="widget_open">Tap to open Waves</string>
     <string name="widget_like">Like</string>
     <string name="widget_unlike">Remove from Liked</string>
     <string name="widget_previous">Previous</string>

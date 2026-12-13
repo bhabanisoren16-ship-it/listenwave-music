@@ -28,7 +28,7 @@ import okhttp3.FormBody
 import okhttp3.Request
 
 /** Last.fm mobile authentication exchanges the password once for a private session key.
- * The build supplies OpenTune's application credentials. Existing sessions keep their own
+ * The build supplies Waves' application credentials. Existing sessions keep their own
  * signing key pair so an app update never breaks their queued scrobbles.
  */
 object LastFm {
@@ -99,7 +99,7 @@ object LastFm {
      * This phone's sign-in, for another of the person's devices the person chose to sign in
      * too (sealed end to end by the pairing). A session key works only with the application
      * key that made it, so that key goes with it. Its secret goes only when it's the person's
-     * own application: OpenTune's is in every OpenTune build already and never needs to travel.
+     * own application: Waves' is in every OpenTune build already and never needs to travel.
      */
     fun shared(): com.opentune.data.account.PairingExtras.LastFm? {
         val p = prefs ?: return null

@@ -48,7 +48,7 @@ import com.opentune.ui.theme.Text
 
 /*
  * What Amazon Music's Personal Data backup is, how to ask Amazon for it, and what of it
- * OpenTune brings over, with the archive picker, the import's progress and a way back.
+ * Waves brings over, with the archive picker, the import's progress and a way back.
  */
 
 /** Amazon's Request your data page: the form most accounts need, without hunting for it. */

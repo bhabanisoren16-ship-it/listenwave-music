@@ -212,7 +212,7 @@ internal fun TvShell(nav: TvNav, voice: MutableStateFlow<String?> = remember { M
         }
     }
 
-    // "Play … on Wave" from the voice search opens Search with it typed in.
+    // "Play … on Waves" from the voice search opens Search with it typed in.
     val spoken by voice.collectAsState()
     LaunchedEffect(spoken) {
         spoken?.let { nav.goTab(Dest.Search); nav.pendingSearch = it; voice.value = null }

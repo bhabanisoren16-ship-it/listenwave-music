@@ -33,10 +33,10 @@ const origins = [
 ].slice(0, 40);
 
 if (addons) {
-  document.title = 'Wave: audio add-ons';
+  document.title = 'Waves: audio add-ons';
   document.querySelector('h1')!.textContent = origins.length > 1 ? 'Allow audio add-ons' : 'Allow this audio add-on';
   document.getElementById('why')!.textContent =
-    'These add-ons don’t let web pages ask them directly, so the Wave web player asks through the extension. Your browser will ask you to confirm.';
+    'These add-ons don’t let web pages ask them directly, so the Waves web player asks through the extension. Your browser will ask you to confirm.';
 }
 
 const list = document.getElementById('hosts')!;
@@ -52,7 +52,7 @@ const patterns = origins.map((o) => `${o}/*`);
 
 if (!origins.length) {
   allow.hidden = true;
-  status.textContent = 'Nothing to allow here. Go back to Wave and try again.';
+  status.textContent = 'Nothing to allow here. Go back to Waves and try again.';
 } else {
   void browser.permissions.contains({ origins: patterns }).then((has) => {
     if (!has) return;
@@ -64,7 +64,7 @@ if (!origins.length) {
 allow.addEventListener('click', async () => {
   const granted = await browser.permissions.request({ origins: patterns }).catch(() => false);
   status.textContent = granted
-    ? 'Done. You can close this tab and go back to Wave. You can remove access any time from the Wave toolbar button.'
+    ? 'Done. You can close this tab and go back to Waves. You can remove access any time from the Waves toolbar button.'
     : 'Not allowed. Those sources stay off.';
   if (granted) {
     allow.hidden = true;

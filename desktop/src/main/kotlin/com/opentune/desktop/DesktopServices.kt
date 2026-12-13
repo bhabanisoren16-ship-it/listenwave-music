@@ -40,7 +40,7 @@ internal object Logging {
 }
 
 /**
- * Whether a newer OpenTune is out, from GitHub's API for the latest release: its version, notes
+ * Whether a newer Waves is out, from GitHub's API for the latest release: its version, notes
  * and files. When the API says no (it allows 60 requests an hour from one address), the version
  * is read from where the "latest release" page redirects to, which has no such limit, and the
  * files' addresses are built from the names every release uses. Checked at start, at most every

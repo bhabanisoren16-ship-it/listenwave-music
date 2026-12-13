@@ -11,7 +11,7 @@ import { isMobileBrowser } from '@/lib/platform';
 import { LYRIC_EXTENSION_ORIGINS } from '@/lyrics/http';
 
 const mobile = isMobileBrowser();
-/** Safari has no OpenTune extension: the popup says which browsers do. */
+/** Safari has no Waves extension: the popup says which browsers do. */
 const safari = /^((?!chrome|chromium|android|crios|fxios|edg).)*safari/i.test(navigator.userAgent);
 const DONE_KEY = 'opentune:allow-gate-done';
 /** How long a returning visitor waits for the extension before a quiet "Connecting…" shows. */
@@ -235,21 +235,21 @@ function GateDialog(props: GateProps) {
         <p className="mt-1.5 type-body text-secondary text-pretty">
           {isDesktop
             ? allDone
-              ? 'Wave can reach your audio add-ons.'
-              : 'Your lossless sources are on hosts Wave hasn’t been allowed to reach yet. Allow them here or later in Settings.'
+              ? 'Waves can reach your audio add-ons.'
+              : 'Your lossless sources are on hosts Waves hasn’t been allowed to reach yet. Allow them here or later in Settings.'
             : allDone
               ? 'The extension is connected and can reach your lyric providers and audio add-ons.'
-              : 'The Wave extension does the work a web page isn’t allowed to: playback, sign-in, lyrics from most providers and lossless add-ons. Finish these steps to start listening.'}
+              : 'The Waves extension does the work a web page isn’t allowed to: playback, sign-in, lyrics from most providers and lossless add-ons. Finish these steps to start listening.'}
         </p>
 
         <ol className="mt-3 divide-y-[0.5px] divide-divider" aria-live="polite">
           {!isDesktop && (
             <Step
               n={1}
-              title="Install the Wave extension"
+              title="Install the Waves extension"
               detail={
                 safari
-                  ? 'Safari can’t run it. Open Wave in Chrome, Edge, Brave or Firefox.'
+                  ? 'Safari can’t run it. Open Waves in Chrome, Edge, Brave or Firefox.'
                   : props.refused
                     ? props.refused.code === 'protocol'
                       ? 'The installed extension is too old for this page. Download the new one below and install it over the old one.'
@@ -280,7 +280,7 @@ function GateDialog(props: GateProps) {
             title="Allow audio add-ons"
             detail={
               addonsStep === 'todo'
-                ? `${addonCount === 1 ? 'One lossless source needs' : `${addonCount} lossless sources need`} ${isDesktop ? 'Wave' : 'the extension'} to reach ${addonCount === 1 ? 'its host' : 'their hosts'}.`
+                ? `${addonCount === 1 ? 'One lossless source needs' : `${addonCount} lossless sources need`} ${isDesktop ? 'Waves' : 'the extension'} to reach ${addonCount === 1 ? 'its host' : 'their hosts'}.`
                 : 'Lossless sources whose hosts web pages can’t reach directly.'
             }
             state={addonsStep}
@@ -361,7 +361,7 @@ const noteClass =
 function ConnectingHint() {
   return createPortal(
     <div className={noteClass} role="status" data-extension-hint="connecting">
-      Connecting to the Wave extension…
+      Connecting to the Waves extension…
     </div>,
     document.body,
   );
@@ -376,7 +376,7 @@ function NotResponding() {
   return createPortal(
     <div className={noteClass} role="alert" data-extension-hint="silent">
       <span className="min-w-0 flex-1 text-pretty">
-        <span className="type-callout-emphasized text-primary">The Wave extension isn’t responding.</span> Reload it on your
+        <span className="type-callout-emphasized text-primary">The Waves extension isn’t responding.</span> Reload it on your
         browser’s extensions page, then reload this page. If you removed it,{' '}
         <a className="text-key transition-opacity hover:opacity-75" href={here.href} download>
           download it again

@@ -10,7 +10,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import com.opentune.data.settings.AppSettings
-import com.opentune.ui.theme.OpenTuneTheme
+import com.opentune.ui.theme.__HOLD_0__
 import com.opentune.ui.theme.SystemBars
 
 /** Keeps account pages outside the app's player, navigation, and recorded glass layers. */

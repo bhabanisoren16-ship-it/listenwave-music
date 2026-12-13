@@ -26,7 +26,7 @@ import com.opentune.data.settings.AppSettings
 import com.opentune.data.settings.ThemeMode
 import com.opentune.data.settings.ThemeSettings
 import com.opentune.data.settings.materialLookApplied
-import com.opentune.ui.theme.OpenTuneTheme
+import com.opentune.ui.theme.__HOLD_0__
 import java.io.File
 import org.junit.After
 import org.junit.Assert.assertEquals

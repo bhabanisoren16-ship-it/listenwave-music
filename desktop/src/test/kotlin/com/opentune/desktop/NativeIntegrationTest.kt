@@ -30,8 +30,8 @@ class NativeIntegrationTest {
     }
 
     @Test fun theLinuxEntryOpensTheSchemeWithTheAppItRunsFrom() {
-        val entry = DeepLinks.desktopEntry("/opt/opentune/bin/OpenTune")
-        assertTrue(entry.contains("Exec=\"/opt/opentune/bin/OpenTune\" %u"))
+        val entry = DeepLinks.desktopEntry("/opt/opentune/bin/Waves")
+        assertTrue(entry.contains("Exec=\"/opt/opentune/bin/Waves\" %u"))
         assertTrue(entry.contains("MimeType=x-scheme-handler/opentune;"))
         assertTrue(entry.contains("NoDisplay=true"))
     }
@@ -96,7 +96,7 @@ class NativeIntegrationTest {
             assertTrue(meta, meta.contains("'xesam:artist': <['Rick Astley']>"))
             assertTrue(meta, meta.contains("'mpris:length': <int64 213000000>"))
             assertTrue(meta, meta.contains("'mpris:trackid': <objectpath '/com/opentune/track/tdQw4w9WgXcQ'>"))
-            assertTrue(gdbus("--method", get, "org.mpris.MediaPlayer2", "Identity").contains("Wave"))
+            assertTrue(gdbus("--method", get, "org.mpris.MediaPlayer2", "Identity").contains("Waves"))
             // The panel's buttons, and a seek to a minute in.
             gdbus("--method", "org.mpris.MediaPlayer2.Player.PlayPause")
             gdbus("--method", "org.mpris.MediaPlayer2.Player.Next")

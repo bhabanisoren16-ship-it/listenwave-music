@@ -1,6 +1,6 @@
 {
-  "name": "Wave",
-  "short_name": "Wave",
+  "name": "Waves",
+  "short_name": "Waves",
   "description": "A free, open-source music player for Android.",
   "start_url": "./",
   "scope": "./",

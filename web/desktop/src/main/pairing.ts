@@ -3,14 +3,14 @@ import { createServer, isIPv4, isIPv6, type Server, type Socket } from 'node:net
 import { networkInterfaces } from 'node:os';
 
 /**
- * "Sign in with your phone": the receiving end of Wave's local-network pairing, as the TV
+ * "Sign in with your phone": the receiving end of Waves' local-network pairing, as the TV
  * and the Compose desktop app have it (core/.../account/SessionPairing.kt and Lan.kt). The
  * phone scans a code holding this computer's address, a port and a one-use key; it connects
  * over the home network and sends its YouTube Music session sealed with that key. Nothing
  * goes through a server, and nothing is looked up by name.
  *
  * Wire format, unchanged so every phone works: each packet is a 4-byte big-endian length then
- * `nonce(12) || AES-256-GCM(ciphertext || tag)`, with "OpenTune pairing v1/<purpose>" as the
+ * `nonce(12) || AES-256-GCM(ciphertext || tag)`, with "Waves pairing v1/<purpose>" as the
  * associated data. The phone sends purpose "session" (the cookie); this end answers "ack"
  * ("signed-in") or a "nack" naming why ("expired", "session").
  *
@@ -31,7 +31,7 @@ const SIGNING_COOKIES = new Set(['SAPISID', '__Secure-3PAPISID', '__Secure-1PAPI
 
 // ---- Crypto ------------------------------------------------------------------------
 
-const aad = (purpose: string) => Buffer.from(`OpenTune pairing v1/${purpose}`, 'utf8');
+const aad = (purpose: string) => Buffer.from(`Waves pairing v1/${purpose}`, 'utf8');
 
 export function seal(key: Buffer, value: Buffer, purpose: string): Buffer {
   const nonce = randomBytes(12);

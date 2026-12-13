@@ -41,7 +41,7 @@ import com.opentune.ui.ScreenCache
 import com.opentune.ui.appLayout
 import com.opentune.ui.browse.SongActions
 import com.opentune.ui.theme.AppIcons
-import com.opentune.ui.theme.OpenTuneTheme
+import com.opentune.ui.theme.__HOLD_0__
 import java.io.File
 import kotlinx.coroutines.Dispatchers
 import org.junit.Before

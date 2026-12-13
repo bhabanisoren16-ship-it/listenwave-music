@@ -13,7 +13,7 @@ const STORE_BUILD = process.env.OPENTUNE_STORE_BUILD === '1';
  */
 const DISCORD_PRESENCE = process.env.DISCORD_PRESENCE ? process.env.DISCORD_PRESENCE === '1' : !STORE_BUILD;
 const DISCORD_ORIGINS = ['https://discord.com/*'];
-/** Wave's own Discord application, for cover images and buttons; empty leaves both to plain links. */
+/** Waves' own Discord application, for cover images and buttons; empty leaves both to plain links. */
 const DISCORD_APP_ID = (process.env.DISCORD_APP_ID ?? '').trim();
 if (DISCORD_APP_ID && !/^[0-9]{17,20}$/.test(DISCORD_APP_ID)) throw new Error('DISCORD_APP_ID must be a Discord application id');
 
@@ -30,12 +30,12 @@ export default defineConfig({
     },
   }),
   manifest: ({ browser }) => ({
-    name: 'Wave',
+    name: 'Waves',
     description: DISCORD_PRESENCE
-      ? 'Connects the Wave web player to YouTube Music, Spotify, lyric sources and Discord.'
-      : 'Connects the Wave web player to YouTube Music, Spotify and lyric sources.',
+      ? 'Connects the Waves web player to YouTube Music, Spotify, lyric sources and Discord.'
+      : 'Connects the Waves web player to YouTube Music, Spotify and lyric sources.',
     homepage_url: 'https://justshivv.github.io/Opentune/player/',
-    action: { default_title: 'Wave' },
+    action: { default_title: 'Waves' },
     // Extension pages run only their own scripts, embed nothing and can't be framed.
     content_security_policy: {
       extension_pages: "script-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'",

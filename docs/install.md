@@ -1,6 +1,6 @@
-# Installing Wave
+# Installing Waves
 
-How to get Wave onto each kind of device. Back to the [README](../README.md).
+How to get Waves onto each kind of device. Back to the [README](../README.md).
 
 ## Android phones and tablets
 
@@ -9,7 +9,7 @@ How to get Wave onto each kind of device. Back to the [README](../README.md).
    from the last several years; `universal` runs on anything.
 2. Open the file and allow your browser or file manager to install apps
    when Android asks.
-3. That's it. Wave checks this repository for new releases once a day
+3. That's it. Waves checks this repository for new releases once a day
    and can update itself from Settings.
 
 Each release lists SHA-256 checksums of its APKs in `SHA256SUMS.txt`.
@@ -17,7 +17,7 @@ Each release lists SHA-256 checksums of its APKs in `SHA256SUMS.txt`.
 ## iPhone and iPad
 
 **Requires iOS/iPadOS 16 or newer. An Android APK cannot be installed on an iPhone.**
-Wave's native iOS build is an `.ipa`. It is not currently on the App Store or TestFlight.
+Waves' native iOS build is an `.ipa`. It is not currently on the App Store or TestFlight.
 
 **Recommended: SideStore, or classic AltStore (not AltStore PAL)**
 
@@ -32,21 +32,21 @@ Wave's native iOS build is an `.ipa`. It is not currently on the App Store or Te
    https://justshivv.github.io/Opentune/ios/source.json
    ```
 
-3. Open the new Wave source, choose **Wave**, and tap **Install**. Let the
+3. Open the new Waves source, choose **Waves**, and tap **Install**. Let the
    installer sign the app with your Apple ID. Enter Apple credentials only into the
-   installer you chose, never into a Wave issue, chat or website form.
+   installer you chose, never into a Waves issue, chat or website form.
 4. If iOS asks, enable **Settings → Privacy & Security → Developer Mode**, restart,
    and confirm. If it reports an untrusted developer, open **Settings → General →
    VPN & Device Management**, select your developer profile and choose **Trust**.
    These prompts depend on the installer and iOS version.
-5. Open Wave from the Home Screen. Keep the same installer/source for updates.
+5. Open Waves from the Home Screen. Keep the same installer/source for updates.
    With a free Apple ID the app normally needs re-signing every **7 days**:
    enable the installer's refresh setup and check its expiry date. Background refresh
    is not guaranteed, so refresh manually in the installer before expiry if needed.
 
 **Alternative: install the IPA with a computer**
 
-1. Download [Wave-iOS.ipa](https://github.com/justshivv/Opentune/releases/download/ios/Wave-iOS.ipa)
+1. Download [Waves-iOS.ipa](https://github.com/justshivv/Opentune/releases/download/ios/Wave-iOS.ipa)
    and install [Sideloadly](https://sideloadly.io) on your PC or Mac.
 2. Connect and unlock your iPhone/iPad, tap **Trust this computer**, choose that device
    in Sideloadly, select the IPA, then follow its signing/install instructions.
@@ -80,8 +80,8 @@ lyrics from LRCLIB only.
 
 ## Android TV
 
-Wave for TV is a separate app, made for the remote and a screen across
-the room. Install `Wave-TV-<version>.apk` from the
+Waves for TV is a separate app, made for the remote and a screen across
+the room. Install `Waves-TV-<version>.apk` from the
 [releases](https://github.com/justshivv/Opentune/releases) page; it shows
 up in the TV's row of apps. The phone APK doesn't run as a TV app.
 
@@ -89,7 +89,7 @@ Typing a password with a remote is no fun, so you sign the TV in from
 your phone instead:
 
 1. On the TV, open Settings → Account and choose Sign in.
-2. Scan the QR code with a phone that has Wave (Settings → Link a
+2. Scan the QR code with a phone that has Waves (Settings → Link a
    device → TV), on the same Wi-Fi, and approve sharing your YouTube
    Music session. The code expires after two minutes.
 
@@ -112,7 +112,7 @@ load a preview package in developer mode. Your library stays in that
 browser.
 
 Open it at
-[justshivv.github.io/Opentune/player](https://justshivv.github.io/Opentune/player/).
+[justshivv.github.io/Opentune/player](__HOLD_5__).
 
 It's a preview, so not everything from the Android app is there. Audio
 add-ons work for direct FLAC over CORS-enabled media, and the audio stays

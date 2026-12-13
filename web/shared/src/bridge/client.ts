@@ -24,7 +24,7 @@ import {
  *   on our origin relays `window.postMessage` ↔ `runtime.sendMessage`.
  */
 export interface Bridge {
-  /** `native`: the Wave desktop app (Electron), whose own main process answers. */
+  /** `native`: the Waves desktop app (Electron), whose own main process answers. */
   readonly transport: 'external' | 'relay' | 'native';
   call<M extends BridgeMethod>(method: M, params: ParamsOf<M>, options?: CallOptions): Promise<ResultOf<M>>;
   /**
@@ -262,7 +262,7 @@ export function relayBridge(target: Window = window): Bridge {
 // ---- Desktop app: the preload's channel to the main process -------------------------
 
 /**
- * What the Wave desktop app's preload script puts on `window` (web/desktop/src/preload).
+ * What the Waves desktop app's preload script puts on `window` (web/desktop/src/preload).
  * The main process answers the same envelopes the extension does, so the page needs nothing
  * else to tell the two apart.
  */

@@ -278,7 +278,7 @@ private val MAX_COLUMN = 600.dp
 private const val PAGE_MS = 6_000
 
 /**
- * The saved picture's file name: "Wave-Replay-2026-top-album-20261129-201502.png", the
+ * The saved picture's file name: "Waves-Replay-2026-top-album-20261129-201502.png", the
  * period ("2026", "2026-11", "2026-W48" or "All-time"), the page and the moment it was saved,
  * so a later save never replaces an earlier one.
  */
@@ -291,7 +291,7 @@ internal fun replayFileName(range: ReplayRange, card: String, nowMs: Long): Stri
         ReplayRange.ALL -> "All-time"
     }
     val at = java.text.SimpleDateFormat("yyyyMMdd-HHmmss", java.util.Locale.US).format(java.util.Date(nowMs))
-    return "Wave-Replay-$period-$card-$at.png"
+    return "Waves-Replay-$period-$card-$at.png"
 }
 
 /** Each page's colours: a dark wash from its picture's colour, or from its own hue. */
@@ -355,9 +355,9 @@ internal fun ReplayStory(summary: ReplaySummary, range: ReplayRange, onDismiss: 
                 // Shown from the gallery's own viewer; a plain file (before Android 10, when the
                 // media store didn't take it) can't be handed to another app, so it's just noted.
                 uri.scheme == "content" -> com.opentune.data.Pills.withAction(
-                    Tr.t("Saved to Pictures/Wave"), Tr.t("Show"),
+                    Tr.t("Saved to Pictures/Waves"), Tr.t("Show"),
                 ) { showPicture(context, uri) }
-                else -> com.opentune.data.Pills.done("Saved to Pictures/Wave", context)
+                else -> com.opentune.data.Pills.done("Saved to Pictures/Waves", context)
             }
         }
     }

@@ -247,7 +247,7 @@ function onCookieChanged({ cookie }: Browser.cookies.CookieChangeInfo): void {
       spotify
         .authState()
         .then((data) => broadcast({ event: 'spotify.authState', data }))
-        .catch((error: unknown) => console.warn('Wave: reading the Spotify session failed', error));
+        .catch((error: unknown) => console.warn('Waves: reading the Spotify session failed', error));
     }, 1000);
     return;
   }
@@ -258,7 +258,7 @@ function onCookieChanged({ cookie }: Browser.cookies.CookieChangeInfo): void {
   cookieTimer = setTimeout(() => {
     authState(true)
       .then((data) => broadcast({ event: 'yt.authState', data }))
-      .catch((error: unknown) => console.warn('Wave: reading the YouTube session failed', error));
+      .catch((error: unknown) => console.warn('Waves: reading the YouTube session failed', error));
   }, 1000);
 }
 
@@ -266,7 +266,7 @@ export default defineBackground(() => {
   // Dynamic rules persist, but are rewritten on every install and startup so
   // an update that changes them never leaves stale ones behind.
   const refreshRules = () =>
-    installRules(__SITE_ORIGINS__).catch((error: unknown) => console.error('Wave: installing rules failed', error));
+    installRules(__SITE_ORIGINS__).catch((error: unknown) => console.error('Waves: installing rules failed', error));
   browser.runtime.onInstalled.addListener(refreshRules);
   browser.runtime.onStartup.addListener(refreshRules);
 
@@ -297,7 +297,7 @@ export default defineBackground(() => {
   onAccountsChanged(() => {
     authState()
       .then((data) => broadcast({ event: 'yt.authState', data }))
-      .catch((error: unknown) => console.warn('Wave: reading the YouTube session failed', error));
+      .catch((error: unknown) => console.warn('Waves: reading the YouTube session failed', error));
   });
 
   // Discord's account is written by the connect page as well as here.
