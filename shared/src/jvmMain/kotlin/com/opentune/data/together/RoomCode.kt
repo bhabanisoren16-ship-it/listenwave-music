@@ -35,7 +35,7 @@ class RoomCode private constructor(val raw: String) {
 
     /** A link that opens the room in OpenTune. */
     val appLink: String get() = "opentune://together/$raw"
-    val link: String get() = "https://justshivv.github.io/Opentune/together/#code=$raw"
+    val link: String get() = "https://add-free-music.vercel.app/together/#code=$raw"
 
     override fun equals(other: Any?) = other is RoomCode && other.raw == raw
     override fun hashCode() = raw.hashCode()

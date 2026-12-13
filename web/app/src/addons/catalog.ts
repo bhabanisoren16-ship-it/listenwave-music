@@ -2,14 +2,14 @@ import { currentConfig, refreshConfig } from '@/config/remote';
 import { endpoint, type Addon } from '@opentune/shared/addons';
 
 /** Where the site says the owner's server is; the catalog is only ever read from one of these. */
-const CONFIG_URL = 'https://justshivv.github.io/Opentune/usage-config.json';
+const CONFIG_URL = 'https://add-free-music.vercel.app/usage-config.json';
 const CATALOG_HOSTS = ['addon-opentune.rethinknow.in', 'opentune-usage.create-a-new-site-with-sites.workers.dev'];
 /** As on Android: looked at on start and when Audio sources opens, at most this often. */
 const REFRESH_MS = 15 * 60_000;
 
 export type Published = { id: string; name: string; url: string; enabled?: boolean };
 
-/** Waves' own servers. Their /monochrome/ manifest, and the root one that aliases it, are no longer offered. */
+/** Wave's own servers. Their /monochrome/ manifest, and the root one that aliases it, are no longer offered. */
 const OWN_HOSTS = ['addon-opentune.rethinknow.in', 'opentune-lossless-addon.create-a-new-site-with-sites.workers.dev'];
 
 /** A Monochrome source saved before it was removed: dropped from the list, so songs play from the others. */

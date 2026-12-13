@@ -15,7 +15,7 @@ import java.util.Base64
  * list's signature checks out with that key and the file's SHA-256 is the one the list gives.
  */
 internal object UpdateFiles {
-    private const val DOWNLOADS = "https://github.com/justshivv/Opentune/releases/download"
+    private const val DOWNLOADS = "https://github.com/bhabanisoren16-ship-it/add-free-music/releases/download"
     /** Where the build puts keys/desktop-update-ed25519.pem, when the repository has it. */
     private const val KEY_RESOURCE = "/update/desktop-update-ed25519.pem"
 

@@ -61,7 +61,7 @@ object PairingLinks {
             return true
         }
         val own = uri.scheme == "opentune" && uri.host == "pair"
-        val site = uri.scheme == "https" && uri.host == "justshivv.github.io" && uri.path == "/Opentune/pair/"
+        val site = uri.scheme == "https" && uri.host == "add-free-music.vercel.app" && uri.path == "/pair/"
         if (!own && !site) return false
         // Opened again from Recents, Android hands back the link the app was first opened
         // with: a code already dealt with (or run out), not a new scan.
@@ -160,7 +160,7 @@ private suspend fun pairTrackpad(context: android.content.Context, link: String)
 /** What the phone says when it couldn't sign a device in, in plain words for each reason. */
 internal fun sendProblem(e: Throwable, status: LanNetworks.Status?, host: String): String {
     val reason = (e as? PairingSender.Failed)?.reason
-    val isolation = "If Waves still shows the code there, your router may be keeping devices on Wi-Fi apart (AP or client isolation, common on guest networks). Turn that off, or turn on this phone's hotspot, connect the device to it and make a new code."
+    val isolation = "If Wave still shows the code there, your router may be keeping devices on Wi-Fi apart (AP or client isolation, common on guest networks). Turn that off, or turn on this phone's hotspot, connect the device to it and make a new code."
     return when (reason) {
         PairingSender.Failed.Reason.EXPIRED -> "This code has run out. Make a new one on the TV and scan it again."
         PairingSender.Failed.Reason.EXPIRED_THERE -> "The TV says this code has run out. Make a new one on the TV and scan it again."
@@ -321,7 +321,7 @@ fun ConfirmPairing() {
 
 /**
  * The web player's code: it has no YouTube Music session to take (it uses the browser's own),
- * only the integrations it asks for, sealed for the Waves extension in that browser.
+ * only the integrations it asks for, sealed for the Wave extension in that browser.
  */
 @Composable
 internal fun ConfirmWebShare(
@@ -351,11 +351,11 @@ internal fun ConfirmWebShare(
                     SheetButton("Done", onClick = sheet::cancel, tone = SheetTone.Primary, closes = true)
                 }
                 else -> {
-                    Text("Share this phone's sign-ins with the Waves web player? Approve only if you just scanned the code in your own browser.")
+                    Text("Share this phone's sign-ins with the Wave web player? Approve only if you just scanned the code in your own browser.")
                     if (choices.offered) Column { ShareChoiceRows(choices, enabled = !sending) }
                     else Text("This phone isn't signed in to anything the web player asked for. Sign in to Discord on this phone first.", color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Text(
-                        "Sealed so that only the Waves extension in that browser can open it. The web page and the relays that carry it see none of it.",
+                        "Sealed so that only the Wave extension in that browser can open it. The web page and the relays that carry it see none of it.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

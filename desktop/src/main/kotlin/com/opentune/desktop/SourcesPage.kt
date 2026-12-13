@@ -50,8 +50,8 @@ import kotlinx.coroutines.launch
 
 /**
  * Audio sources, as the phone's Add-ons page and the web player's Audio
- * sources: JioSaavn, the add-ons Waves publishes and your own, and
- * verifying this computer for Waves' own source. Laid out in the web's
+ * sources: JioSaavn, the add-ons Wave publishes and your own, and
+ * verifying this computer for Wave's own source. Laid out in the web's
  * grouped rows: the two switches, then the add-ons in their order, then
  * adding one by its address.
  */
@@ -91,7 +91,7 @@ internal fun SourcesSection() {
             Column {
                 CardHeading("Lossless add-ons")
                 RowsCard {
-                    if (sources.isEmpty()) NoteRow("No add-ons yet. Waves' own appear here when they're published; you can add others below.")
+                    if (sources.isEmpty()) NoteRow("No add-ons yet. Wave's own appear here when they're published; you can add others below.")
                     sources.forEachIndexed { i, source -> SourceRow(source, first = i == 0, last = i == sources.lastIndex) }
                     if (status.isNotBlank()) SettingRow("Last song", detail = status)
                 }
@@ -102,7 +102,7 @@ internal fun SourcesSection() {
                     ButtonsRow { QuietPill("Check for published add-ons", { scope.launch { Addons.syncPublished(force = true) } }) }
                 }
                 if (sources.any { it.enabled && !it.ownerOff && AddonPairing.protects(it.url.replace("manifest.json", "search")) }) {
-                    CardHeading("Waves' own source")
+                    CardHeading("Wave's own source")
                     RowsCard { VerifyComputer() }
                 }
             }
@@ -116,8 +116,8 @@ private fun SourceRow(source: Addons.Source, first: Boolean, last: Boolean) {
     ToggleRow(
         source.name,
         when {
-            source.ownerOff -> "Turned off by Waves for now"
-            source.admin -> "Added by Waves"
+            source.ownerOff -> "Turned off by Wave for now"
+            source.admin -> "Added by Wave"
             else -> runCatching { java.net.URI(source.url).host }.getOrDefault(source.url)
         },
         source.enabled && !source.ownerOff,
@@ -163,7 +163,7 @@ private fun AddSource() {
     }
 }
 
-/** Approving this computer from the phone, for Waves' own add-on: a QR code the phone's camera opens in the app. */
+/** Approving this computer from the phone, for Wave's own add-on: a QR code the phone's camera opens in the app. */
 @Composable
 private fun VerifyComputer() {
     val until by AddonPairing.until.collectAsState()
@@ -184,7 +184,7 @@ private fun VerifyComputer() {
             }
         }
     }
-    NoteRow("It plays only for devices the official app vouches for. Approve this computer once from Waves on your Android phone or TV; access lasts up to 12 hours.")
+    NoteRow("It plays only for devices the official app vouches for. Approve this computer once from Wave on your Android phone or TV; access lasts up to 12 hours.")
     val now = System.currentTimeMillis()
     val waiting = pair
     when {
@@ -197,7 +197,7 @@ private fun VerifyComputer() {
                 Text("Code", style = rowDetailStyle(), color = inkSecondary())
                 Text(waiting.code, fontFamily = FontFamily.Monospace, fontSize = 26.sp, fontWeight = FontWeight.Bold, letterSpacing = 4.sp)
                 Text(
-                    "Scan this with your phone's camera, then allow it in Waves when the app shows this same code.",
+                    "Scan this with your phone's camera, then allow it in Wave when the app shows this same code.",
                     style = rowTitleStyle(), modifier = Modifier.widthIn(max = 320.dp),
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

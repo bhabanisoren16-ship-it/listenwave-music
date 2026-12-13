@@ -124,8 +124,8 @@ function DesktopAddonDialog(props: {
         </h2>
         <p className="mt-1.5 type-body text-secondary text-pretty">
           {allDone
-            ? 'Waves can reach your audio add-ons.'
-            : 'Your lossless sources are on hosts Waves hasn’t been allowed to reach yet. Allow them here or later in Settings.'}
+            ? 'Wave can reach your audio add-ons.'
+            : 'Your lossless sources are on hosts Wave hasn’t been allowed to reach yet. Allow them here or later in Settings.'}
         </p>
 
         <ol className="mt-3 divide-y-[0.5px] divide-divider" aria-live="polite">
@@ -142,7 +142,7 @@ function DesktopAddonDialog(props: {
               <span className="type-body-emphasized text-primary">Allow audio add-ons</span>
               <span className="type-callout text-secondary text-pretty">
                 {addonsStep === 'todo'
-                  ? `${addonCount === 1 ? 'One lossless source needs' : `${addonCount} lossless sources need`} Waves to reach ${addonCount === 1 ? 'its host' : 'their hosts'}.`
+                  ? `${addonCount === 1 ? 'One lossless source needs' : `${addonCount} lossless sources need`} Wave to reach ${addonCount === 1 ? 'its host' : 'their hosts'}.`
                   : 'Lossless sources whose hosts web pages can’t reach directly.'}
               </span>
             </span>
@@ -198,7 +198,7 @@ const noteClass =
 function ConnectingHint() {
   return createPortal(
     <div className={noteClass} role="status" data-extension-hint="connecting">
-      Connecting to the Waves extension…
+      Connecting to the Wave extension…
     </div>,
     document.body,
   );
@@ -213,7 +213,7 @@ function NotResponding() {
   return createPortal(
     <div className={noteClass} role="alert" data-extension-hint="silent">
       <span className="min-w-0 flex-1 text-pretty">
-        <span className="type-callout-emphasized text-primary">The Waves extension isn’t responding.</span> Reload it on your
+        <span className="type-callout-emphasized text-primary">The Wave extension isn’t responding.</span> Reload it on your
         browser’s extensions page, then reload this page. If you removed it,{' '}
         <a className="text-key transition-opacity hover:opacity-75" href={here.href} download>
           download it again

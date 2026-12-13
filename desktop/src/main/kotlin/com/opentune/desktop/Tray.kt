@@ -9,7 +9,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-/** Waves in the system tray: what's playing, and play, pause and skip without the window. */
+/** Wave in the system tray: what's playing, and play, pause and skip without the window. */
 internal object TrayPrefs {
     val supported: Boolean by lazy { runCatching { java.awt.SystemTray.isSupported() }.getOrDefault(false) }
 
@@ -33,7 +33,7 @@ internal fun ApplicationScope.TrayMenu(onShow: () -> Unit, onQuit: () -> Unit) {
     val song = queue.getOrNull(index)
     Tray(
         icon = rememberLogo(Logo.APP),
-        tooltip = song?.let { "Waves · ${it.title} · ${it.artist}" } ?: "Waves",
+        tooltip = song?.let { "Wave · ${it.title} · ${it.artist}" } ?: "Wave",
         onAction = onShow,
         menu = {
             song?.let { Item("${it.title} · ${it.artist}", enabled = false, onClick = {}) }
@@ -41,7 +41,7 @@ internal fun ApplicationScope.TrayMenu(onShow: () -> Unit, onQuit: () -> Unit) {
             Item("Next", enabled = song != null, onClick = Player::next)
             Item("Previous", enabled = song != null, onClick = Player::previous)
             Separator()
-            Item("Show Waves", onClick = onShow)
+            Item("Show Wave", onClick = onShow)
             Item(if (mini) "Close the mini player" else "Mini player", onClick = MiniWindow::toggle)
             // A window that opens and stays black (an older Intel graphics driver) is still
             // running, so the start guard never moves it to another renderer. From here the

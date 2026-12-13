@@ -17,7 +17,7 @@ import com.google.common.collect.ImmutableList
 
 /**
  * The playback notification as an ongoing activity: while music plays, the
- * watch face and the recent apps show Waves' icon, which opens the player.
+ * watch face and the recent apps show Wave's icon, which opens the player.
  */
 @UnstableApi
 class OngoingPlayback(private val context: Context) : MediaNotification.Provider {
@@ -38,7 +38,7 @@ class OngoingPlayback(private val context: Context) : MediaNotification.Provider
             OngoingActivity.Builder(context, made.notificationId, builder)
                 .setStaticIcon(R.drawable.ic_launcher_monochrome)
                 .setTouchIntent(PendingIntent.getActivity(context, 0, Intent(context, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE))
-                .setStatus(Status.Builder().addTemplate(title.ifBlank { "Waves" }).build())
+                .setStatus(Status.Builder().addTemplate(title.ifBlank { "Wave" }).build())
                 .build()
                 .apply(context)
             MediaNotification(made.notificationId, builder.build())

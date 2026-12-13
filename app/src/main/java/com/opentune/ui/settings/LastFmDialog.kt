@@ -23,7 +23,7 @@ import com.opentune.ui.components.SheetButton
 import kotlinx.coroutines.launch
 
 /**
- * Connects Last.fm with Waves' registered application. The password is
+ * Connects Last.fm with Wave's registered application. The password is
  * sent once to Last.fm to get a session key and isn't kept.
  */
 @Composable

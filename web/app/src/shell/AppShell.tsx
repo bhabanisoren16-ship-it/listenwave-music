@@ -188,8 +188,8 @@ export function AppShell() {
   if (mobile) {
     banner = (
       <Banner
-        title="Waves is better in the app."
-        detail="Phone browsers can’t run the Waves extension. The Android app has everything."
+        title="Wave is better in the app."
+        detail="Phone browsers can’t run the Wave extension. The Android app has everything."
         action={
           <a className={bannerButtonClass} href={config.androidAppUrl} target="_blank" rel="noreferrer">
             Get the App
@@ -200,7 +200,7 @@ export function AppShell() {
   } else if (extension.state === 'missing' && !bannerDismissed && !locked) {
     banner = (
       <Banner
-        title="Play YouTube Music with the Waves extension."
+        title="Play YouTube Music with the Wave extension."
         detail="Playback, YouTube Music sign-in, Spotify and Discord need the extension. Addons and lyrics work without it."
         action={
           <PrefetchLink className={bannerButtonClass} to="/extension">
@@ -221,7 +221,7 @@ export function AppShell() {
         detail={
           discord
             ? 'Talk to other listeners, swap add-ons, report bugs and hear about new features first.'
-            : 'Waves is free and open source. A star on GitHub helps more listeners find it.'
+            : 'Wave is free and open source. A star on GitHub helps more listeners find it.'
         }
         action={
           <span className="flex items-center gap-3">

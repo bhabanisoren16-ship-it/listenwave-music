@@ -41,7 +41,7 @@ import org.json.JSONObject
 
 /**
  * Where a song can play from besides YouTube, as on the phone and the web
- * player: HTTP audio add-ons, the ones Waves' owner publishes and any
+ * player: HTTP audio add-ons, the ones Wave's owner publishes and any
  * the listener adds, for FLAC, and JioSaavn for 320 kbps AAC. Kept in
  * ~/.opentune/sources.json beside the library.
  */
@@ -53,7 +53,7 @@ internal object Addons {
         /** The manifest's address. */
         val url: String,
         val enabled: Boolean = true,
-        /** Published by Waves' owner: it can be turned off here, not removed. */
+        /** Published by Wave's owner: it can be turned off here, not removed. */
         val admin: Boolean = false,
         /** Turned off by the owner for everyone. */
         val ownerOff: Boolean = false,
@@ -86,7 +86,7 @@ internal object Addons {
 
     /**
      * A Monochrome source saved before it was removed: dropped from the list, so songs play from the others.
-     * That is Waves' own servers' /monochrome/ manifest and the root one that aliases it. (Literals here:
+     * That is Wave's own servers' /monochrome/ manifest and the root one that aliases it. (Literals here:
      * [load] runs while this object is still being set up.)
      */
     fun retired(url: String): Boolean = url.toHttpUrlOrNull()?.let {
@@ -126,7 +126,7 @@ internal object Addons {
     /** Adds the listener's own add-on, after reading its manifest. */
     suspend fun add(raw: String) {
         val url = manifestUrl(raw)
-        require(!retired(url)) { "Waves no longer offers this source." }
+        require(!retired(url)) { "Wave no longer offers this source." }
         val manifest = AddonProtocol.manifest(text(url))
         val now = saved.value.sources
         require(now.count { !it.admin } < 20) { "Up to 20 sources can be added" }
@@ -140,7 +140,7 @@ internal object Addons {
     // ---- The published catalog ---------------------------------------------------
 
     /** Where the website says the owner's server is; the catalog is only ever read from one of these. */
-    private const val CONFIG_URL = "https://justshivv.github.io/Opentune/usage-config.json"
+    private const val CONFIG_URL = "https://add-free-music.vercel.app/usage-config.json"
     private val CATALOG_HOSTS = setOf("addon-opentune.rethinknow.in", "opentune-usage.create-a-new-site-with-sites.workers.dev")
     private const val REFRESH_MS = 15 * 60_000L
     @Volatile private var lastCheck = 0L
@@ -313,7 +313,7 @@ internal object Addons {
 }
 
 /**
- * Verifying this computer for Waves' own add-on, as the web player does
+ * Verifying this computer for Wave's own add-on, as the web player does
  * (web/app/src/addons/verification.ts): a key made here, approved once from
  * the official app on the listener's phone, then every request to that server
  * signed with it. Access lasts up to 12 hours; the key never leaves this computer.
@@ -417,11 +417,11 @@ internal object AddonPairing {
         val time = now(s).toString()
         val nonce = b64(ByteArray(24).also(SecureRandom()::nextBytes))
         val path = u.encodedPath + (u.encodedQuery?.let { "?$it" } ?: "")
-        val message = listOf("Waves-Addon-v1", s.session, time, nonce, "GET", path, sha256("")).joinToString("\n")
+        val message = listOf("Wave-Addon-v1", s.session, time, nonce, "GET", path, sha256("")).joinToString("\n")
         val key = KeyFactory.getInstance("EC").generatePrivate(PKCS8EncodedKeySpec(Base64.getDecoder().decode(s.key)))
         // The server checks a browser-style session's signature as raw r‖s, which is what P1363 gives.
         val signature = Signature.getInstance("SHA256withECDSAinP1363Format").run { initSign(key); update(message.toByteArray()); sign() }
-        return mapOf("Authorization" to "Bearer ${s.session}", "X-Waves-Time" to time, "X-Waves-Nonce" to nonce, "X-Waves-Signature" to b64(signature))
+        return mapOf("Authorization" to "Bearer ${s.session}", "X-Wave-Time" to time, "X-Wave-Nonce" to nonce, "X-Wave-Signature" to b64(signature))
     }
 
     private val TOKEN = Regex("[A-Za-z0-9_-]{43}")

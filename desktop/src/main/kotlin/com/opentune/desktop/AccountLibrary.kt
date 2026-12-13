@@ -41,7 +41,7 @@ internal object AccountLibrary {
         val loading: Boolean = false,
         /** Every part has been read at least once this sign-in. */
         val loaded: Boolean = false,
-        /** The account's playlists, without the ones Waves never lists (see [shownPlaylists]). */
+        /** The account's playlists, without the ones Wave never lists (see [shownPlaylists]). */
         val playlists: List<ShelfItem> = emptyList(),
         val albums: List<ShelfItem> = emptyList(),
         val artists: List<ShelfItem> = emptyList(),
@@ -307,7 +307,7 @@ internal object AccountLibrary {
      * The titles of the playlist Connect keeps: ConnectAccountSync.TITLE on the phone, and the
      * name from before the rename, which the web player and older phone apps still use.
      */
-    val CONNECT_PLAYLISTS = setOf("Waves Connect", "Waves Connect")
+    val CONNECT_PLAYLISTS = setOf("Wave Connect", "Wave Connect")
 
     /** [list] with [song] liked (first) or unliked. */
     fun applyLike(list: List<Song>, song: Song, liked: Boolean): List<Song> {

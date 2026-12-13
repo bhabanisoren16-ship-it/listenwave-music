@@ -1,4 +1,4 @@
-# Waves Connect: playback across your own devices
+# Wave Connect: playback across your own devices
 
 ## Goal
 
@@ -48,11 +48,11 @@ Two alternatives were rejected:
 ### Pairing
 
 1. **QR code or link.** Settings → Devices → Add a device shows a QR code, the link and a short text form of the secret.
-   - Links: `opentune://connect/#<base64url secret>` and `https://justshivv.github.io/Opentune/player/#/settings/devices?join=<…>`. The secret is only in the fragment, so it never reaches a server.
+   - Links: `opentune://connect/#<base64url secret>` and `https://add-free-music.vercel.app/player/#/settings/devices?join=<…>`. The secret is only in the fragment, so it never reaches a server.
    - Opening the link on a device that already has a different group asks before replacing it.
 2. **Through the YouTube account** (opt-in switch "Sync through my YouTube account"):
-   - **Turning it on:** Waves looks in the account's playlists for a private playlist titled `Waves Connect`. If one exists, it reads the secret from its description (`opentune-connect:v1:<base64url>`) and joins that group. If none exists, it creates the playlist (privacy `PRIVATE`, no songs) with the current secret.
-   - **On start**, with the switch on and signed in, Waves reads that playlist again. A different secret there wins, which is how "Disconnect all" spreads.
+   - **Turning it on:** Wave looks in the account's playlists for a private playlist titled `Wave Connect`. If one exists, it reads the secret from its description (`opentune-connect:v1:<base64url>`) and joins that group. If none exists, it creates the playlist (privacy `PRIVATE`, no songs) with the current secret.
+   - **On start**, with the switch on and signed in, Wave reads that playlist again. A different secret there wins, which is how "Disconnect all" spreads.
    - **On the web**, reads and writes go through the extension's signed InnerTube calls (`playlist/create`, `browse/edit_playlist` `ACTION_SET_PLAYLIST_DESCRIPTION`, library playlists). Android uses its signed client.
    - **Cost:** the playlist shows in the library. Settings says so.
 3. **Disconnect all** makes a new secret. With account sync on, it also writes the new secret to the playlist. Devices that haven't got it any more fall out.
@@ -158,7 +158,7 @@ The target picks its own source for each track (lossless add-ons, YouTube) by it
   - trimming a large queue.
 - **TS unit tests (vitest):** the same cases.
 - **Shared test vectors:** a fixed secret, the expected tag, and a sealed message both sides must open. These are in `core/src/test/resources/connect/vectors.json` and copied into the web tests. They prove the phone and the web can read each other.
-- **Manual:** phone (Waves Dev) ↔ web in Chrome:
+- **Manual:** phone (Wave Dev) ↔ web in Chrome:
   - pair by QR;
   - see the web's song on the phone;
   - pause/seek/next from the phone;

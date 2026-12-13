@@ -1,4 +1,4 @@
-# Waves Connect Implementation Plan
+# Wave Connect Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -22,7 +22,7 @@
 - **Key derivation:** `tag = hex(HKDF-SHA256(ikm=secret, salt=empty, info="opentune/connect/tag", L=16))` (32 hex chars). `key = HKDF-SHA256(ikm=secret, salt=empty, info="opentune/connect/key", L=32)`.
 - **Sealing:** AES-GCM, `base64(iv12 || ciphertext+tag16)`, the group tag as associated data. This is the same as the existing `gcmSeal` / `gcmOpen`.
 - **Secret encoding:** 32 bytes, base64url without padding.
-- **Links:** `opentune://connect/#<secret>` and `https://justshivv.github.io/Opentune/player/#/settings/devices?join=<secret>`.
+- **Links:** `opentune://connect/#<secret>` and `https://add-free-music.vercel.app/player/#/settings/devices?join=<secret>`.
 - **Timings:**
   - `presence` every 30 s; a device is gone after 75 s;
   - `state` every 5 s while playing, and on every change;
@@ -42,7 +42,7 @@
 | `core/.../data/connect/ConnectMessages.kt` | `@Serializable sealed interface ConnectMsg`, `CTrack` |
 | `core/.../data/connect/ConnectSession.kt` | Presence, the active-device tracker, commands with acks, transfers; transport and clock injected |
 | `core/.../data/connect/Connect.kt` | App-wide object: prefs, starting/stopping the session, attaching the player, StateFlows for the UI |
-| `core/.../data/connect/ConnectAccountSync.kt` | Reads and writes the secret in the private "Waves Connect" playlist |
+| `core/.../data/connect/ConnectAccountSync.kt` | Reads and writes the secret in the private "Wave Connect" playlist |
 | `core/.../playback/PlayerConnection.kt` | Adds `volume` StateFlow and `setVolume(Float)` |
 | `app/.../ui/PlayerViewModel.kt` | `Connect.attach`; controls go through `Connect.intercept` before `Together.intercept` |
 | `app/.../ui/connect/DevicesSheet.kt` | The device list sheet |
@@ -95,7 +95,7 @@ class ConnectGroup(val secret: ByteArray) {
     fun open(sealed: String): String? = gcmOpen(key, tag, sealed)
     val encoded: String get() = Base64.getUrlEncoder().withoutPadding().encodeToString(secret)
     val appLink: String get() = "opentune://connect/#$encoded"
-    val webLink: String get() = "https://justshivv.github.io/Opentune/player/#/settings/devices?join=$encoded"
+    val webLink: String get() = "https://add-free-music.vercel.app/player/#/settings/devices?join=$encoded"
     override fun equals(other: Any?) = other is ConnectGroup && other.secret.contentEquals(secret)
     override fun hashCode() = secret.contentHashCode()
 
@@ -107,7 +107,7 @@ class ConnectGroup(val secret: ByteArray) {
             val value = text?.trim() ?: return null
             val raw = when {
                 value.startsWith("opentune://connect/#") -> value.removePrefix("opentune://connect/#")
-                value.startsWith("https://justshivv.github.io/Opentune/player/") -> value.substringAfter("#/settings/devices?join=", "").substringBefore('&')
+                value.startsWith("https://add-free-music.vercel.app/player/") -> value.substringAfter("#/settings/devices?join=", "").substringBefore('&')
                 "://" in value -> return null
                 else -> value
             }
@@ -272,7 +272,7 @@ class ConnectGroup(val secret: ByteArray) {
   - `SettingsLayout.kt` / `SettingsScreen.kt` to add "Devices" under the account and integrations settings;
   - the deep link `opentune://connect` in `AndroidManifest.xml` and `Links.kt`, which ask before replacing a different group.
 
-- [ ] **Step 1: `DevicesSheet`.** "This device" first, then the others (form icon `Icons.Rounded.Smartphone` / `Computer`, name, the active one's track). A tap calls `Connect.transferTo(id)`. The footer reads "Add a device". The empty state reads "Open Waves on your computer and add it to see it here".
+- [ ] **Step 1: `DevicesSheet`.** "This device" first, then the others (form icon `Icons.Rounded.Smartphone` / `Computer`, name, the active one's track). A tap calls `Connect.transferTo(id)`. The footer reads "Add a device". The empty state reads "Open Wave on your computer and add it to see it here".
 - [ ] **Step 2: `ConnectSettingsScreen`.**
   - An on/off switch.
   - A name field.
@@ -281,7 +281,7 @@ class ConnectGroup(val secret: ByteArray) {
   - The device list with last seen.
   - "Disconnect all", with a confirmation dialog.
 - [ ] **Step 3: `RemoteNowPlaying`.** The mini player keeps the cover and title. The artist line becomes "Playing on {name}", and play/pause and next act through `Connect.intercept`. The full player gets a bar "Controlling {name}" above the controls. Position is the remote `pos + (now - at)` while playing.
-- [ ] **Step 4:** Compile, install Waves Dev and check the sheet and the settings by hand. **Commit** "Connect: devices sheet, settings and remote now playing".
+- [ ] **Step 4:** Compile, install Wave Dev and check the sheet and the settings by hand. **Commit** "Connect: devices sheet, settings and remote now playing".
 
 ### Task 6: Web port (protocol, store, player hooks, UI)
 
@@ -319,8 +319,8 @@ class ConnectGroup(val secret: ByteArray) {
 - Test: `ConnectAccountSyncTest.kt`, parsing the description and choosing the playlist from a fixture library response.
 
 **Interfaces:**
-- `suspend fun read(): ConnectGroup?`: look through the signed-in library playlists (`FEmusic_liked_playlists`) for a title equal to "Waves Connect", browse it, and parse its description for `opentune-connect:v1:<43 chars>`.
-- `suspend fun write(group)`: create the playlist if missing with `playlist/create` `{title:"Waves Connect", description, privacyStatus:"PRIVATE"}`. Otherwise use `browse/edit_playlist` with `ACTION_SET_PLAYLIST_DESCRIPTION`.
+- `suspend fun read(): ConnectGroup?`: look through the signed-in library playlists (`FEmusic_liked_playlists`) for a title equal to "Wave Connect", browse it, and parse its description for `opentune-connect:v1:<43 chars>`.
+- `suspend fun write(group)`: create the playlist if missing with `playlist/create` `{title:"Wave Connect", description, privacyStatus:"PRIVATE"}`. Otherwise use `browse/edit_playlist` with `ACTION_SET_PLAYLIST_DESCRIPTION`.
 - **On start** with `account_sync` on and signed in: `read()`. A secret that differs replaces the local one. With none there, `write(current)`.
 - **On the web**, calls go through `getSignedInnertube()`, as the library pages do.
 
@@ -332,7 +332,7 @@ class ConnectGroup(val secret: ByteArray) {
 ### Task 8: Translations, build, end-to-end
 
 - [ ] Extract the new strings with `scripts/i18n/extract.py missing de` (find the Connect ones). Translate them into the 26 languages. Merge with the UTF-8, LF and sorted rules used before. Translate the web strings the way the web's i18n does (check `web/app/src/i18n`).
-- [ ] Run `:core:testDebugUnitTest` and `:app:compileDebugKotlin`, then build and install **Waves Dev** (`com.opentune.devtest`) on the phone.
+- [ ] Run `:core:testDebugUnitTest` and `:app:compileDebugKotlin`, then build and install **Wave Dev** (`com.opentune.devtest`) on the phone.
 - [ ] Run the web (`pnpm --filter @opentune/app dev`) in the browser pane, with the extension optional for non-YouTube checks.
 - [ ] Manual checklist from the spec:
   - pair by QR;

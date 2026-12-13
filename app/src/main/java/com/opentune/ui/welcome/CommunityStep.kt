@@ -51,7 +51,7 @@ import com.opentune.ui.theme.Text
 
 /** The project's two front doors, as the remote config names them when they're opened. */
 internal object CommunityLinks {
-    /** Waves on GitHub, read when opened so a link changed from the dashboard is followed. */
+    /** Wave on GitHub, read when opened so a link changed from the dashboard is followed. */
     val github: String get() = Support.REPO
     val discord: String get() = Support.DISCORD
 
@@ -67,12 +67,12 @@ internal object CommunityLinks {
         false
     }
 
-    /** "github.com/justshivv/Opentune" from the link: what to type where nothing opens it. */
+    /** "github.com/bhabanisoren16-ship-it/add-free-music" from the link: what to type where nothing opens it. */
     fun shown(url: String): String = url.substringAfter("://").removePrefix("www.").trimEnd('/')
 }
 
 /**
- * The last step: an invitation to star Waves on GitHub and to join its Discord.
+ * The last step: an invitation to star Wave on GitHub and to join its Discord.
  * Each only opens the link; nothing is done on anyone's account, and both are optional.
  */
 @Composable
@@ -83,14 +83,14 @@ internal fun CommunityStep(reduceMotion: Boolean) {
         Column(Modifier.widthIn(max = 600.dp).fillMaxWidth()) {
             StepTitle(
                 "Made together",
-                "Waves is free and open source, and it grows with the people who listen on it. Both of these are optional.",
+                "Wave is free and open source, and it grows with the people who listen on it. Both of these are optional.",
             )
             Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 CommunityCard(
                     logo = githubLogo,
                     accent = MaterialTheme.colorScheme.onSurface,
                     onAccent = MaterialTheme.colorScheme.surface,
-                    title = "Star Waves on GitHub",
+                    title = "Star Wave on GitHub",
                     line = "A star helps more listeners find the app. It opens GitHub, where you can star it if you like.",
                     url = { CommunityLinks.github },
                     reduceMotion = reduceMotion,

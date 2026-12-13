@@ -7,7 +7,7 @@ export const SECTION_IDS = ['speed-dial', 'quick-picks', 'mixes', 'spotify-mixes
 export const defaults = () => ({
   sections: SECTION_IDS.map(id => ({ id, enabled: true, title: '' })),
   banners: [], playlists: [], sources: null,
-  links: { github: 'https://github.com/justshivv/Opentune', discord: 'https://discord.gg/aqGA9ekG2H', web: 'https://justshivv.github.io/Opentune/player/', tv: 'https://justshivv.github.io/Opentune/',
+  links: { github: 'https://github.com/bhabanisoren16-ship-it/add-free-music', discord: 'https://discord.gg/aqGA9ekG2H', web: 'https://add-free-music.vercel.app/player/', tv: 'https://add-free-music.vercel.app/',
     ...Object.fromEntries(Object.keys(OPTIONAL_LINKS).map(k => [k, ''])) },
   network: { timeoutMs: 8000, retries: 2 }, communityPrompts: true,
 });

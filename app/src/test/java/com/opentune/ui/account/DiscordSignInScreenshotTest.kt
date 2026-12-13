@@ -18,7 +18,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** Discord's sign-in opens on Discord's page, Waves' form a tap away, with Discord's logo; drawn to build/screenshots. */
+/** Discord's sign-in opens on Discord's page, Wave's form a tap away, with Discord's logo; drawn to build/screenshots. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [35], qualifiers = "w411dp-h891dp-xxhdpi", application = android.app.Application::class)
@@ -38,7 +38,7 @@ class DiscordSignInScreenshotTest {
         org.junit.Assert.assertEquals(page.height - 64f * compose.activity.resources.displayMetrics.density, browser.height, 1f)
         compose.onNodeWithContentDescription("Sign-in help").performClick()
         compose.mainClock.advanceTimeBy(1000)
-        compose.onNodeWithText("Use Waves' form").assertIsDisplayed().performClick()
+        compose.onNodeWithText("Use Wave's form").assertIsDisplayed().performClick()
         compose.mainClock.advanceTimeBy(1000)
         compose.waitForIdle()
         compose.onNodeWithText("Email or phone number").assertIsDisplayed()

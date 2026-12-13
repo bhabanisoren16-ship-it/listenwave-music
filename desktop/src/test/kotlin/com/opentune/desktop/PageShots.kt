@@ -181,7 +181,7 @@ class PageShots {
             playlists = listOf(
                 ShelfItem("Liked Music", "Auto playlist", null, null, "VLLM"),
                 ShelfItem("Road trip", "Playlist • 42 songs", cover(2), null, "VLPLroadtrip"),
-                ShelfItem("Waves Connect", "Playlist • Private", null, null, "VLPLconnect"),
+                ShelfItem("Wave Connect", "Playlist • Private", null, null, "VLPLconnect"),
                 ShelfItem("Focus", "Playlist • 18 songs", cover(5), null, "VLPLfocus"),
                 ShelfItem("Road trip", "Playlist • 42 songs", cover(2), null, "PLroadtrip"),
             ),

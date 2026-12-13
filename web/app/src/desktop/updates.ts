@@ -82,6 +82,6 @@ export function useUpdateAnnouncer(): void {
   useEffect(() => {
     if (!latest || told.current === latest) return;
     told.current = latest;
-    toast(`Waves ${latest} is out. Update it from Settings, About.`);
+    toast(`Wave ${latest} is out. Update it from Settings, About.`);
   }, [latest]);
 }

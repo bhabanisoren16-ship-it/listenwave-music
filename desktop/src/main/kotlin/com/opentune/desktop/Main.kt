@@ -23,7 +23,7 @@ fun main(args: Array<String>) {
     if ("--self-check" in args) return selfCheck()
     // Library logs to desktop.log, set before any library asks for its logger.
     Logging.install()
-    // One Waves at a time: a second start hands its link to the first and goes.
+    // One Wave at a time: a second start hands its link to the first and goes.
     val instance = SingleInstance(File(System.getProperty("user.home"), ".opentune")) { passed ->
         if (passed.map(DeepLinks::open).none { it }) DesktopWindow.bringToFront()
     }
@@ -33,7 +33,7 @@ fun main(args: Array<String>) {
     if (!claimed) {
         // The first may be a moment from listening, if it's only just started.
         repeat(10) { if (instance.handOff(args.toList())) kotlin.system.exitProcess(0); Thread.sleep(300) }
-        System.err.println("Waves is already running and didn't answer.")
+        System.err.println("Wave is already running and didn't answer.")
         kotlin.system.exitProcess(0)
     }
     CrashLog.install()
@@ -118,7 +118,7 @@ fun main(args: Array<String>) {
             onCloseRequest = close,
             visible = shown,
             onKeyEvent = Shortcuts::handle,
-            title = "Waves",
+            title = "Wave",
             icon = rememberLogo(Logo.APP),
             state = rememberWindowState(size = DpSize(1180.dp, 760.dp)),
             // On Windows the app draws its own title bar (see WindowsFrame), and on Windows 11 the
@@ -155,7 +155,7 @@ fun main(args: Array<String>) {
 }
 
 /**
- * `Waves --self-check`: loads what the installer must carry (FFmpeg,
+ * `Wave --self-check`: loads what the installer must carry (FFmpeg,
  * GraalJS, SQLite), prints what it found and exits, failing if any is
  * missing. For checking a packaged build, where the trimmed Java runtime
  * could be short of a module the tests' full one has.
@@ -251,7 +251,7 @@ internal object CrashLog {
         System.setOut(Tee(System.out, file))
         System.setErr(Tee(System.err, file))
         val rt = Runtime.getRuntime()
-        note("Waves Classic ${System.getProperty("jpackage.app-version") ?: "dev"} on ${System.getProperty("os.name")} ${System.getProperty("os.version")} (${System.getProperty("os.arch")}), Java ${System.getProperty("java.version")}, ${rt.availableProcessors()} cores, up to ${rt.maxMemory() / 1_048_576} MB")
+        note("Wave Classic ${System.getProperty("jpackage.app-version") ?: "dev"} on ${System.getProperty("os.name")} ${System.getProperty("os.version")} (${System.getProperty("os.arch")}), Java ${System.getProperty("java.version")}, ${rt.availableProcessors()} cores, up to ${rt.maxMemory() / 1_048_576} MB")
         Thread({
             var tick = 0
             var stuckSince = 0L
@@ -317,7 +317,7 @@ internal object CrashLog {
         val rt = Runtime.getRuntime()
         val text = buildString {
             appendLine("---- ${java.time.ZonedDateTime.now()} ----")
-            appendLine("Waves Classic ${System.getProperty("jpackage.app-version") ?: "dev"} on ${System.getProperty("os.name")} ${System.getProperty("os.version")} (${System.getProperty("os.arch")}), Java ${System.getProperty("java.version")}")
+            appendLine("Wave Classic ${System.getProperty("jpackage.app-version") ?: "dev"} on ${System.getProperty("os.name")} ${System.getProperty("os.version")} (${System.getProperty("os.arch")}), Java ${System.getProperty("java.version")}")
             appendLine("Memory: ${(rt.totalMemory() - rt.freeMemory()) / 1_048_576} MB used of ${rt.maxMemory() / 1_048_576} MB")
             appendLine("Thread: ${thread.name}")
             appendLine(error.stackTraceToString())

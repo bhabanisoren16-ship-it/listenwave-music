@@ -580,7 +580,7 @@ private fun AppearanceSection() {
             ToggleRow("Pure black", "A black background in the dark theme, rather than a dark grey", theme.pureBlack, { on -> AppSettings.updateTheme { it.copy(pureBlack = on) } })
             ToggleRow("Colour from the song", "A soft wash of the playing cover's colour behind the pages", theme.colorFromArtwork, { on -> AppSettings.updateTheme { it.copy(colorFromArtwork = on) } })
             AccentRow(theme.seedColor)
-            // The first choice is Outfit here, Waves' own typeface, rather than the system's own sans.
+            // The first choice is Outfit here, Wave's own typeface, rather than the system's own sans.
             // The phone's separate Outfit choice is the same face, so it shows as this one.
             SegmentedRow(
                 "Font", choices = listOf(AppFont.SYSTEM, AppFont.SERIF, AppFont.MONO),
@@ -622,7 +622,7 @@ private fun AppearanceSection() {
                     val tray by TrayPrefs.keepPlaying.collectAsState()
                     ToggleRow("Keep playing in the tray", "Closing the window leaves the music playing; the tray icon brings it back or quits", tray, TrayPrefs::setKeepPlaying)
                 }
-                ToggleRow("Minimise when the mini player opens", "The mini player stands in for the window; its Back to Waves button brings the window back", MiniWindow.minimiseApp.collectAsState().value, MiniWindow::setMinimiseApp)
+                ToggleRow("Minimise when the mini player opens", "The mini player stands in for the window; its Back to Wave button brings the window back", MiniWindow.minimiseApp.collectAsState().value, MiniWindow::setMinimiseApp)
                 if (WindowsFrame.isWindows) WindowRows()
             }
         }
@@ -663,14 +663,14 @@ private fun AccentRow(chosen: Int) {
     }
 }
 
-/** Windows only: the title bar Waves draws, and Windows 11's material behind the window. */
+/** Windows only: the title bar Wave draws, and Windows 11's material behind the window. */
 @Composable
 private fun WindowRows() {
     val own by WindowsFrame.ownFrame.collectAsState()
     ToggleRow(
-        "Waves' own title bar",
+        "Wave's own title bar",
         "Close, minimise and zoom at the head of the sidebar, and the window is moved by the empty parts of the bars." +
-            if (own != WindowsFrame.drawn) " Takes effect when Waves next opens." else "",
+            if (own != WindowsFrame.drawn) " Takes effect when Wave next opens." else "",
         own,
         { WindowsFrame.setOwnFrame(it) },
     )
@@ -679,7 +679,7 @@ private fun WindowRows() {
         val inUse = WindowsFrame.rendererOf(WindowsFrame.drawingWith)
         SegmentedRow(
             "Renderer",
-            detail = "How the window is drawn${inUse?.let { " (now ${it.label})" } ?: ""}. Automatic is OpenGL, or Direct3D with Mica or Acrylic on. If Waves closes on its own as it opens, the next start moves to another by itself. Takes effect when Waves next opens.",
+            detail = "How the window is drawn${inUse?.let { " (now ${it.label})" } ?: ""}. Automatic is OpenGL, or Direct3D with Mica or Acrylic on. If Wave closes on its own as it opens, the next start moves to another by itself. Takes effect when Wave next opens.",
             choices = WindowsFrame.Renderer.entries, selected = renderer, label = { it.label },
         ) { WindowsFrame.setRenderer(it) }
     }
@@ -692,13 +692,13 @@ private fun WindowRows() {
         SegmentedRow(
             "Window material",
             detail = "Mica or Acrylic shows the desktop's colour through the window. Off is the plain window, the steadiest on every computer." +
-                if (restart) " Takes effect when Waves next opens." else "",
+                if (restart) " Takes effect when Wave next opens." else "",
             choices = WindowsFrame.Material.entries, selected = material, label = { it.label },
         ) { WindowsFrame.setMaterial(it, dark) }
     }
 }
 
-/** The signature service's address, checked against its health address before it's kept; blank is Waves' default. */
+/** The signature service's address, checked against its health address before it's kept; blank is Wave's default. */
 @Composable
 private fun SignatureServiceRow(current: String) {
     var address by remember(current) { mutableStateOf(current) }
@@ -758,7 +758,7 @@ private fun ConnectedRows() {
         detail = when (discordStatus) {
             DiscordPresence.Status.Connected -> "The song you play shows on your Discord profile while the Discord app is open."
             DiscordPresence.Status.NotRunning -> "Waiting for the Discord app. Open it on this computer and the song shows on your profile."
-            DiscordPresence.Status.NoApp -> "Needs a Discord application named Waves, which the card is titled with. Paste its id below."
+            DiscordPresence.Status.NoApp -> "Needs a Discord application named Wave, which the card is titled with. Paste its id below."
             DiscordPresence.Status.Off -> "Show the song you play on your Discord profile, through the Discord app on this computer."
         },
         modifier = Modifier.toggleable(discord, role = Role.Switch, onValueChange = DiscordPresence::setEnabled)
@@ -774,7 +774,7 @@ private fun ConnectedRows() {
         FieldRow(
             "Application ID", appId, { appId = it; if (it.isBlank() || it.trim().matches(Regex("[0-9]{17,20}"))) DiscordPresence.setOwnAppId(it) },
             placeholder = "17 to 20 digits", inset = ICON_INSET,
-            detail = "This build has no Discord application of its own. Create one named Waves at discord.com/developers/applications and paste its Application ID.",
+            detail = "This build has no Discord application of its own. Create one named Wave at discord.com/developers/applications and paste its Application ID.",
             problem = if (valid) null else "An application id is 17 to 20 digits.",
         )
     }
@@ -914,16 +914,16 @@ private fun ConnectRows() {
     }
 }
 
-/** Where else Waves is, as the web player's About lists it: rows that leave for the code, the community, the phone and TV apps, the web player. */
+/** Where else Wave is, as the web player's About lists it: rows that leave for the code, the community, the phone and TV apps, the web player. */
 @Composable
 private fun AboutSection() {
     val links = androidx.compose.ui.platform.LocalUriHandler.current
     // Read so a configuration pushed from the dashboard redraws these links.
     com.opentune.data.config.RemoteConfig.state.collectAsState().value
     val config = com.opentune.data.config.RemoteConfig.current
-    Section("About", footer = "Waves is free and open source. Report bugs, suggest features and share the add-ons you build.") {
+    Section("About", footer = "Wave is free and open source. Report bugs, suggest features and share the add-ons you build.") {
         SettingRow(
-            "Waves ${BuildConfig.VERSION_NAME} for computers",
+            "Wave ${BuildConfig.VERSION_NAME} for computers",
             detail = "Settings and playlists are kept in ${appContext.getFilesDir().parentFile.absolutePath}.",
             leading = { androidx.compose.foundation.Image(rememberLogo(Logo.APP), null, Modifier.size(28.dp).clip(RoundedCornerShape(9.dp))) },
         )
@@ -932,10 +932,10 @@ private fun AboutSection() {
         listOf(
             Triple("Source code", "GitHub", config.github) to (Glyph.Code to Color(0xFF24292F)),
             Triple("Community", "Discord", config.discord) to (null to Brand.Discord),
-            Triple("Waves for Android", "Download", "${config.github.trimEnd('/')}/releases/latest") to (Glyph.Phone to Color(0xFF2FA84F)),
-            Triple("Waves on TV", null, config.tv) to (Glyph.Tv to Color(0xFF3478F6)),
+            Triple("Wave for Android", "Download", "${config.github.trimEnd('/')}/releases/latest") to (Glyph.Phone to Color(0xFF2FA84F)),
+            Triple("Wave on TV", null, config.tv) to (Glyph.Tv to Color(0xFF3478F6)),
             Triple("Web player", null, config.web) to (Glyph.Globe to Color(0xFF8E5BD8)),
-            Triple("Build an add-on", null, "https://justshivv.github.io/Opentune/addons/") to (Glyph.Wrench to Color(0xFFE5483A)),
+            Triple("Build an add-on", null, "https://add-free-music.vercel.app/addons/") to (Glyph.Wrench to Color(0xFFE5483A)),
         ).plus(
             // The website, social accounts, donation page and privacy policy, each only when the dashboard sets it.
             listOfNotNull(config.website?.let { Triple("Website", null, it) to (Glyph.Globe to Color(0xFF2F7D6D)) }) +
@@ -965,16 +965,16 @@ private fun AboutSection() {
 private fun DiscordCardRows() {
     val card by DiscordPresence.card.collectAsState()
     val nested = Modifier.hairline(ICON_INSET).padding(start = ICON_INSET - TEXT_INSET)
-    ToggleRow("Lead with the song", "Member lists show the song's title rather than Waves", card.leadWithSong, { on -> DiscordPresence.setCard { it.copy(leadWithSong = on) } }, nested)
+    ToggleRow("Lead with the song", "Member lists show the song's title rather than Wave", card.leadWithSong, { on -> DiscordPresence.setCard { it.copy(leadWithSong = on) } }, nested)
     ToggleRow("Listen button", "A button under the card that opens the song on YouTube Music", card.listenButton, { on -> DiscordPresence.setCard { it.copy(listenButton = on) } }, nested)
     if (card.listenButton) FieldRow(
         "Listen button text", card.listenLabel, { v -> DiscordPresence.setCard { it.copy(listenLabel = v.take(32)) } },
         placeholder = "Listen on YouTube Music", inset = ICON_INSET,
     )
-    ToggleRow("Waves button", "A button under the card that opens Waves' page", card.openTuneButton, { on -> DiscordPresence.setCard { it.copy(openTuneButton = on) } }, nested)
+    ToggleRow("Wave button", "A button under the card that opens Wave's page", card.openTuneButton, { on -> DiscordPresence.setCard { it.copy(openTuneButton = on) } }, nested)
     if (card.openTuneButton) FieldRow(
-        "Waves button text", card.openTuneLabel, { v -> DiscordPresence.setCard { it.copy(openTuneLabel = v.take(32)) } },
-        placeholder = "Visit Waves", inset = ICON_INSET,
+        "Wave button text", card.openTuneLabel, { v -> DiscordPresence.setCard { it.copy(openTuneLabel = v.take(32)) } },
+        placeholder = "Visit Wave", inset = ICON_INSET,
     )
 }
 

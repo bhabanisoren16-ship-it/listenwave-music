@@ -33,7 +33,7 @@ import androidx.compose.material.icons.rounded.QrCode2
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Smartphone
 import androidx.compose.material.icons.rounded.Sync
-import androidx.compose.material.icons.rounded.Waves
+import androidx.compose.material.icons.rounded.Wave
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -158,7 +158,7 @@ fun SettingsScreen(nav: TvNav) {
                 if (signedIn) item(key = "devices:sync") {
                     TvToggleRow(
                         "Sync through my YouTube account", accountSync == true, { Connect.setAccountSync(it) }, Modifier.safeSides(),
-                        subtitle = "Devices signed in to the same account join by themselves. Keeps a private, empty playlist named Waves Connect in your library.",
+                        subtitle = "Devices signed in to the same account join by themselves. Keeps a private, empty playlist named Wave Connect in your library.",
                         icon = Icons.Rounded.Sync, focusKey = "devices:sync",
                     )
                 }
@@ -199,7 +199,7 @@ fun SettingsScreen(nav: TvNav) {
         }
         item(key = "pause-leaving") {
             TvToggleRow(
-                "Pause when leaving Waves", playback.pauseWhenLeaving,
+                "Pause when leaving Wave", playback.pauseWhenLeaving,
                 { on -> AppSettings.updatePlayback { it.copy(pauseWhenLeaving = on) } }, Modifier.safeSides(),
                 subtitle = "Going to the TV's home screen or another app pauses the music. Off, it keeps playing", icon = Icons.Rounded.PauseCircle, focusKey = "pause-leaving",
             )
@@ -208,7 +208,7 @@ fun SettingsScreen(nav: TvNav) {
             TvToggleRow(
                 "Automix", playback.automix,
                 { on -> AppSettings.updatePlayback { it.copy(automix = on) } }, Modifier.safeSides(),
-                subtitle = "Blend each song into the next, beat to beat", icon = Icons.Rounded.Waves, focusKey = "automix",
+                subtitle = "Blend each song into the next, beat to beat", icon = Icons.Rounded.Wave, focusKey = "automix",
             )
         }
         if (remote != null) {
@@ -231,7 +231,7 @@ fun SettingsScreen(nav: TvNav) {
         item(key = "about:title") { TvSectionTitle("About") }
         item(key = "about") {
             TvRowButton(
-                "Waves for TV", {}, Modifier.safeSides(),
+                "Wave for TV", {}, Modifier.safeSides(),
                 icon = Icons.Rounded.Info, value = com.opentune.core.BuildConfig.VERSION_NAME, focusKey = "about",
             )
         }
@@ -350,12 +350,12 @@ private fun PairPhonePanel(remote: TvRemote, onClose: () -> Unit) {
     PhoneCodePanel(
         title = "Pair a phone",
         message = when {
-            done -> "Paired. Open Waves on the phone, then Settings, Link a device, TV, to use it as a remote."
+            done -> "Paired. Open Wave on the phone, then Settings, Link a device, TV, to use it as a remote."
             problem != null -> problem!!
             waiting -> "Preparing a private connection…"
             link == null -> "That code ran out. Make a new one."
             else -> Tr.f(
-                "On your phone, open Waves, then Settings, Link a device, TV, Control the TV, and scan this code. Both must be on the same Wi-Fi. It lasts two minutes. This TV is at {0}.",
+                "On your phone, open Wave, then Settings, Link a device, TV, Control the TV, and scan this code. Both must be on the same Wi-Fi. It lasts two minutes. This TV is at {0}.",
                 at,
             )
         },
@@ -394,7 +394,7 @@ private fun SignInPanel(onClose: () -> Unit) {
             receiver = current
             state = CodeState.Ready
             status = Tr.f(
-                "On your phone, open Waves, go to Settings, then Link a device, then TV, and scan this code. Both must be on the same Wi-Fi. It lasts two minutes. This TV is at {0}.",
+                "On your phone, open Wave, go to Settings, then Link a device, then TV, and scan this code. Both must be on the same Wi-Fi. It lasts two minutes. This TV is at {0}.",
                 current.offer.host,
             )
             withContext(Dispatchers.IO) { current.receive { cookie -> AccountStore.signIn(cookie); true } }

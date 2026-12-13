@@ -50,7 +50,7 @@ class TvRemoteScreenTest {
     private fun show() {
         compose.setContent {
             MaterialTheme(darkColorScheme()) {
-                Surface { RemotePad("Waves on Bravia", now, { sent += it }, PaddingValues(), onLeave = {}) }
+                Surface { RemotePad("Wave on Bravia", now, { sent += it }, PaddingValues(), onLeave = {}) }
             }
         }
         compose.waitForIdle()
@@ -67,7 +67,7 @@ class TvRemoteScreenTest {
     @Test fun opensOnTheTrackpadAndShowsTheCursorOnTheTv() {
         show()
         compose.onNodeWithText("Echoes").assertExists()
-        compose.onNodeWithText("Waves on Bravia").assertExists()
+        compose.onNodeWithText("Wave on Bravia").assertExists()
         compose.onNodeWithContentDescription("Trackpad").assertExists()
         assertTrue(sent.contains(RemoteMessage.Cursor(true)))
         shot("trackpad")
@@ -146,7 +146,7 @@ class TvRemoteScreenTest {
         compose.setContent {
             MaterialTheme(darkColorScheme()) {
                 // Paused, so the progress bar's ticking doesn't keep the test from ever being idle.
-                Surface { RemotePad("Waves on Bravia", now.copy(playing = false), { sent += it }, PaddingValues(), onLeave = {}, keyboard = keyboard) }
+                Surface { RemotePad("Wave on Bravia", now.copy(playing = false), { sent += it }, PaddingValues(), onLeave = {}, keyboard = keyboard) }
             }
         }
         compose.waitForIdle()
@@ -177,7 +177,7 @@ class TvRemoteScreenTest {
         val keyboard = RemoteKeyboard { sent += it }
         compose.setContent {
             MaterialTheme(darkColorScheme()) {
-                Surface { RemotePad("Waves on Bravia", now.copy(playing = false), { sent += it }, PaddingValues(), onLeave = {}, keyboard = keyboard) }
+                Surface { RemotePad("Wave on Bravia", now.copy(playing = false), { sent += it }, PaddingValues(), onLeave = {}, keyboard = keyboard) }
             }
         }
         compose.waitForIdle()

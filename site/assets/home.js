@@ -98,8 +98,8 @@
   /* Releases. releases.json is written next to this page each time the site deploys, and
      the site deploys after every release, so it names the newest build without an edit.
      GitHub's API is asked as well for download counts, when its hourly limit allows. */
-  const LATEST_PAGE = "https://github.com/justshivv/Opentune/releases/latest";
-  const RELEASES_PAGE = "https://github.com/justshivv/Opentune/releases";
+  const LATEST_PAGE = "https://github.com/bhabanisoren16-ship-it/add-free-music/releases/latest";
+  const RELEASES_PAGE = "https://github.com/bhabanisoren16-ship-it/add-free-music/releases";
   const safeUrl = (raw) => {
     try {
       const u = new URL(String(raw));
@@ -194,7 +194,7 @@
       (apk && apk.size ? " · universal APK, " + mb(apk.size) : "") + ".";
     // Desktop buttons go straight to this release's files once it has them.
     const file = (test) => (rel.assets || []).find((a) => test(a.name));
-    // The Electron app's installers; Waves Classic is retired, so its files on older releases are passed over.
+    // The Electron app's installers; Wave Classic is retired, so its files on older releases are passed over.
     const current = (re) => file((name) => !/^Wave-Classic-/.test(name) && re.test(name));
     const desktop = { windows: current(/-win-x64\.exe$/) || current(/-win\.exe$/), mac: current(/-mac-arm64\.dmg$/) || current(/\.dmg$/), linux: current(/-linux-x86_64\.AppImage$/) || current(/\.AppImage$/) };
     document.querySelectorAll("[data-desktop]").forEach((link) => {
@@ -217,20 +217,20 @@
   getJson("releases.json", { cache: "no-cache" }).then(published)
     .then((list) => { if (list.length) { renderReleases(list, false); shown = true; } })
     .catch(() => {})
-    .then(() => getJson("https://api.github.com/repos/justshivv/Opentune/releases?per_page=10"))
+    .then(() => getJson("https://api.github.com/repos/bhabanisoren16-ship-it/add-free-music/releases?per_page=10"))
     .then(published)
     .then((list) => { if (list.length) { renderReleases(list, true); shown = true; } })
     .catch(() => {})
     .then(() => {
       if (shown) return;
       const relSrc = $("rel-source");
-      relSrc.textContent = "Couldn't load the list just now. ";
-      const allLink = el("a", null, "See every release on GitHub");
+      relSrc.textContent = "No published release yet. ";
+      const allLink = el("a", null, "Check releases on GitHub");
       allLink.href = RELEASES_PAGE;
       relSrc.append(allLink, ".");
     });
 
-  getJson("https://api.github.com/repos/justshivv/Opentune")
+  getJson("https://api.github.com/repos/bhabanisoren16-ship-it/add-free-music")
     .then((repo) => {
       if (!(repo.stargazers_count > 0)) return;
       const s = $("stars");

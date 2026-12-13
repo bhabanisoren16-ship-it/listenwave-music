@@ -183,7 +183,7 @@ private fun Home(player: WatchPlayer, onOpen: (String) -> Unit) {
     val list = rememberScalingLazyListState()
     ScreenScaffold(scrollState = list) { padding ->
         ScalingLazyColumn(state = list, contentPadding = padding, modifier = Modifier.fillMaxSize()) {
-            item { ListHeader { Text("Waves") } }
+            item { ListHeader { Text("Wave") } }
             if (signedIn && answer == null) item { AccountAsk() }
             shown?.let { s ->
                 item {

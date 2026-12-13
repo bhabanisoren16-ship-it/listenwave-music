@@ -402,15 +402,15 @@ async function readAccounts(previous: Accounts | null): Promise<Accounts> {
   let problem: string | null = null;
   if (!merged.list.length) {
     if (!merged.complete) {
-      problem = `YouTube didn't answer in time (${merged.failedWhy}). Waves will try again`;
+      problem = `YouTube didn't answer in time (${merged.failedWhy}). Wave will try again`;
     } else {
       const outcome = outcomes[Number(webIndex ?? 0)] ?? outcomes[0];
       const why = outcome && outcome.kind !== 'account' ? outcome.why : 'no signed-in Google account found';
       problem = web.loggedIn === false ? env().cookiesNotSent : why;
     }
-    console.warn(`Waves: no YouTube account found: ${problem}`);
+    console.warn(`Wave: no YouTube account found: ${problem}`);
   } else if (!merged.complete) {
-    console.warn(`Waves: some YouTube logins didn't answer: ${merged.failedWhy}`);
+    console.warn(`Wave: some YouTube logins didn't answer: ${merged.failedWhy}`);
   }
   return { list: merged.list, webIndex, problem, complete: merged.complete, retryAfterMs: merged.retryAfterMs };
 }

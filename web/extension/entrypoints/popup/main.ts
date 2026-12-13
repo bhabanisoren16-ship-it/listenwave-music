@@ -20,7 +20,7 @@ import { isPlayerUrl, matchPatternsFor } from '../../lib/site';
 declare const __SITE_ORIGINS__: string[];
 
 const manifest = browser.runtime.getManifest();
-const PLAYER_URL = manifest.homepage_url ?? 'https://justshivv.github.io/Opentune/player/';
+const PLAYER_URL = manifest.homepage_url ?? 'https://add-free-music.vercel.app/player/';
 /** Install-time host access; Firefox (and Chrome's "site access" setting) let the user withhold it. */
 const REQUIRED_HOSTS: string[] = (manifest as { host_permissions?: string[] }).host_permissions ?? [];
 /** discord.com is the Discord connect page's to ask for; it isn't listed with the add-ons. */
@@ -189,7 +189,7 @@ function youtubeRows(state: YtAuthState | null): HTMLLIElement[] {
     return [
       row(
         avatarOf(null, 'YouTube Music'),
-        who('YouTube Music', 'Not used by Waves'),
+        who('YouTube Music', 'Not used by Wave'),
         button('Connect', () => call('yt.setConnected', { connected: true }).then(setYoutube)),
       ),
     ];
@@ -213,7 +213,7 @@ function youtubeRows(state: YtAuthState | null): HTMLLIElement[] {
       who(state.active.name, `YouTube Music · ${detail}`),
       button('Disconnect', () => call('yt.setConnected', { connected: false }).then(setYoutube), {
         quiet: true,
-        title: 'Stop using this account in Waves. You stay signed in to YouTube.',
+        title: 'Stop using this account in Wave. You stay signed in to YouTube.',
       }),
     ),
   ];
@@ -228,7 +228,7 @@ function spotifyRow(state: SpotifyAuthState | null): HTMLLIElement {
   if (!state.connected) {
     return row(
       avatarOf(null, 'Spotify'),
-      who('Spotify', 'Not used by Waves'),
+      who('Spotify', 'Not used by Wave'),
       button('Connect', () => call('spotify.setConnected', { connected: true }).then(setSpotify)),
     );
   }
@@ -244,7 +244,7 @@ function spotifyRow(state: SpotifyAuthState | null): HTMLLIElement {
     who(state.user?.name ?? 'Spotify', 'Spotify'),
     button('Disconnect', () => call('spotify.setConnected', { connected: false }).then(setSpotify), {
       quiet: true,
-      title: 'Stop using this account in Waves. You stay signed in to Spotify.',
+      title: 'Stop using this account in Wave. You stay signed in to Spotify.',
     }),
   );
 }
@@ -318,7 +318,7 @@ function hostRow(origin: string, onRemoved: () => void): HTMLLIElement {
         if (!removed) throw new Error('The browser kept this permission.');
         onRemoved();
       },
-      { quiet: true, title: `Stop Waves reaching ${new URL(origin).host}. The player asks again if it needs it.` },
+      { quiet: true, title: `Stop Wave reaching ${new URL(origin).host}. The player asks again if it needs it.` },
     ),
   );
   return item;
@@ -348,7 +348,7 @@ async function renderAccess(): Promise<void> {
   const notice = el('div', 'notice');
   const text = el('p', '');
   text.append(
-    el('strong', '', 'Waves can’t reach every site it needs'),
+    el('strong', '', 'Wave can’t reach every site it needs'),
     'Without it, YouTube Music, sign-in or the player connection may not work.',
   );
   notice.append(

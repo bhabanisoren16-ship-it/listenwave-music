@@ -1121,7 +1121,7 @@ fun bestKbps(info: AudioFormatInfo?, measured: Int?, sourceKbps: Int?): Int? {
 }
 
 /**
- * Why a Dolby stream didn't play. AC-3 and E-AC-3 have Waves' own decoder to fall back on
+ * Why a Dolby stream didn't play. AC-3 and E-AC-3 have Wave's own decoder to fall back on
  * (third_party/ffmpeg-dolby); AC-4 has none, as FFmpeg can't decode it.
  */
 fun dolbyUnplayable(mime: String?): String =

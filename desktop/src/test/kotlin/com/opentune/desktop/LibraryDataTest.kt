@@ -31,7 +31,7 @@ class LibraryDataTest {
             listOf(
                 card("Liked Music", "VLLM"),
                 card("Road trip", "VLPLroad"),
-                card("Waves Connect", "VLPLconnect"),
+                card("Wave Connect", "VLPLconnect"),
                 card("Road trip", "PLroad"),
                 card("Liked Music", "LM"),
                 card("New playlist", null),

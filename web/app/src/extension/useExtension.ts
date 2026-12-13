@@ -61,7 +61,7 @@ function usable(probe: Probe): Probe {
   return {
     kind: 'refused',
     code: 'protocol',
-    message: `The Waves extension (v${probe.extension.info.version}) speaks bridge protocol ${probe.extension.info.protocol}; this page speaks ${BRIDGE_PROTOCOL}.`,
+    message: `The Wave extension (v${probe.extension.info.version}) speaks bridge protocol ${probe.extension.info.protocol}; this page speaks ${BRIDGE_PROTOCOL}.`,
   };
 }
 

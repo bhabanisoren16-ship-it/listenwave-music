@@ -240,9 +240,9 @@ fun LocalMusicScreen(contentPadding: PaddingValues, actions: SongActions, onBack
                                         "Play music saved on your phone",
                                         Modifier.padding(top = 32.dp),
                                         message = when {
-                                            library.localTree != null -> "Waves can't open the folder you picked any more. Pick it again, or allow access to all audio files."
-                                            refused -> "Access to audio files is off for Waves. You can allow it in the app's settings, or pick one folder for Waves to read."
-                                            else -> "Allow Waves to read your audio files, or pick one folder for it to read instead. Nothing leaves your device."
+                                            library.localTree != null -> "Wave can't open the folder you picked any more. Pick it again, or allow access to all audio files."
+                                            refused -> "Access to audio files is off for Wave. You can allow it in the app's settings, or pick one folder for Wave to read."
+                                            else -> "Allow Wave to read your audio files, or pick one folder for it to read instead. Nothing leaves your device."
                                         },
                                         action = {
                                             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {

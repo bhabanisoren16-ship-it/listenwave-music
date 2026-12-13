@@ -56,7 +56,7 @@ import java.util.concurrent.Executors
 
 /**
  * Scans a QR code with the camera inside the app: the TV's sign-in code, or
- * any Waves link. [onCode] gets the code's text once, the first time one
+ * any Wave link. [onCode] gets the code's text once, the first time one
  * is read. Asks for the camera when it opens; without it, says so.
  */
 @Composable
@@ -86,7 +86,7 @@ fun QrScannerDialog(onDismiss: () -> Unit, onCode: (String) -> Unit) {
             ) {
                 Text(
                     when {
-                        refused -> "Waves needs the camera to scan the code. Allow it in the phone's settings, or scan the code with the phone's own camera app."
+                        refused -> "Wave needs the camera to scan the code. Allow it in the phone's settings, or scan the code with the phone's own camera app."
                         else -> "Point the camera at the code on the TV."
                     },
                     style = MaterialTheme.typography.bodyLarge,

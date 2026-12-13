@@ -180,7 +180,7 @@ export function telegramProblemText(problem: TelegramProblem): string {
     case 'cant-store-keys':
       return 'Your keys couldn’t be saved securely on this computer, so nothing was kept.';
     case 'choose-storage':
-      return 'This computer has no keyring to seal your keys with. Choose below how Waves keeps sign-ins, then try again.';
+      return 'This computer has no keyring to seal your keys with. Choose below how Wave keeps sign-ins, then try again.';
     case 'other':
       return problem.message || 'Something went wrong.';
   }

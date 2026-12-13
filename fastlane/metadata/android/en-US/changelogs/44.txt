@@ -1,5 +1,5 @@
-• Verified access to Waves’ Monochrome, NetEase, Archive and Musopen sources
-• Fix official Waves requests being rejected after verification
+• Verified access to Wave’s Monochrome, NetEase, Archive and Musopen sources
+• Fix official Wave requests being rejected after verification
 • Clearer source connection and verification errors
 • Browser verification through approval in the official Android app
-• Public community add-ons remain independent of Waves verification
+• Public community add-ons remain independent of Wave verification

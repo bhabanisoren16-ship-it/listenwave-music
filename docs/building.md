@@ -1,4 +1,4 @@
-# Building Waves
+# Building Wave
 
 Back to the [README](../README.md).
 
@@ -47,7 +47,7 @@ app/src/main/java/com/opentune/
 ios/
   OpenTuneCore/     Swift package: YouTube Music client and parsers, LRCLIB lyrics,
                     likes and history (Foundation only; `swift test` runs on Linux too)
-  Waves/         SwiftUI app: screens, AVPlayer playback, lock screen, AirPlay
+  Wave/         SwiftUI app: screens, AVPlayer playback, lock screen, AirPlay
   project.yml       XcodeGen project (`xcodegen generate`, then open in Xcode)
 docs/               README banner, screenshots and the 40-second video
 ```

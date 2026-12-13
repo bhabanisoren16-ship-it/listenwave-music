@@ -402,9 +402,9 @@ internal fun NearbyPrompt(
         ImageVector.vectorResource(AppIcons.NearMe),
         "Radio stations near you",
         message = if (refused) {
-            "Location access is turned off for Waves. You can allow approximate location in the app's settings."
+            "Location access is turned off for Wave. You can allow approximate location in the app's settings."
         } else {
-            "Waves uses your approximate location once to find stations around you. " +
+            "Wave uses your approximate location once to find stations around you. " +
                 "Only a rounded position goes to Radio Browser, and it isn't saved."
         },
         action = {

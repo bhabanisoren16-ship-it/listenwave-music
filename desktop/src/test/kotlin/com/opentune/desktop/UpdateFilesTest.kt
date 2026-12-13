@@ -17,7 +17,7 @@ class UpdateFilesTest {
     private val windows = UpdateFiles.Machine("Windows 11", "amd64", appImage = null, hasDpkg = false)
     private val macArm = UpdateFiles.Machine("Mac OS X", "aarch64", appImage = null, hasDpkg = false)
     private val macIntel = UpdateFiles.Machine("Mac OS X", "x86_64", appImage = null, hasDpkg = false)
-    private val appImage = UpdateFiles.Machine("Linux", "amd64", appImage = "/home/me/Waves.AppImage", hasDpkg = true)
+    private val appImage = UpdateFiles.Machine("Linux", "amd64", appImage = "/home/me/Wave.AppImage", hasDpkg = true)
     private val debian = UpdateFiles.Machine("Linux", "amd64", appImage = null, hasDpkg = true)
     private val fedora = UpdateFiles.Machine("Linux", "amd64", appImage = null, hasDpkg = false)
     private val linuxArm = UpdateFiles.Machine("Linux", "aarch64", appImage = null, hasDpkg = true)
@@ -34,7 +34,7 @@ class UpdateFilesTest {
     fun aReleaseIsReadFromGitHubsApi() {
         val json = JSONObject(
             """
-            {"tag_name": "v1.2.0", "html_url": "https://github.com/justshivv/Opentune/releases/tag/v1.2.0",
+            {"tag_name": "v1.2.0", "html_url": "https://github.com/bhabanisoren16-ship-it/add-free-music/releases/tag/v1.2.0",
              "body": "## What's new\n\n- **Faster** start-up\n- More",
              "assets": [
                {"name": "Wave-Classic-v1.2.0-windows-x64-setup.exe", "browser_download_url": "https://github.com/x/setup.exe", "size": 123},
@@ -69,7 +69,7 @@ class UpdateFilesTest {
         val all = UpdateFiles.expectedAssets(tag)
         val pick = UpdateFiles.pick(tag, all, debian)!!
         assertEquals("Wave-Classic-v1.2.0-linux-amd64.deb", pick.file.name)
-        assertEquals("https://github.com/justshivv/Opentune/releases/download/v1.2.0/Wave-Classic-v1.2.0-linux-amd64.deb", pick.file.url)
+        assertEquals("https://github.com/bhabanisoren16-ship-it/add-free-music/releases/download/v1.2.0/Wave-Classic-v1.2.0-linux-amd64.deb", pick.file.url)
         assertEquals("Wave-Classic-v1.2.0-desktop-SHA256SUMS.txt", pick.sums?.name)
         assertEquals("Wave-Classic-v1.2.0-desktop-SHA256SUMS.txt.sig", pick.sig?.name)
 
@@ -129,13 +129,13 @@ class UpdateFilesTest {
         val key = KeyPairGenerator.getInstance("Ed25519").generateKeyPair().public
         assertEquals(
             "This build can't check update signatures, so it opens the release page.",
-            UpdateInstaller.blocker(key = null, machine = windows, appPath = "C:\\Program Files\\Waves Classic\\Waves Classic.exe"),
+            UpdateInstaller.blocker(key = null, machine = windows, appPath = "C:\\Program Files\\Wave Classic\\Wave Classic.exe"),
         )
-        assertNull(UpdateInstaller.blocker(key = key, machine = windows, appPath = "C:\\Program Files\\Waves Classic\\Waves Classic.exe"))
+        assertNull(UpdateInstaller.blocker(key = key, machine = windows, appPath = "C:\\Program Files\\Wave Classic\\Wave Classic.exe"))
         assertNull(UpdateInstaller.blocker(key = key, machine = appImage, appPath = null))
         // Run from the source, not an installed release.
         assertNotNull(UpdateInstaller.blocker(key = key, machine = debian, appPath = null))
-        assertNotNull(UpdateInstaller.blocker(key = key, machine = linuxArm, appPath = "/opt/opentune/bin/Waves Classic"))
+        assertNotNull(UpdateInstaller.blocker(key = key, machine = linuxArm, appPath = "/opt/opentune/bin/Wave Classic"))
         // This test build has no key built in (keys/ isn't committed yet), or the right one if it is.
         val built = UpdateFiles.builtInKey
         if (!File("../keys/desktop-update-ed25519.pem").exists()) assertNull(built)

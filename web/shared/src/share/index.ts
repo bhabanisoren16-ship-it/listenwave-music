@@ -14,7 +14,7 @@ export const SHARE_KIND = 21422;
 /** How long a code is good for, as a TV's. */
 export const SHARE_TTL_MS = 120_000;
 
-const INFO = 'Waves share v1';
+const INFO = 'Wave share v1';
 const enc = new TextEncoder();
 
 export function toBase64Url(bytes: Uint8Array): string {
@@ -58,7 +58,7 @@ export async function shareKey(privateKey: CryptoKey, theirs: Uint8Array, extens
   );
 }
 
-/** nonce (12) || ciphertext and tag, with "Waves share v1/<purpose>" as associated data. */
+/** nonce (12) || ciphertext and tag, with "Wave share v1/<purpose>" as associated data. */
 export async function shareSeal(key: CryptoKey, plain: Uint8Array, purpose: string): Promise<Uint8Array> {
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const sealed = new Uint8Array(

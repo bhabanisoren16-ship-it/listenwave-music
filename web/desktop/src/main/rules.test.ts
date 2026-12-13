@@ -10,7 +10,7 @@ import { ruleFor } from './netRules.ts';
 import { resolveInside, serve } from './serve.ts';
 import { parseCookie } from './youtube.ts';
 
-test('network rules: InnerTube, media and scripts as YouTube; Waves services; the rest untouched', () => {
+test('network rules: InnerTube, media and scripts as YouTube; Wave services; the rest untouched', () => {
   assert.deepEqual(ruleFor('https://music.youtube.com/youtubei/v1/browse'), { origin: 'https://music.youtube.com', xOrigin: true });
   assert.deepEqual(ruleFor('https://www.youtube.com/youtubei/v1/player'), { origin: 'https://www.youtube.com', xOrigin: true });
   assert.equal(ruleFor('https://www.youtube.com/s/player/abc/base.js'), 'cors-only');
@@ -121,18 +121,18 @@ test('discord: the activity, its timestamps and buttons', () => {
   assert.equal(a.type, 2);
   assert.equal(a.details, 'Song');
   assert.deepEqual(a.timestamps, { start: now - 30_000, end: now - 30_000 + 200_000 });
-  assert.equal(a.name, 'Waves');
+  assert.equal(a.name, 'Wave');
   assert.equal(a.assets.large_image, 'https://lh3.googleusercontent.com/abc=w512-h512');
   // The app's mark on the cover's corner, and alone when there's no cover.
   assert.equal(a.assets.small_image, LOGO_URL);
-  assert.equal(a.assets.small_text, 'Waves');
+  assert.equal(a.assets.small_text, 'Wave');
   const bare = activityOf({ ...TRACK, artworkUrl: null }, OPTIONS, true, now) as Record<string, any>;
   assert.equal(bare.assets.large_image, LOGO_URL);
   assert.equal(bare.assets.small_image, undefined);
   assert.equal((activityOf(TRACK, { ...OPTIONS, activityName: 'My Music' }, true, now) as Record<string, any>).name, 'My Music');
   assert.deepEqual(
     a.buttons.map((b: { url: string }) => b.url),
-    ['https://music.youtube.com/watch?v=dQw4w9WgXcQ', 'https://justshivv.github.io/Opentune/'],
+    ['https://music.youtube.com/watch?v=dQw4w9WgXcQ', 'https://add-free-music.vercel.app/'],
   );
   const custom = activityOf({ ...TRACK, playbackRate: 2 }, { ...OPTIONS, button1Text: 'Hear {song_name}', button2Text: 'https://example.com/me' }, false, now) as Record<string, any>;
   assert.equal(custom.type, undefined);
@@ -140,7 +140,7 @@ test('discord: the activity, its timestamps and buttons', () => {
   assert.equal(custom.details, 'Song [2.00x]');
   assert.equal(custom.timestamps.start, now - 15_000);
   assert.equal(custom.buttons[0].label, 'Hear Song');
-  assert.deepEqual(custom.buttons[1], { label: 'Visit Waves', url: 'https://example.com/me' });
+  assert.deepEqual(custom.buttons[1], { label: 'Visit Wave', url: 'https://example.com/me' });
 });
 
 test('discord: lines fit Discord’s limits, covers stay https', () => {

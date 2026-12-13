@@ -1,7 +1,7 @@
 {
-  "name": "Waves",
-  "short_name": "Waves",
-  "description": "Listen with Waves in your browser. Your music library, lyrics and community audio add-ons.",
+  "name": "Wave",
+  "short_name": "Wave",
+  "description": "Listen with Wave in your browser. Your music library, lyrics and community audio add-ons.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

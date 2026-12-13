@@ -28,7 +28,7 @@ const FAILED: Record<Extract<PhoneSignInState, { step: 'failed' }>['reason'], st
   'too-many-tries': 'Too many connections that weren’t your phone. The code was closed to be safe. Make a new one.',
   stopped: 'The code was closed. Make a new one.',
   expired:
-    'No phone reached this computer in two minutes. Make a new code. If the phone said it couldn’t reach the computer, connect both to the same network, and allow Waves through this computer’s firewall for private networks.',
+    'No phone reached this computer in two minutes. Make a new code. If the phone said it couldn’t reach the computer, connect both to the same network, and allow Wave through this computer’s firewall for private networks.',
   internal: 'Something went wrong making the code. Try again.',
 };
 
@@ -100,7 +100,7 @@ function Dialog() {
           {!bridge && 'This window can’t make a code right now. Close it and try again in a moment.'}
           {bridge && (state === null || state.step === 'idle') && 'Making a code…'}
           {state?.step === 'code' &&
-            `On your phone, open Waves, go to Settings, then Link a device, then Computer, and scan this code. Approve it on the phone, and tick Last.fm there to bring that sign-in too. Both must be on the same network; the code lasts two minutes. This computer is at ${state.host}.`}
+            `On your phone, open Wave, go to Settings, then Link a device, then Computer, and scan this code. Approve it on the phone, and tick Last.fm there to bring that sign-in too. Both must be on the same network; the code lasts two minutes. This computer is at ${state.host}.`}
           {state?.step === 'done' &&
             (state.lastfm
               ? 'Signed in. Your YouTube Music account and your Last.fm sign-in are on this computer.'

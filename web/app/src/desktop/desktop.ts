@@ -1,7 +1,7 @@
 import { nativeBridgeHost } from '@opentune/shared/bridge';
 
 /**
- * The Waves desktop app (web/desktop) runs this player in its own window, with the
+ * The Wave desktop app (web/desktop) runs this player in its own window, with the
  * main process in the extension's place. What the page sees of it beyond the bridge:
  * the tray's play/next/previous and the system it runs on.
  */

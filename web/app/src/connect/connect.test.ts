@@ -715,15 +715,15 @@ describe('the group kept in the YouTube account', () => {
     expect(secretIn(JSON.stringify({ header: { description: { runs: [{ text: description(g) }] } } }))).toBe(g.encoded);
     expect(secretIn('{"header":{"description":"just a playlist"}}')).toBeNull();
     const item = (title: string, id: string) => ({ musicTwoRowItemRenderer: { title: { runs: [{ text: title, navigationEndpoint: { browseEndpoint: { browseId: id } } }] } } });
-    expect(pick({ contents: [item('Waves Connect fans', 'VLPL9'), item('Waves Connect', 'VLPL123')] })).toBe('VLPL123');
+    expect(pick({ contents: [item('Wave Connect fans', 'VLPL9'), item('Wave Connect', 'VLPL123')] })).toBe('VLPL123');
     expect(pick({ contents: [item('Liked Music', 'VLLM')] })).toBeNull();
   });
 
-  it('also finds the playlist a phone app made after the rename to Waves', async () => {
+  it('also finds the playlist a phone app made after the rename to Wave', async () => {
     const { pick, TITLE } = await import('./accountSync');
     const item = (title: string, id: string) => ({ musicTwoRowItemRenderer: { title: { runs: [{ text: title, navigationEndpoint: { browseEndpoint: { browseId: id } } }] } } });
-    expect(pick({ contents: [item('Waves Connect', 'VLPL456')] })).toBe('VLPL456');
+    expect(pick({ contents: [item('Wave Connect', 'VLPL456')] })).toBe('VLPL456');
     // The web player still makes it under the name released phone apps look for.
-    expect(TITLE).toBe('Waves Connect');
+    expect(TITLE).toBe('Wave Connect');
   });
 });

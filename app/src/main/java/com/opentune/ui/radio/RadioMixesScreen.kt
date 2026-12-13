@@ -229,7 +229,7 @@ private fun MixTile(label: String, artUrl: String?, colors: List<Color>?, onClic
             .border(BorderStroke(1.dp, Color.White.copy(alpha = 0.14f)), shape)
             .clickable(role = Role.Button, onClick = onClick),
     ) {
-        // The Waves mark (the launcher icon's, whose shape fills the middle half of its square).
+        // The Wave mark (the launcher icon's, whose shape fills the middle half of its square).
         Icon(
             androidx.compose.ui.res.painterResource(com.opentune.R.drawable.ic_launcher_monochrome), null,
             Modifier.align(Alignment.Center).padding(bottom = 18.dp).size(92.dp),

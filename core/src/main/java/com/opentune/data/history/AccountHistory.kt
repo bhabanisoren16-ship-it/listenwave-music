@@ -14,7 +14,7 @@ import kotlinx.coroutines.launch
 
 /**
  * Listens made outside OpenTune (YouTube Music, or any app on the same
- * account) come into Waves' history: Recents, Replay, the stats and the
+ * account) come into Wave's history: Recents, Replay, the stats and the
  * mixes built from them. OpenTune already reports its own plays to the
  * account; this reads the account's history back when the app comes to the
  * front, at most every few minutes, and adds what isn't here yet.

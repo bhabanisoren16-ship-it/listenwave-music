@@ -74,7 +74,7 @@ object ShareCard {
                     draw(cover, song.title, song.artist, positionMs, duration, avatar = photo, subtitle = song.albumName, liked = liked)
                 }
             }.onFailure { Log.w(TAG, "couldn't make the share card", it) }.getOrNull()
-            sendImage(context, bitmap, "Waves-${song.videoId}.png", "${song.title} · ${song.artist}\n$link", song.title)
+            sendImage(context, bitmap, "Wave-${song.videoId}.png", "${song.title} · ${song.artist}\n$link", song.title)
         }
     }
     /**
@@ -113,7 +113,7 @@ object ShareCard {
     val saveNeedsPermission get() = Build.VERSION.SDK_INT < Build.VERSION_CODES.Q
 
     /**
-     * Writes [bitmap] as a PNG to Pictures/Waves, where the gallery finds
+     * Writes [bitmap] as a PNG to Pictures/Wave, where the gallery finds
      * it. From Android 10 this goes through MediaStore with no permission;
      * before that it needs WRITE_EXTERNAL_STORAGE, which the caller asks for.
      */
@@ -133,7 +133,7 @@ object ShareCard {
             uri
         } else {
             @Suppress("DEPRECATION")
-            val dir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES), "Waves").apply { mkdirs() }
+            val dir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES), "Wave").apply { mkdirs() }
             val file = File(dir, fileName)
             file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
             @Suppress("DEPRECATION")
@@ -144,13 +144,13 @@ object ShareCard {
 
     /**
      * What the media store is told about a picture saved as [fileName]: a PNG, and from
-     * Android 10 ([sdk] 29) its folder, Pictures/Waves, held back from other apps until written.
+     * Android 10 ([sdk] 29) its folder, Pictures/Wave, held back from other apps until written.
      */
     internal fun pictureValues(fileName: String, sdk: Int): ContentValues = ContentValues().apply {
         put(MediaStore.Images.Media.DISPLAY_NAME, fileName)
         put(MediaStore.Images.Media.MIME_TYPE, "image/png")
         if (sdk >= Build.VERSION_CODES.Q) {
-            put(MediaStore.Images.Media.RELATIVE_PATH, "${Environment.DIRECTORY_PICTURES}/Waves")
+            put(MediaStore.Images.Media.RELATIVE_PATH, "${Environment.DIRECTORY_PICTURES}/Wave")
             put(MediaStore.Images.Media.IS_PENDING, 1)
         }
     }
@@ -248,7 +248,7 @@ object ShareCard {
         val pad = u * 0.012f
         val namePaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { color = white; textSize = u * 0.037f; typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD) }
         val subPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { color = soft; textSize = u * 0.033f }
-        val sub = subtitle?.takeIf { it.isNotBlank() } ?: "Waves"
+        val sub = subtitle?.takeIf { it.isNotBlank() } ?: "Wave"
         val textMax = u * 0.36f
         val name = TextUtils.ellipsize(artist, namePaint, textMax, TextUtils.TruncateAt.END).toString()
         val subLine = TextUtils.ellipsize(sub, subPaint, textMax, TextUtils.TruncateAt.END).toString()
@@ -332,7 +332,7 @@ object ShareCard {
     internal fun brandWidth(height: Float): Float = height * MARK_ASPECT + height * 0.35f + brandPaint(height, Color.WHITE).measureText(BRAND)
 
     /**
-     * The Waves mark and name, [height] tall, ending at [right] and centred
+     * The Wave mark and name, [height] tall, ending at [right] and centred
      * on [centerY], in [colour]. On every card, so a shared picture says where it's from.
      */
     internal fun drawBrand(c: Canvas, right: Float, centerY: Float, height: Float, colour: Int) {
@@ -350,7 +350,7 @@ object ShareCard {
         c.restore()
     }
 
-    private const val BRAND = "Waves"
+    private const val BRAND = "Wave"
     // Where the mark sits in the icon's 108-unit square.
     private const val MARK_LEFT = 26.9f
     private const val MARK_RIGHT = 81.1f

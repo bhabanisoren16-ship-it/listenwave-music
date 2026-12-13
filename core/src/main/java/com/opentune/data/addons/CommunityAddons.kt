@@ -12,7 +12,7 @@ import org.json.JSONObject
  * off stops being asked within a day on every phone.
  */
 object CommunityAddons {
-    private const val CONFIG = "https://justshivv.github.io/Opentune/usage-config.json"
+    private const val CONFIG = "https://add-free-music.vercel.app/usage-config.json"
     /** The owner's server, and the Cloudflare Worker it took over from. */
     private val CATALOG_HOSTS = setOf("addon-opentune.rethinknow.in", "opentune-usage.create-a-new-site-with-sites.workers.dev")
     private val mutex = Mutex()

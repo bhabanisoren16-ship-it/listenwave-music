@@ -276,7 +276,7 @@ internal fun ColorScheme.sameColorsAs(other: ColorScheme): Boolean = this === ot
 private val baseType = Typography()
 
 /**
- * Outfit, Waves' typeface: a geometric sans with round, open letters
+ * Outfit, Wave's typeface: a geometric sans with round, open letters
  * (SIL Open Font License; see third_party/outfit). One variable font file,
  * instanced at the weights the app uses.
  */

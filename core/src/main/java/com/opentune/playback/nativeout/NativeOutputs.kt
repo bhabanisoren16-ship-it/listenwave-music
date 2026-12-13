@@ -17,7 +17,7 @@ import java.nio.ByteOrder
 import java.util.concurrent.CopyOnWriteArraySet
 
 /**
- * Opens each song's output on Waves' own bit-perfect paths when one is
+ * Opens each song's output on Wave's own bit-perfect paths when one is
  * chosen: the USB DAC through the app's own driver, or the phone's DAC through
  * an exclusive AAudio stream. Anything they can't take (offload, tunnelling,
  * a format the device doesn't offer, no DAC, no permission) opens on
@@ -172,7 +172,7 @@ internal abstract class NativeOutput(
     override fun setPreferredDevice(audioDeviceInfo: android.media.AudioDeviceInfo?) = Unit
 }
 
-/** A song on the USB DAC, through Waves' own driver. */
+/** A song on the USB DAC, through Wave's own driver. */
 @OptIn(UnstableApi::class)
 internal class UsbDirectOutput(
     private val session: UsbDirect.Session,

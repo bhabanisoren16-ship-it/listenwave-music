@@ -20,7 +20,7 @@ import okhttp3.Request
 object Contributors {
     data class Person(val name: String, val avatarUrl: String, val profileUrl: String, val contributions: Int)
 
-    private const val API = "https://api.github.com/repos/justshivv/Opentune/contributors?per_page=100"
+    private const val API = "https://api.github.com/repos/bhabanisoren16-ship-it/add-free-music/contributors?per_page=100"
     private val EXCLUDED = setOf("justshivv", "aerluc", "codex", "claude")
 
     /** The last good read this session; a failed read is never kept. */

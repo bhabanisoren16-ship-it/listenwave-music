@@ -89,7 +89,7 @@ export async function fetchJson(url: string): Promise<unknown> {
       // the network or an error page: those are said as they are, not as a missing permission.
       if (!(error instanceof TypeError)) throw error instanceof DOMException && error.name === 'TimeoutError' ? new Error('timed out (the server is slow or waking up)') : error;
       if (corsOk.has(origin)) throw new Error("couldn't be reached (network error)");
-      const bridge = getBridge(); if (!bridge) throw new Error("doesn't let browsers ask it directly; the Waves extension can");
+      const bridge = getBridge(); if (!bridge) throw new Error("doesn't let browsers ask it directly; the Wave extension can");
       corsBlocked.set(origin, Date.now() + CORS_RETRY_MS);
       const r = await bridge.call('addon.fetch', { url }); status = r.status; text = r.body; retryAfter = r.headers['retry-after'] ?? '';
     }
@@ -123,7 +123,7 @@ export class HttpError extends Error {
 }
 export async function addSource(raw: string): Promise<void> {
   const url = endpoint(raw, 'manifest.json');
-  if (isRetiredSource(url)) throw new Error('Waves no longer offers this source');
+  if (isRetiredSource(url)) throw new Error('Wave no longer offers this source');
   const manifest = manifestOf(await fetchJson(url));
   const { sources, update } = useAddons.getState();
   if (sources.filter(s => !s.admin).length >= 20) throw new Error('Up to 20 sources can be added');
@@ -131,7 +131,7 @@ export async function addSource(raw: string): Promise<void> {
   update([...sources, { id: crypto.randomUUID(), name: manifest.name, url, enabled: true }]);
 }
 export async function allowSource(raw: string): Promise<void> {
-  const bridge = getBridge(); if (!bridge) throw new Error('Install the Waves extension first');
+  const bridge = getBridge(); if (!bridge) throw new Error('Install the Wave extension first');
   await bridge.call('addon.requestPermission', { url: publicHttps(raw).href });
 }
 /** Whether the extension may reach [origin] for add-ons and JioSaavn, or null without the extension. */
@@ -141,7 +141,7 @@ export const hostAllowed = (origin: string): Promise<boolean | null> => {
 };
 /** Asks for every one of these sources' hosts on one extension page (an older extension asks for the first). */
 export async function allowSources(sources: Addon[]): Promise<void> {
-  const bridge = getBridge(); if (!bridge) throw new Error('Install the Waves extension first');
+  const bridge = getBridge(); if (!bridge) throw new Error('Install the Wave extension first');
   const [first, ...rest] = sources.map(s => publicHttps(s.url).href);
   if (first) await bridge.call('addon.requestPermission', { url: first, urls: rest });
 }

@@ -69,12 +69,12 @@ export const EXECUTE_METHODS: readonly string[] = ['setLogVerbosityLevel', 'setL
 
 export class ForbiddenTdlibCall extends Error {
   constructor(method: string) {
-    super(`The Telegram client doesn't call ${method}: Waves only reads from Telegram`);
+    super(`The Telegram client doesn't call ${method}: Wave only reads from Telegram`);
     this.name = 'ForbiddenTdlibCall';
   }
 }
 
-/** Throws unless [request] is a read-only call Waves makes. */
+/** Throws unless [request] is a read-only call Wave makes. */
 export function assertReadOnly(request: TdObject): void {
   const method = typeOf(request);
   if (!method || !READ_ONLY_METHODS.includes(method)) throw new ForbiddenTdlibCall(method ?? '(nothing)');

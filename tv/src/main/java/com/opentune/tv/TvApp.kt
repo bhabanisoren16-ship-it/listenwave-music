@@ -17,7 +17,7 @@ import okio.Path.Companion.toOkioPath
 class TvApp : Application(), SingletonImageLoader.Factory {
     /**
      * Covers are drawn large on a TV, so they get a fair share of memory and
-     * disk, on the shared HTTP client the rest of Waves uses.
+     * disk, on the shared HTTP client the rest of Wave uses.
      */
     override fun newImageLoader(context: PlatformContext): ImageLoader =
         ImageLoader.Builder(context)

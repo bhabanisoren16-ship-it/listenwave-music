@@ -11,7 +11,7 @@ import com.opentune.data.model.ShelfItem
  * playlist named [TITLE]. The web player does the same (accountSync.ts).
  */
 object ConnectAccountSync {
-    const val TITLE = "Waves Connect"
+    const val TITLE = "Wave Connect"
 
     /** The playlist's name before the rename; playlists already made keep it, and still count. */
     private const val LEGACY_TITLE = "OpenTune Connect"
@@ -20,12 +20,12 @@ object ConnectAccountSync {
 
     /** The description that carries [group]. */
     fun description(group: ConnectGroup) =
-        "Lets your Waves devices find each other. Keep it private; deleting it only stops them joining by themselves.\n$PREFIX${group.encoded}"
+        "Lets your Wave devices find each other. Keep it private; deleting it only stops them joining by themselves.\n$PREFIX${group.encoded}"
 
     /** The secret in any text from the playlist's page (its JSON as it came), or null. */
     fun secretIn(text: String): ConnectGroup? = SECRET.find(text)?.groupValues?.get(1)?.let(ConnectGroup::parse)
 
-    /** Whether [item] is the playlist kept for Connect, which Waves never shows. */
+    /** Whether [item] is the playlist kept for Connect, which Wave never shows. */
     fun isConnectPlaylist(item: ShelfItem): Boolean = item.title == TITLE || item.title == LEGACY_TITLE
 
     /** The playlist among the account's own, by its title. */

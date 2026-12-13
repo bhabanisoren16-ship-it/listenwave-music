@@ -6,15 +6,15 @@ import type { DiscordNowPlaying, DiscordPresenceOptions, DiscordState } from '@o
 import { JsonStore } from './store.ts';
 
 /**
- * "Listening to Waves" on the listener's Discord profile, through the Discord app running
+ * "Listening to Wave" on the listener's Discord profile, through the Discord app running
  * on this computer (its local RPC socket), the way Discord means apps to do it. No account
  * token is involved, and it works only while the Discord app is open. As the Compose app
  * (desktop/.../DiscordPresence.kt).
  *
  * Discord heads the card with the registered name of the application whose id the handshake
- * gives, so it has to be Waves' own: the build's (DISCORD_APP_ID) or one pasted in
+ * gives, so it has to be Wave's own: the build's (DISCORD_APP_ID) or one pasted in
  * Settings. With neither, nothing is shown rather than a card carrying another app's name.
- * The card also names itself Waves (or the name chosen in Settings), which a Discord that
+ * The card also names itself Wave (or the name chosen in Settings), which a Discord that
  * takes an activity's own name shows instead of the registered one.
  */
 
@@ -25,10 +25,10 @@ const OP_HANDSHAKE = 0;
 const OP_FRAME = 1;
 const OP_CLOSE = 2;
 const RETRY_MS = 15_000;
-const SITE = 'https://justshivv.github.io/Opentune/';
-const APP_NAME = 'Waves';
+const SITE = 'https://add-free-music.vercel.app/';
+const APP_NAME = 'Wave';
 /** The app's mark, as the phone's card carries it. */
-export const LOGO_URL = 'https://raw.githubusercontent.com/justshivv/Opentune/main/site/icon-512.png';
+export const LOGO_URL = 'https://raw.githubusercontent.com/bhabanisoren16-ship-it/add-free-music/main/site/icon-512.png';
 
 export const BUILD_APP_ID: string = typeof __DISCORD_APP_ID__ === 'string' && APP_ID.test(__DISCORD_APP_ID__) ? __DISCORD_APP_ID__ : '';
 
@@ -77,7 +77,7 @@ export function activityOf(track: DiscordNowPlaying, options: DiscordPresenceOpt
   if (options.button2Visible) {
     // A web address given as the second button's text is where the button goes.
     const text = options.button2Text.trim();
-    buttons.push({ label: label(resolve(text, track), 'Visit Waves'), url: isLink(text) && text.length <= 512 ? text : SITE });
+    buttons.push({ label: label(resolve(text, track), 'Visit Wave'), url: isLink(text) && text.length <= 512 ? text : SITE });
   }
   const image = cover(track.artworkUrl);
   const name = line(options.activityName.trim() || APP_NAME);

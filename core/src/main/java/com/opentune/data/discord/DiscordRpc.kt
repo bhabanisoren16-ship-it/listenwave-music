@@ -65,13 +65,13 @@ object DiscordRpc {
     private const val API = "https://discord.com/api/v10"
     /** The "Get OpenTune" button's page: the repository link the dashboard last set. */
     private val PROJECT_URL get() = com.opentune.data.config.RemoteConfig.current.github
-    private const val APP_NAME = "Waves"
+    private const val APP_NAME = "Wave"
     /**
      * The app's mark for the card's badge: a hosted copy of the logo. Discord
      * resolves https URLs in the image slots, while Rich Presence asset keys
      * are not resolved for a gateway presence and render as a broken badge.
      */
-    private const val LOGO_URL = "https://raw.githubusercontent.com/justshivv/Opentune/main/site/icon-512.png"
+    private const val LOGO_URL = "https://raw.githubusercontent.com/bhabanisoren16-ship-it/add-free-music/main/site/icon-512.png"
     private const val LABEL_MAX = 32
     private const val TEXT_MAX = 128
     private const val MIN_RETRY_MS = 1_000L
@@ -93,7 +93,7 @@ object DiscordRpc {
     private val _problem = MutableStateFlow<String?>(null)
     val problem: StateFlow<String?> = _problem.asStateFlow()
 
-    /** Waves' own Discord application, from the build; empty in a build without one. */
+    /** Wave's own Discord application, from the build; empty in a build without one. */
     private val applicationId: String get() = com.opentune.core.BuildConfig.DISCORD_APP_ID.takeIf { it.matches(APP_ID) }.orEmpty()
 
     fun init(context: Context) {
@@ -285,7 +285,7 @@ object DiscordRpc {
                 .put("end", wall + ((now.durationMs - now.positionMs).coerceAtLeast(0) / rate).toLong()))
         }
         if (com.opentune.data.isYouTubeId(now.videoId)) {
-            activity.put("buttons", JSONArray().put(fit("Listen on YouTube Music", LABEL_MAX)).put(fit("Get Waves", LABEL_MAX)))
+            activity.put("buttons", JSONArray().put(fit("Listen on YouTube Music", LABEL_MAX)).put(fit("Get Wave", LABEL_MAX)))
             activity.put("metadata", JSONObject().put("button_urls", JSONArray().put(watch).put(PROJECT_URL)))
         }
         applicationId.takeIf { it.isNotEmpty() }?.let { activity.put("application_id", it) }

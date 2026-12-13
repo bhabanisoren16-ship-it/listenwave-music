@@ -180,8 +180,8 @@ private fun rememberType(settings: com.opentune.data.settings.ThemeSettings): Ty
     val family = when (settings.font) {
         AppFont.SERIF -> FontFamily.Serif
         AppFont.MONO -> FontFamily.Monospace
-        // Waves' own typeface, the default here (the default choice, SYSTEM, and OUTFIT alike):
-        // the system's sans (DejaVu on Linux, Segoe on Windows) looked unlike the rest of Waves.
+        // Wave's own typeface, the default here (the default choice, SYSTEM, and OUTFIT alike):
+        // the system's sans (DejaVu on Linux, Segoe on Windows) looked unlike the rest of Wave.
         else -> Outfit
     }
     // The weight floor a little lighter than the phone's for Medium: Outfit at 500 reads heavy at a desktop's sizes.
@@ -269,7 +269,7 @@ private val outfitData: ByteArray by lazy {
     Thread.currentThread().contextClassLoader.getResourceAsStream("font/outfit_variable.ttf")!!.use { it.readBytes() }
 }
 
-/** Outfit, Waves' typeface (SIL Open Font License; see third_party/outfit), one variable file. */
+/** Outfit, Wave's typeface (SIL Open Font License; see third_party/outfit), one variable file. */
 private val Outfit: FontFamily by lazy {
     FontFamily(
         // Every 50 from 300 to 800, so the scale's in-between weights (450, 650) are drawn as asked.
