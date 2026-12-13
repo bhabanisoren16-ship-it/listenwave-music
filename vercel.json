@@ -1,0 +1,6 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "installCommand": "ELECTRON_SKIP_BINARY_DOWNLOAD=1 npx -y pnpm@12.11.2 --dir web install --frozen-lockfile",
+  "buildCommand": "OPENTUNE_WEB_BASE=/player/ npx -y pnpm@12.11.2 --dir web --filter @opentune/app build && mkdir -p site/player && cp -r web/app/dist/. site/player/",
+  "outputDirectory": "site"
+}
