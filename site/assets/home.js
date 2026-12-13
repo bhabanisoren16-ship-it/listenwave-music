@@ -99,7 +99,19 @@
      the site deploys after every release, so it names the newest build without an edit.
      GitHub's API is asked as well for download counts, when its hourly limit allows. */
   const LATEST_PAGE = "https://github.com/justshivv/Opentune/releases/latest";
-  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const RELEASES_PAGE = "https://github.com/justshivv/Opentune/releases";
+  const safeUrl = (raw) => {
+    try {
+      const u = new URL(String(raw));
+      return u.protocol === "https:" && (u.hostname === "github.com" || u.hostname.endsWith(".github.com") || u.hostname.endsWith(".githubusercontent.com")) ? u.href : null;
+    } catch { return null; }
+  };
+  const el = (tag, cls, text) => {
+    const node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text != null) node.textContent = text;
+    return node;
+  };
   const mb = (bytes) => (bytes / 1048576).toFixed(1) + " MB";
   const ago = (iso) => {
     const d = (Date.now() - new Date(iso)) / 864e5;
@@ -123,26 +135,52 @@
     box.textContent = "";
     list.slice(0, 1).forEach((rel, i) => {
       const apk = apkOf(rel);
-      const url = apk && apk.browser_download_url;
+      const url = safeUrl(apk && apk.browser_download_url);
+      const relUrl = safeUrl(rel.html_url);
       const notes = notesOf(rel);
       const when = new Date(rel.published_at);
       const dated = isNaN(when) ? "" : when.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) + " · " + ago(rel.published_at);
       const downloads = (rel.assets || []).filter((a) => /\.apk$/.test(a.name)).reduce((n, a) => n + (a.download_count || 0), 0);
-      const row = document.createElement("article");
-      row.className = "rel";
-      row.innerHTML =
-        '<div class="ver"><b>' + esc(rel.tag_name) + (i === 0 ? '<span class="new">Latest</span>' : "") + "</b>" + (dated ? "<small>" + dated + "</small>" : "") + "</div>" +
-        '<div class="notes"><h3>' + esc(rel.name || rel.tag_name) + "</h3>" +
-        (notes.length ? "<ul>" + notes.map((n) => "<li>" + esc(n) + "</li>").join("") + "</ul>" : '<p class="muted">The full notes are on GitHub.</p>') + "</div>" +
-        '<div class="side">' + (url ? '<a class="btn" href="' + esc(url) + '">APK' + (apk.size ? ' <span class="sub">' + mb(apk.size) + "</span>" : "") + "</a>" : "") +
-        (rel.html_url ? '<a href="' + esc(rel.html_url) + '">Release notes</a>' : "") +
-        (live && downloads ? '<span class="muted">' + downloads.toLocaleString("en-US") + " downloads</span>" : "") + "</div>";
+
+      const row = el("article", "rel");
+      const ver = el("div", "ver");
+      const verB = el("b", null, String(rel.tag_name || ""));
+      if (i === 0) verB.appendChild(el("span", "new", "Latest"));
+      ver.appendChild(verB);
+      if (dated) ver.appendChild(el("small", null, dated));
+
+      const notesBox = el("div", "notes");
+      notesBox.appendChild(el("h3", null, String(rel.name || rel.tag_name || "")));
+      if (notes.length) {
+        const ul = el("ul");
+        notes.forEach((n) => ul.appendChild(el("li", null, n)));
+        notesBox.appendChild(ul);
+      } else {
+        notesBox.appendChild(el("p", "muted", "The full notes are on GitHub."));
+      }
+
+      const side = el("div", "side");
+      if (url) {
+        const a = el("a", "btn", "APK");
+        a.href = url;
+        if (apk.size) a.append(" ", el("span", "sub", mb(apk.size)));
+        side.appendChild(a);
+      }
+      if (relUrl) {
+        const a = el("a", null, "Release notes");
+        a.href = relUrl;
+        side.appendChild(a);
+      }
+      if (live && downloads) side.appendChild(el("span", "muted", downloads.toLocaleString("en-US") + " downloads"));
+
+      row.append(ver, notesBox, side);
       box.appendChild(row);
     });
 
     const rel = list[0];
     const apk = apkOf(rel);
-    const url = apk && apk.browser_download_url;
+    const url = safeUrl(apk && apk.browser_download_url);
+    const relUrl = safeUrl(rel.html_url);
     const notes = notesOf(rel);
     $("ver-badge").textContent = rel.tag_name;
     if (notes.length) $("ver-note").textContent = notes[0];
@@ -161,13 +199,16 @@
     const desktop = { windows: current(/-win-x64\.exe$/) || current(/-win\.exe$/), mac: current(/-mac-arm64\.dmg$/) || current(/\.dmg$/), linux: current(/-linux-x86_64\.AppImage$/) || current(/\.AppImage$/) };
     document.querySelectorAll("[data-desktop]").forEach((link) => {
       const a = desktop[link.dataset.desktop];
-      link.href = a ? a.browser_download_url : (rel.html_url || LATEST_PAGE);
+      link.href = (a && safeUrl(a.browser_download_url)) || relUrl || LATEST_PAGE;
       const sub = link.querySelector(".sub");
-      if (a && a.size && !sub) link.insertAdjacentHTML("beforeend", ' <span class="sub">' + mb(a.size) + "</span>");
+      if (a && a.size && !sub) link.append(" ", el("span", "sub", mb(a.size)));
     });
     $("rel-intro").textContent = "The newest of " + list.length + (list.length === 1 ? " published build" : " published builds") + ", straight from GitHub Releases.";
-    $("rel-source").innerHTML = (live ? "Read live from GitHub." : "As of this site's last update, which follows every release.") +
-      ' <a href="https://github.com/justshivv/Opentune/releases">See every release on GitHub</a>';
+    const relSrc = $("rel-source");
+    relSrc.textContent = (live ? "Read live from GitHub. " : "As of this site's last update, which follows every release. ");
+    const allLink = el("a", null, "See every release on GitHub");
+    allLink.href = RELEASES_PAGE;
+    relSrc.appendChild(allLink);
   }
 
   const published = (list) => (Array.isArray(list) ? list.filter((r) => !r.draft && !r.prerelease) : []);
@@ -182,7 +223,11 @@
     .catch(() => {})
     .then(() => {
       if (shown) return;
-      $("rel-source").innerHTML = 'Couldn\'t load the list just now. <a href="https://github.com/justshivv/Opentune/releases">See every release on GitHub</a>.';
+      const relSrc = $("rel-source");
+      relSrc.textContent = "Couldn't load the list just now. ";
+      const allLink = el("a", null, "See every release on GitHub");
+      allLink.href = RELEASES_PAGE;
+      relSrc.append(allLink, ".");
     });
 
   getJson("https://api.github.com/repos/justshivv/Opentune")

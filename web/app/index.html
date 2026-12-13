@@ -44,13 +44,7 @@
   </head>
   <body>
     <div id="ot-splash" aria-hidden="true"><div class="ot-mark"><div class="ot-glint"></div></div></div>
-    <script>
-      // Left out with motion off in Settings, or reduced motion in the system, as the rest of the opening is.
-      try {
-        var a = JSON.parse(localStorage.getItem('opentune:appearance') || '{}');
-        if (a.motion === false || matchMedia('(prefers-reduced-motion: reduce)').matches) document.getElementById('ot-splash').remove();
-      } catch (e) {}
-    </script>
+    <script src="%BASE_URL%splash-check.js"></script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
