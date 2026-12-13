@@ -155,7 +155,12 @@ object UpdateCheck {
     internal fun fromPage(finalUrl: String, abis: List<String>): Release? {
         val version = TAG_IN_URL.find(finalUrl.substringBefore('?'))?.groupValues?.get(1) ?: return null
         val abi = abis.firstOrNull { it in BUILT_FOR } ?: "universal"
-        val name = "Wave-v$version-$abi.apk"
+        val name = when (abi) {
+            "arm64-v8a" -> "Wave-v$version-Android-Phone-64bit-arm64-v8a.apk"
+            "armeabi-v7a" -> "Wave-v$version-Android-Phone-32bit-armeabi-v7a.apk"
+            "x86_64" -> "Wave-v$version-Android-Emulator-Chromebook-x86_64.apk"
+            else -> "Wave-v$version-Android-All-Devices-universal.apk"
+        }
         return Release(
             version = version,
             page = "$RELEASES_PAGE/tag/v$version",
