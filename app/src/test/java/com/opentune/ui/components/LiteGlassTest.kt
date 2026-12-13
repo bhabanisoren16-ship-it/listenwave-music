@@ -16,7 +16,7 @@ import com.opentune.data.settings.AppSettings
 import com.opentune.data.settings.ThemeMode
 import com.opentune.data.settings.ThemeSettings
 import com.opentune.data.settings.liteModeApplied
-import com.opentune.ui.theme.OpenTuneTheme
+import com.opentune.ui.theme.WaveTheme
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -36,7 +36,7 @@ class LiteGlassTest {
         AppSettings.init(ApplicationProvider.getApplicationContext())
         AppSettings.updateUi { liteModeApplied(it, true) }
         compose.setContent {
-            OpenTuneTheme(ThemeSettings(mode = ThemeMode.DARK, dynamicColor = false)) {
+            WaveTheme(ThemeSettings(mode = ThemeMode.DARK, dynamicColor = false)) {
                 Box(Modifier.fillMaxSize().background(Color.Red), contentAlignment = Alignment.Center) {
                     Box(Modifier.size(200.dp).glass(RoundedCornerShape(24.dp), Color(0xFF3355AA).copy(alpha = 0.38f)))
                 }

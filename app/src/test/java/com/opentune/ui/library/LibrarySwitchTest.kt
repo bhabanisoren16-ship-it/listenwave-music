@@ -38,7 +38,7 @@ import com.opentune.ui.components.LocalTabPill
 import com.opentune.ui.components.RubberBandOverscrollFactory
 import com.opentune.ui.components.TabPillBar
 import com.opentune.ui.components.TabPillRegistry
-import com.opentune.ui.theme.OpenTuneTheme
+import com.opentune.ui.theme.WaveTheme
 import java.io.File
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -111,7 +111,7 @@ abstract class LibraryFacesStage {
 
     protected fun showLibrary() {
         compose.setContent {
-            OpenTuneTheme(ThemeSettings(mode = ThemeMode.DARK, dynamicColor = false)) {
+            WaveTheme(ThemeSettings(mode = ThemeMode.DARK, dynamicColor = false)) {
                 background = MaterialTheme.colorScheme.background
                 Surface(color = MaterialTheme.colorScheme.background) {
                     CompositionLocalProvider(LocalOverscrollFactory provides RubberBandOverscrollFactory, LocalTabPill provides registry) {

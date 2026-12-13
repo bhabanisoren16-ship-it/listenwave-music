@@ -1477,7 +1477,7 @@ private fun settingsSections(
                     })
                 },
                 Entry("Palette style", "colour scheme tonal vibrant expressive fidelity fruit salad neutral monochrome grey") {
-                    // The style shapes the scheme made from the accent or a song's cover (OpenTuneTheme);
+                    // The style shapes the scheme made from the accent or a song's cover (WaveTheme);
                     // Material You's wallpaper scheme is the system's own, so with it on and the cover
                     // not followed, the style has nothing to shape.
                     val wallpaperOnly = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && theme.dynamicColor && !theme.colorFromArtwork

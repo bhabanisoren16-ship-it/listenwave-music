@@ -22,7 +22,7 @@ import com.opentune.data.settings.InterfaceSettings
 import com.opentune.data.settings.SoundSettings
 import com.opentune.data.settings.ThemeSettings
 import com.opentune.ui.LyricsState
-import com.opentune.ui.theme.OpenTuneTheme
+import com.opentune.ui.theme.WaveTheme
 import java.io.File
 import kotlinx.coroutines.Dispatchers
 import org.junit.Before
@@ -72,7 +72,7 @@ class LandscapeScreenshotTest {
             sound = SoundSettings(), theme = ThemeSettings(), ui = InterfaceSettings(reduceAnimation = true),
         )
         compose.setContent {
-            OpenTuneTheme(ThemeSettings()) {
+            WaveTheme(ThemeSettings()) {
                 Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
                     PlayerLayout(state, position = { 29_000 }, buffered = { 60_000 }, actions = PlayerActions({}, {}, {}, {}, {}, {}, {}, {}, {}), initialLyrics = initialLyrics)
                 }

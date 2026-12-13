@@ -18,7 +18,7 @@ import com.opentune.data.model.Song
 import com.opentune.data.settings.*
 import com.opentune.ui.LyricsState
 import com.opentune.ui.components.PlayerMorph
-import com.opentune.ui.theme.OpenTuneTheme
+import com.opentune.ui.theme.WaveTheme
 import java.io.File
 import kotlinx.coroutines.Dispatchers
 import org.junit.Assert.assertTrue
@@ -68,7 +68,7 @@ class PillRowFitTest {
         )
         compose.mainClock.autoAdvance = false
         compose.setContent {
-            OpenTuneTheme(ThemeSettings()) {
+            WaveTheme(ThemeSettings()) {
                 PlayerLayout(state, { 126_000L }, { 200_000L }, PlayerActions({}, {}, {}, {}, {}, {}, {}, {}, {}))
             }
         }

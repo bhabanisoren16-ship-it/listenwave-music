@@ -11,7 +11,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.unit.dp
 import com.opentune.data.settings.ThemeMode
 import com.opentune.data.settings.ThemeSettings
-import com.opentune.ui.theme.OpenTuneTheme
+import com.opentune.ui.theme.WaveTheme
 import java.io.File
 import org.junit.Rule
 import org.junit.Test
@@ -29,7 +29,7 @@ class SelectionBarScreenshotTest {
 
     @Test fun bar() {
         compose.setContent {
-            OpenTuneTheme(ThemeSettings(mode = ThemeMode.DARK, dynamicColor = false)) {
+            WaveTheme(ThemeSettings(mode = ThemeMode.DARK, dynamicColor = false)) {
                 Column(Modifier.fillMaxSize().background(Color(0xFF6B4A1E)), verticalArrangement = Arrangement.SpaceEvenly) {
                     SelectionBar(0, {}, {})
                     SelectionBar(3, {}, {})

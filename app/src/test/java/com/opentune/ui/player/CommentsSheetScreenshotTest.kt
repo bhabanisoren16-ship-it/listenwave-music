@@ -16,7 +16,7 @@ import com.opentune.data.comments.SongComments
 import com.opentune.data.model.Song
 import com.opentune.data.settings.ThemeMode
 import com.opentune.data.settings.ThemeSettings
-import com.opentune.ui.theme.OpenTuneTheme
+import com.opentune.ui.theme.WaveTheme
 import java.io.File
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
@@ -48,7 +48,7 @@ class CommentsSheetScreenshotTest {
             c("4", "@kabir", "Who else is here from OpenTune?", "1 day ago", null, "2"),
         ), next = null, createParams = null)
         compose.setContent {
-            OpenTuneTheme(ThemeSettings(mode = ThemeMode.DARK, dynamicColor = false)) {
+            WaveTheme(ThemeSettings(mode = ThemeMode.DARK, dynamicColor = false)) {
                 Box(Modifier.fillMaxSize().background(Color(0xFF2A1A12)))
                 CommentsSheet(
                     Song("4NRXx6U8ABQ", "Blinding Lights", "The Weeknd", null, "3:20"), onDismiss = {},
@@ -76,7 +76,7 @@ class CommentsSheetScreenshotTest {
         val many = (1..30).map { c("$it", "@listener$it", "Comment number $it, long enough to wrap onto a second line now and then.", "$it days ago", "${it * 3}") }
         var open by androidx.compose.runtime.mutableStateOf(true)
         compose.setContent {
-            OpenTuneTheme(ThemeSettings(mode = ThemeMode.DARK, dynamicColor = false)) {
+            WaveTheme(ThemeSettings(mode = ThemeMode.DARK, dynamicColor = false)) {
                 Box(Modifier.fillMaxSize().background(Color(0xFF2A1A12)))
                 if (open) CommentsSheet(
                     Song("4NRXx6U8ABQ", "Blinding Lights", "The Weeknd", null, "3:20"), onDismiss = { open = false },
@@ -117,7 +117,7 @@ class CommentsSheetScreenshotTest {
         val many = (1..30).map { c("$it", "@listener$it", "Comment number $it.", "$it days ago", null) }
         var open by androidx.compose.runtime.mutableStateOf(true)
         compose.setContent {
-            OpenTuneTheme(ThemeSettings(mode = ThemeMode.DARK, dynamicColor = false)) {
+            WaveTheme(ThemeSettings(mode = ThemeMode.DARK, dynamicColor = false)) {
                 if (open) CommentsSheet(
                     Song("4NRXx6U8ABQ", "Blinding Lights", "The Weeknd", null, "3:20"), onDismiss = { open = false },
                     open = { SongComments.Thread(it, first = "t", turnedOff = false, fromVideo = false) },

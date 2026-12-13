@@ -18,7 +18,7 @@ import com.opentune.data.settings.InterfaceSettings
 import com.opentune.data.settings.SoundSettings
 import com.opentune.data.settings.ThemeSettings
 import com.opentune.ui.LyricsState
-import com.opentune.ui.theme.OpenTuneTheme
+import com.opentune.ui.theme.WaveTheme
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Rule
@@ -49,7 +49,7 @@ class LandscapeVideoTest {
             ui = InterfaceSettings(reduceAnimation = true), videoMode = true, videoAvailable = true,
         )
         compose.setContent {
-            OpenTuneTheme(ThemeSettings()) {
+            WaveTheme(ThemeSettings()) {
                 PlayerLayout(
                     state, position = { 29_000 }, buffered = { 60_000 },
                     actions = PlayerActions({}, {}, {}, {}, {}, {}, {}, {}, {}, setVideoMode = { asked = it }),

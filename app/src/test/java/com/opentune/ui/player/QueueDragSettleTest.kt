@@ -11,7 +11,7 @@ import androidx.test.core.app.ApplicationProvider
 import com.opentune.data.model.Song
 import com.opentune.data.settings.AppSettings
 import com.opentune.data.settings.ThemeSettings
-import com.opentune.ui.theme.OpenTuneTheme
+import com.opentune.ui.theme.WaveTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -34,7 +34,7 @@ class QueueDragSettleTest {
         AppSettings.init(ApplicationProvider.getApplicationContext<Application>())
         val queue = mutableStateOf((0..5).map { Song("id$it", "Song $it", "Artist", null) })
         compose.setContent {
-            OpenTuneTheme(ThemeSettings()) {
+            WaveTheme(ThemeSettings()) {
                 QueuePane(
                     queue = queue.value, currentIndex = 0, upNext = (1..5).toList(), isPlaying = true, shuffle = false,
                     onPlayIndex = {}, onRemoveIndex = {},

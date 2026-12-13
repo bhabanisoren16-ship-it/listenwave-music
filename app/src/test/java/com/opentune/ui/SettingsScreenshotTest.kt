@@ -21,7 +21,7 @@ import com.opentune.data.library.LibraryStore
 import com.opentune.data.settings.AppSettings
 import com.opentune.data.settings.ThemeSettings
 import com.opentune.ui.settings.SettingsScreen
-import com.opentune.ui.theme.OpenTuneTheme
+import com.opentune.ui.theme.WaveTheme
 import java.io.File
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -44,7 +44,7 @@ class SettingsScreenshotTest {
         AppSettings.init(context)
         LibraryStore.init(context)
         compose.setContent {
-            OpenTuneTheme(ThemeSettings().copy(mode = com.opentune.data.settings.ThemeMode.DARK, dynamicColor = false)) {
+            WaveTheme(ThemeSettings().copy(mode = com.opentune.data.settings.ThemeMode.DARK, dynamicColor = false)) {
                 Surface(color = MaterialTheme.colorScheme.background) {
                     SettingsScreen(PaddingValues(), onBack = {}, onOpenEqualizer = {}, onOpenReplay = {})
                 }

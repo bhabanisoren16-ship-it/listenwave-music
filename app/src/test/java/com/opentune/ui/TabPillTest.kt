@@ -53,7 +53,7 @@ import com.opentune.ui.player.PlayerActions
 import com.opentune.ui.player.PlayerLayout
 import com.opentune.ui.player.PlayerUiState
 import com.opentune.ui.theme.AppIcons
-import com.opentune.ui.theme.OpenTuneTheme
+import com.opentune.ui.theme.WaveTheme
 import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -187,7 +187,7 @@ class TabPillTest {
         lateinit var nav: NavHostController
         compose.setContent {
             nav = rememberNavController()
-            OpenTuneTheme(ThemeSettings().copy(mode = ThemeMode.DARK, dynamicColor = false)) {
+            WaveTheme(ThemeSettings().copy(mode = ThemeMode.DARK, dynamicColor = false)) {
                 Surface { PillShell(nav, pill = true, hasSong = false) }
             }
         }
@@ -248,7 +248,7 @@ class TabPillTest {
         lateinit var nav: NavHostController
         compose.setContent {
             nav = rememberNavController()
-            OpenTuneTheme(ThemeSettings().copy(mode = ThemeMode.DARK, dynamicColor = false)) {
+            WaveTheme(ThemeSettings().copy(mode = ThemeMode.DARK, dynamicColor = false)) {
                 Surface { PillShell(nav, pill = true, hasSong = false, reduce = true) }
             }
         }
@@ -284,7 +284,7 @@ abstract class TabPillScreenshotTest(private val size: String, private val hasSo
         lateinit var nav: NavHostController
         compose.setContent {
             nav = rememberNavController()
-            OpenTuneTheme(ThemeSettings().copy(mode = ThemeMode.DARK, dynamicColor = false)) {
+            WaveTheme(ThemeSettings().copy(mode = ThemeMode.DARK, dynamicColor = false)) {
                 Surface(color = MaterialTheme.colorScheme.background, contentColor = MaterialTheme.colorScheme.onBackground) {
                     PillShell(nav, pill, hasSong)
                 }

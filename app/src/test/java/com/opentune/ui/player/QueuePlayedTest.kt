@@ -8,7 +8,7 @@ import androidx.test.core.app.ApplicationProvider
 import com.opentune.data.model.Song
 import com.opentune.data.settings.AppSettings
 import com.opentune.data.settings.ThemeSettings
-import com.opentune.ui.theme.OpenTuneTheme
+import com.opentune.ui.theme.WaveTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -27,7 +27,7 @@ class QueuePlayedTest {
         val queue = (0..4).map { Song("id$it", "Song $it", "Artist", null) }
         var played = -1
         compose.setContent {
-            OpenTuneTheme(ThemeSettings()) {
+            WaveTheme(ThemeSettings()) {
                 QueuePane(
                     queue = queue, currentIndex = 2, upNext = listOf(3, 4), isPlaying = true, shuffle = false,
                     onPlayIndex = { played = it }, onRemoveIndex = {}, onMove = { _, _ -> },

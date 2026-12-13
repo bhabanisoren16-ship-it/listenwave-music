@@ -7,7 +7,7 @@ import com.opentune.data.settings.ThemeSettings
 import com.opentune.playback.MixState
 import com.opentune.playback.mix.MixPlan
 import com.opentune.playback.mix.Wave
-import com.opentune.ui.theme.OpenTuneTheme
+import com.opentune.ui.theme.WaveTheme
 import java.io.File
 import kotlin.math.abs
 import kotlin.math.sin
@@ -42,7 +42,7 @@ class AutomixScreenshotTest {
             ),
         )
         compose.setContent {
-            OpenTuneTheme(ThemeSettings(mode = ThemeMode.DARK, dynamicColor = false)) { AutomixSheet(onDismiss = {}) }
+            WaveTheme(ThemeSettings(mode = ThemeMode.DARK, dynamicColor = false)) { AutomixSheet(onDismiss = {}) }
         }
         compose.mainClock.advanceTimeBy(1_500)
         val global = Class.forName("android.view.WindowManagerGlobal")

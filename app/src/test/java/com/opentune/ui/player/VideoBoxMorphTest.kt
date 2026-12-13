@@ -35,7 +35,7 @@ import com.opentune.data.settings.SoundSettings
 import com.opentune.data.settings.ThemeSettings
 import com.opentune.ui.LyricsState
 import com.opentune.ui.components.PlayerMorph
-import com.opentune.ui.theme.OpenTuneTheme
+import com.opentune.ui.theme.WaveTheme
 import java.io.File
 import kotlin.math.abs
 import kotlinx.coroutines.Dispatchers
@@ -192,7 +192,7 @@ class VideoBoxMorphTest {
         val mode = mutableStateOf(videoMode)
         val drawn = mutableStateOf(ready)
         compose.setContent {
-            OpenTuneTheme(ThemeSettings()) {
+            WaveTheme(ThemeSettings()) {
                 PlayerLayout(
                     state(mode.value, fullCover), position = { 92_000 }, buffered = { 140_000 },
                     actions = PlayerActions({}, {}, {}, {}, {}, {}, {}, {}, {}),

@@ -26,7 +26,7 @@ import com.opentune.data.settings.AppSettings
 import com.opentune.ui.account.SignInPage
 import com.opentune.ui.account.probePageColor
 import com.opentune.ui.account.SpotifyGreen
-import com.opentune.ui.theme.OpenTuneTheme
+import com.opentune.ui.theme.WaveTheme
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.vectorResource
 import com.opentune.ui.theme.AppIcons
@@ -76,7 +76,7 @@ class SpotifyConnectActivity : ComponentActivity() {
         })
         setContent {
             val theme by AppSettings.theme.collectAsState()
-            OpenTuneTheme(theme) {
+            WaveTheme(theme) {
                 com.opentune.ui.theme.SystemBars(androidx.compose.material3.MaterialTheme.colorScheme.background)
                 SignInPage(
                     service = "Spotify",

@@ -43,7 +43,7 @@ import com.opentune.ui.player.PlayerActions
 import com.opentune.ui.player.PlayerLayout
 import com.opentune.ui.player.PlayerUiState
 import com.opentune.ui.theme.AppIcons
-import com.opentune.ui.theme.OpenTuneTheme
+import com.opentune.ui.theme.WaveTheme
 import java.io.File
 import kotlinx.coroutines.Dispatchers
 import org.junit.Assert.assertTrue
@@ -163,7 +163,7 @@ abstract class TabletLayoutScreenshotTest(private val size: String) {
 
     private fun shoot(name: String, then: () -> Unit = {}, content: @Composable () -> Unit) {
         compose.setContent {
-            OpenTuneTheme(ThemeSettings().copy(mode = ThemeMode.DARK, dynamicColor = false)) {
+            WaveTheme(ThemeSettings().copy(mode = ThemeMode.DARK, dynamicColor = false)) {
                 Surface(color = MaterialTheme.colorScheme.background, contentColor = MaterialTheme.colorScheme.onBackground) { content() }
             }
         }

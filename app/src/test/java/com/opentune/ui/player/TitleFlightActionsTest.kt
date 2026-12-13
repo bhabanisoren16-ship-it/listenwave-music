@@ -14,7 +14,7 @@ import androidx.test.core.app.ApplicationProvider
 import com.opentune.data.model.Song
 import com.opentune.data.settings.AppSettings
 import com.opentune.data.settings.ThemeSettings
-import com.opentune.ui.theme.OpenTuneTheme
+import com.opentune.ui.theme.WaveTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -32,7 +32,7 @@ class TitleFlightActionsTest {
         val progress = mutableFloatStateOf(0f)
         var opens = 0
         compose.setContent {
-            OpenTuneTheme(ThemeSettings()) {
+            WaveTheme(ThemeSettings()) {
                 Box(Modifier.fillMaxSize()) {
                     TitleFlight(Song("test", "Track", "Artist", null), false,
                         bigTitle = Rect(0f, 320f, 400f, 400f), big = Rect(0f, 0f, 300f, 300f),

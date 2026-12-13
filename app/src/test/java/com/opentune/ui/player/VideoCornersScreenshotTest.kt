@@ -35,7 +35,7 @@ import com.opentune.data.settings.SoundSettings
 import com.opentune.data.settings.ThemeSettings
 import com.opentune.ui.LyricsState
 import com.opentune.ui.components.PlayerMorph
-import com.opentune.ui.theme.OpenTuneTheme
+import com.opentune.ui.theme.WaveTheme
 import com.opentune.ui.theme.PlayerTheme
 import java.io.File
 import kotlinx.coroutines.Dispatchers
@@ -117,7 +117,7 @@ class VideoCornersScreenshotTest {
         val bitmap = frame()
         val pic = picture(bitmap)
         compose.setContent {
-            OpenTuneTheme(ThemeSettings()) {
+            WaveTheme(ThemeSettings()) {
                 PlayerLayout(
                     state(), position = { 92_000 }, buffered = { 140_000 },
                     actions = PlayerActions({}, {}, {}, {}, {}, {}, {}, {}, {}),

@@ -28,7 +28,7 @@ import com.opentune.ui.AppRoot
 import com.opentune.ui.welcome.WelcomeScreen
 import com.opentune.ui.Links
 import com.opentune.ui.PlayerViewModel
-import com.opentune.ui.theme.OpenTuneTheme
+import com.opentune.ui.theme.WaveTheme
 import com.opentune.ui.theme.rememberArtworkSeed
 import com.opentune.ui.player.HeldInPictureInPicture
 import com.opentune.ui.player.PictureInPicture
@@ -177,7 +177,7 @@ class MainActivity : ComponentActivity(), PipHost {
             }
             val song by vm.currentSong.collectAsState()
             val inPip by PictureInPicture.active.collectAsState()
-            OpenTuneTheme(theme, artworkSeed = rememberArtworkSeed(song?.thumbnailUrl)) {
+            WaveTheme(theme, artworkSeed = rememberArtworkSeed(song?.thumbnailUrl)) {
                 Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                     // In the small window only the picture shows; the app is kept just as it was underneath.
                     HeldInPictureInPicture(inPip, inWindow = { isInPictureInPictureMode }) {

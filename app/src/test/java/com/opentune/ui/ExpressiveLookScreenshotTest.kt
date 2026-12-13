@@ -38,7 +38,7 @@ import com.opentune.ui.player.ModesPill
 import com.opentune.ui.player.PlayerControls
 import com.opentune.ui.player.SeekBar
 import com.opentune.ui.theme.AppIcons
-import com.opentune.ui.theme.OpenTuneTheme
+import com.opentune.ui.theme.WaveTheme
 import com.opentune.ui.theme.PlayerTheme
 import java.io.File
 import org.junit.After
@@ -134,7 +134,7 @@ class ExpressiveLookScreenshotTest {
         val song = Song("x", "Run For Roses", "NMIXX", null)
         compose.mainClock.autoAdvance = false
         compose.setContent {
-            OpenTuneTheme(theme.copy(mode = if (dark) ThemeMode.DARK else ThemeMode.LIGHT)) {
+            WaveTheme(theme.copy(mode = if (dark) ThemeMode.DARK else ThemeMode.LIGHT)) {
                 Surface(color = MaterialTheme.colorScheme.background) {
                     Box(Modifier.fillMaxWidth().padding(vertical = 24.dp)) {
                         BottomChrome(
@@ -163,7 +163,7 @@ class ExpressiveLookScreenshotTest {
         var selected by mutableStateOf(0)
         compose.mainClock.autoAdvance = false
         compose.setContent {
-            OpenTuneTheme(theme) {
+            WaveTheme(theme) {
                 Surface(color = MaterialTheme.colorScheme.background) {
                     Box(Modifier.fillMaxWidth().padding(vertical = 24.dp)) {
                         BottomChrome(inline = false, tabs = tabs(), selected = selected, onSelect = { selected = it }, onExpand = {},
@@ -189,7 +189,7 @@ class ExpressiveLookScreenshotTest {
             com.opentune.data.history.DailyMixes.Mix("m$i", t, "Artist 1, Artist 2 and more", songs)
         }
         compose.setContent {
-            OpenTuneTheme(theme) {
+            WaveTheme(theme) {
                 Surface(color = MaterialTheme.colorScheme.background) {
                     Column {
                         com.opentune.ui.home.StreakPills(listOf(
@@ -228,7 +228,7 @@ class ExpressiveLookScreenshotTest {
         }
         val nav = com.opentune.ui.library.LibraryNav({}, {}, {}, {}, {}, {}, {}, {}, {})
         compose.setContent {
-            OpenTuneTheme(theme.copy(mode = if (dark) ThemeMode.DARK else ThemeMode.LIGHT, seedColor = seed)) {
+            WaveTheme(theme.copy(mode = if (dark) ThemeMode.DARK else ThemeMode.LIGHT, seedColor = seed)) {
                 Surface(color = MaterialTheme.colorScheme.background) {
                     com.opentune.ui.library.LibraryScreen(PaddingValues(), com.opentune.ui.browse.SongActions(null, false, { _, _, _, _ -> }, {}, {}), nav)
                 }
@@ -242,7 +242,7 @@ class ExpressiveLookScreenshotTest {
     @Test fun loading() {
         compose.mainClock.autoAdvance = false
         compose.setContent {
-            OpenTuneTheme(theme) {
+            WaveTheme(theme) {
                 Surface(color = MaterialTheme.colorScheme.background) {
                     Box(Modifier.fillMaxWidth().height(160.dp), contentAlignment = Alignment.Center) {
                         com.opentune.ui.theme.AppLoading()

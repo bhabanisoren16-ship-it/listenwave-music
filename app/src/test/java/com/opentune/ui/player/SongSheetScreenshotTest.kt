@@ -36,7 +36,7 @@ import com.opentune.data.settings.PageLayout
 import com.opentune.data.settings.ThemeMode
 import com.opentune.data.settings.ThemeSettings
 import com.opentune.ui.components.Artwork
-import com.opentune.ui.theme.OpenTuneTheme
+import com.opentune.ui.theme.WaveTheme
 import com.opentune.ui.theme.Text
 import java.io.File
 import org.junit.After
@@ -71,7 +71,7 @@ class SongSheetScreenshotTest {
     private fun show(mode: ThemeMode, song: Song = SongSheetFixtures.song, info: SongInfo = SongSheetFixtures.full, full: Boolean = true) {
         SongSheetFixtures.installImages(compose.activity)
         compose.setContent {
-            OpenTuneTheme(ThemeSettings(mode = mode, dynamicColor = false)) {
+            WaveTheme(ThemeSettings(mode = mode, dynamicColor = false)) {
                 PlayerStandIn(song, dark = mode == ThemeMode.DARK)
                 SongInfoSheets(
                     song, info,

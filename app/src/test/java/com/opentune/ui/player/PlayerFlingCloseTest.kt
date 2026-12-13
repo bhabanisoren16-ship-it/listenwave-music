@@ -27,7 +27,7 @@ import com.opentune.data.settings.ThemeSettings
 import com.opentune.ui.LyricsState
 import com.opentune.ui.components.PlayerMorph
 import com.opentune.ui.components.PlayerSheet
-import com.opentune.ui.theme.OpenTuneTheme
+import com.opentune.ui.theme.WaveTheme
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -94,7 +94,7 @@ class PlayerFlingCloseTest {
         PlayerMorph.sheetMorph = morph
         compose.mainClock.autoAdvance = false
         compose.setContent {
-            OpenTuneTheme(ThemeSettings()) {
+            WaveTheme(ThemeSettings()) {
                 val actions = PlayerActions({}, {}, {}, {}, {}, {}, {}, {}, { closes++; open = false })
                 if (morph) PlayerSheet(open = open, onSettled = {}) {
                     PlayerLayout(state(ui), { 92_000L }, { 0L }, actions)

@@ -9,7 +9,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.performClick
 import com.opentune.data.settings.ThemeMode
 import com.opentune.data.settings.ThemeSettings
-import com.opentune.ui.theme.OpenTuneTheme
+import com.opentune.ui.theme.WaveTheme
 import java.io.File
 import org.junit.Rule
 import org.junit.Test
@@ -27,7 +27,7 @@ class DiscordSignInScreenshotTest {
 
     @Test fun form() {
         compose.setContent {
-            OpenTuneTheme(ThemeSettings(mode = ThemeMode.DARK, dynamicColor = false)) {
+            WaveTheme(ThemeSettings(mode = ThemeMode.DARK, dynamicColor = false)) {
                 DiscordLoginScreen(onDone = {})
             }
         }

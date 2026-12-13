@@ -23,7 +23,7 @@ import com.opentune.data.model.HomeShelf
 import com.opentune.data.model.ShelfItem
 import com.opentune.data.settings.AppSettings
 import com.opentune.data.settings.ThemeSettings
-import com.opentune.ui.theme.OpenTuneTheme
+import com.opentune.ui.theme.WaveTheme
 import java.io.File
 import org.junit.Before
 import org.junit.Rule
@@ -80,7 +80,7 @@ class RadioMixesScreenshotTest {
             )),
         ))
         compose.setContent {
-            OpenTuneTheme(ThemeSettings()) {
+            WaveTheme(ThemeSettings()) {
                 Surface(color = MaterialTheme.colorScheme.background) {
                     RadioMixesPage(PaddingValues(bottom = 24.dp), page, signedIn = true, failed = false, onRetry = {}, onItemClick = {}, onOpenLiked = {},
                         onOpenStations = {}, onSignIn = {}, onOpenSettings = {})
@@ -96,7 +96,7 @@ class RadioMixesScreenshotTest {
 
     @Test fun signedOut() {
         compose.setContent {
-            OpenTuneTheme(ThemeSettings()) {
+            WaveTheme(ThemeSettings()) {
                 Surface(color = MaterialTheme.colorScheme.background) {
                     RadioMixesPage(PaddingValues(bottom = 24.dp), null, signedIn = false, failed = false, onRetry = {}, onItemClick = {}, onOpenLiked = {},
                         onOpenStations = {}, onSignIn = {}, onOpenSettings = {})

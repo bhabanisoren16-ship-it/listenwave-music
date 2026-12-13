@@ -56,7 +56,7 @@ class SteadySchemeTest {
         compose.setContent {
             // The theme's caller composes again (a new song, say) with the same colours.
             val t = tick.intValue
-            OpenTuneTheme(ThemeSettings(mode = ThemeMode.DARK, dynamicColor = false, colorFromArtwork = false), artworkSeed = Color(0xFF000000 + t)) {
+            WaveTheme(ThemeSettings(mode = ThemeMode.DARK, dynamicColor = false, colorFromArtwork = false), artworkSeed = Color(0xFF000000 + t)) {
                 Leaf(leaf)
             }
         }

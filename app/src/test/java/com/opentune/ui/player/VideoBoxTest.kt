@@ -40,7 +40,7 @@ import com.opentune.data.settings.SoundSettings
 import com.opentune.data.settings.ThemeSettings
 import com.opentune.ui.LyricsState
 import com.opentune.ui.components.PlayerMorph
-import com.opentune.ui.theme.OpenTuneTheme
+import com.opentune.ui.theme.WaveTheme
 import java.io.File
 import kotlinx.coroutines.Dispatchers
 import org.junit.Assert.assertEquals
@@ -129,7 +129,7 @@ class VideoBoxTest {
     private fun show(state: PlayerUiState, bitmap: Bitmap = frame(), pip: (() -> Unit)? = {}) {
         val aspect = bitmap.width.toFloat() / bitmap.height
         compose.setContent {
-            OpenTuneTheme(ThemeSettings()) {
+            WaveTheme(ThemeSettings()) {
                 PlayerLayout(
                     state, position = { 92_000 }, buffered = { 140_000 },
                     actions = PlayerActions({}, {}, {}, {}, {}, {}, {}, {}, {}, pictureInPicture = pip),
@@ -192,7 +192,7 @@ class VideoBoxTest {
         val aspect = androidx.compose.runtime.mutableFloatStateOf(0f)
         val bitmap = frame(720, 1280)
         compose.setContent {
-            OpenTuneTheme(ThemeSettings()) {
+            WaveTheme(ThemeSettings()) {
                 PlayerLayout(
                     state(reduce = false), position = { 92_000 }, buffered = { 140_000 },
                     actions = PlayerActions({}, {}, {}, {}, {}, {}, {}, {}, {}),
@@ -244,7 +244,7 @@ class VideoBoxTest {
         val seeks = mutableListOf<Long>()
         compose.mainClock.autoAdvance = false
         compose.setContent {
-            OpenTuneTheme(ThemeSettings()) {
+            WaveTheme(ThemeSettings()) {
                 PlayerLayout(
                     state(videoMode = false), position = { 92_000 }, buffered = { 140_000 },
                     actions = PlayerActions({}, {}, {}, {}, {}, { seeks += it }, {}, {}, {}),
@@ -266,7 +266,7 @@ class VideoBoxTest {
         val seeks = mutableListOf<Long>()
         compose.mainClock.autoAdvance = false
         compose.setContent {
-            OpenTuneTheme(ThemeSettings()) {
+            WaveTheme(ThemeSettings()) {
                 PlayerLayout(
                     state(), position = { 92_000 }, buffered = { 140_000 },
                     actions = PlayerActions({}, {}, {}, {}, {}, { seeks += it }, {}, {}, {}),
@@ -314,7 +314,7 @@ class VideoBoxTest {
     @Test fun theSmallWindowShowsThePictureAloneOrTheCoverForASongWithoutVideo() {
         val bitmap = frame()
         compose.setContent {
-            OpenTuneTheme(ThemeSettings()) {
+            WaveTheme(ThemeSettings()) {
                 Box(Modifier.fillMaxSize()) {
                     // A phone's small window, 16:9.
                     Box(Modifier.size(320.dp, 180.dp).align(Alignment.TopCenter)) {

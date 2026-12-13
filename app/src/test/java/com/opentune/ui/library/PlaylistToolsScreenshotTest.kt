@@ -21,7 +21,7 @@ import com.opentune.data.model.Song
 import com.opentune.data.settings.AppSettings
 import com.opentune.data.settings.ThemeSettings
 import com.opentune.ui.browse.SongActions
-import com.opentune.ui.theme.OpenTuneTheme
+import com.opentune.ui.theme.WaveTheme
 import java.io.File
 import org.junit.Before
 import androidx.compose.ui.test.performTouchInput
@@ -67,7 +67,7 @@ class PlaylistToolsScreenshotTest {
     @Test fun pickSeveral() {
         val songsIn = { LibraryStore.playlist(id)!!.songs.size }
         LibraryStore.addToPlaylist(id, songs[2])
-        compose.setContent { OpenTuneTheme(ThemeSettings()) { Surface(color = MaterialTheme.colorScheme.background) {
+        compose.setContent { WaveTheme(ThemeSettings()) { Surface(color = MaterialTheme.colorScheme.background) {
             LocalPlaylistScreen(id, PaddingValues(), SongActions(null, false, { _, _, _, _ -> }, {}, {}), onBack = {})
         } } }
         compose.mainClock.advanceTimeBy(2_000)
@@ -115,7 +115,7 @@ class PlaylistToolsScreenshotTest {
 
     @Test fun spotifyPlaylistsAreNotOfferedAsWriteTargets() {
         LibraryStore.putSpotifyPlaylist("1234567890123456789012", "Spotify collection", songs, "revision", null)
-        compose.setContent { OpenTuneTheme(ThemeSettings()) {
+        compose.setContent { WaveTheme(ThemeSettings()) {
             com.opentune.ui.components.AddToPlaylistDialog(songs.last(), onDone = {}, onDismiss = {})
         } }
         compose.onNodeWithText("Spotify collection").assertDoesNotExist()
@@ -124,7 +124,7 @@ class PlaylistToolsScreenshotTest {
 
     /** Adding several songs to a playlist that has some of them: it says so, and only the missing ones go in. */
     @Test fun addingSeveralSkipsTheOnesAlreadyThere() {
-        compose.setContent { OpenTuneTheme(ThemeSettings()) {
+        compose.setContent { WaveTheme(ThemeSettings()) {
             com.opentune.ui.components.AddAllToPlaylistDialog(songs, onDismiss = {}, onDone = {})
         } }
         compose.mainClock.advanceTimeBy(1_000)
@@ -138,7 +138,7 @@ class PlaylistToolsScreenshotTest {
     /** Picking two playlists with their round buttons, then adding to both at once. */
     @Test fun addingToSeveralPlaylistsAtOnce() {
         val gym = LibraryStore.createPlaylist("Gym")
-        compose.setContent { OpenTuneTheme(ThemeSettings()) {
+        compose.setContent { WaveTheme(ThemeSettings()) {
             com.opentune.ui.components.AddAllToPlaylistDialog(songs, onDismiss = {}, onDone = {})
         } }
         compose.mainClock.advanceTimeBy(1_000)
@@ -158,7 +158,7 @@ class PlaylistToolsScreenshotTest {
     /** A playlist that has the song already keeps its tick while others are picked, can't be picked, and its tick takes the song out. */
     @Test fun aPlaylistWithTheSongCantBePickedAgain() {
         val gym = LibraryStore.createPlaylist("Gym")
-        compose.setContent { OpenTuneTheme(ThemeSettings()) {
+        compose.setContent { WaveTheme(ThemeSettings()) {
             com.opentune.ui.components.AddToPlaylistDialog(songs[0], onDone = {}, onDismiss = {})
         } }
         compose.mainClock.advanceTimeBy(1_000)
@@ -185,7 +185,7 @@ class PlaylistToolsScreenshotTest {
      * it), and has no X of its own until something is typed; the bar's X closes the search.
      */
     @Test fun searchOpen() {
-        compose.setContent { OpenTuneTheme(ThemeSettings()) { Surface(color = MaterialTheme.colorScheme.background) {
+        compose.setContent { WaveTheme(ThemeSettings()) { Surface(color = MaterialTheme.colorScheme.background) {
             LocalPlaylistScreen(id, PaddingValues(), SongActions(null, false, { _, _, _, _ -> }, {}, {}), onBack = {})
         } } }
         compose.mainClock.advanceTimeBy(1_000)
@@ -224,7 +224,7 @@ class PlaylistToolsScreenshotTest {
     }
 
     private fun shoot(name: String, content: @androidx.compose.runtime.Composable () -> Unit) {
-        compose.setContent { OpenTuneTheme(ThemeSettings()) { Surface(color = MaterialTheme.colorScheme.background) { content() } } }
+        compose.setContent { WaveTheme(ThemeSettings()) { Surface(color = MaterialTheme.colorScheme.background) { content() } } }
         compose.mainClock.advanceTimeBy(2_000)
         compose.waitForIdle()
         // The sheet is a dialog window of its own; draw the topmost window.

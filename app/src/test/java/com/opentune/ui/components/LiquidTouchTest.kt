@@ -17,7 +17,7 @@ import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import com.opentune.data.settings.AppSettings
 import com.opentune.data.settings.GlassStyle
-import com.opentune.ui.theme.OpenTuneTheme
+import com.opentune.ui.theme.WaveTheme
 import com.opentune.data.settings.ThemeMode
 import com.opentune.data.settings.ThemeSettings
 import org.junit.Assert.assertEquals
@@ -45,7 +45,7 @@ class LiquidTouchTest {
     private fun show() {
         taps = 0
         compose.setContent {
-            OpenTuneTheme(ThemeSettings(mode = ThemeMode.DARK, dynamicColor = false)) {
+            WaveTheme(ThemeSettings(mode = ThemeMode.DARK, dynamicColor = false)) {
                 GlassPage(
                     Modifier.fillMaxSize(),
                     overlay = {

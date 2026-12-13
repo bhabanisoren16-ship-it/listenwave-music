@@ -20,7 +20,7 @@ import com.opentune.data.settings.AppSettings
 import com.opentune.data.settings.ThemeSettings
 import com.opentune.ui.components.PlayerMorph
 import com.opentune.ui.components.PlayerSheet
-import com.opentune.ui.theme.OpenTuneTheme
+import com.opentune.ui.theme.WaveTheme
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -48,7 +48,7 @@ class SheetFaceTapTest {
         var plays = 0
         var nexts = 0
         compose.setContent {
-            OpenTuneTheme(ThemeSettings()) {
+            WaveTheme(ThemeSettings()) {
                 PlayerSheet(
                     open = true,
                     onSettled = {},

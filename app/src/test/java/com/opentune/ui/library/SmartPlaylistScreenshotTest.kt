@@ -25,7 +25,7 @@ import com.opentune.data.settings.PageLayout
 import com.opentune.data.settings.ThemeMode
 import com.opentune.data.settings.ThemeSettings
 import com.opentune.ui.browse.SongActions
-import com.opentune.ui.theme.OpenTuneTheme
+import com.opentune.ui.theme.WaveTheme
 import java.io.File
 import org.junit.After
 import org.junit.Assert.assertTrue
@@ -77,7 +77,7 @@ class SmartPlaylistScreenshotTest {
 
     private fun show(dark: Boolean, content: @Composable () -> Unit) {
         compose.setContent {
-            OpenTuneTheme(ThemeSettings(mode = if (dark) ThemeMode.DARK else ThemeMode.LIGHT, dynamicColor = false)) {
+            WaveTheme(ThemeSettings(mode = if (dark) ThemeMode.DARK else ThemeMode.LIGHT, dynamicColor = false)) {
                 Surface(color = MaterialTheme.colorScheme.background) { content() }
             }
         }

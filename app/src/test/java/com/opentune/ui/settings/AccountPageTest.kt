@@ -18,7 +18,7 @@ import com.opentune.data.library.LibraryStore
 import com.opentune.data.settings.AppSettings
 import com.opentune.data.settings.ThemeMode
 import com.opentune.data.settings.ThemeSettings
-import com.opentune.ui.theme.OpenTuneTheme
+import com.opentune.ui.theme.WaveTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -44,7 +44,7 @@ class AccountPageTest {
         AppSettings.init(context)
         LibraryStore.init(context)
         compose.setContent {
-            OpenTuneTheme(ThemeSettings().copy(mode = ThemeMode.DARK, dynamicColor = false)) {
+            WaveTheme(ThemeSettings().copy(mode = ThemeMode.DARK, dynamicColor = false)) {
                 Surface(color = MaterialTheme.colorScheme.background) {
                     SettingsScreen(PaddingValues(), onBack = {}, onOpenEqualizer = {}, onOpenReplay = {})
                 }
@@ -67,7 +67,7 @@ class AccountPageTest {
         AppSettings.init(context)
         LibraryStore.init(context)
         compose.setContent {
-            OpenTuneTheme(ThemeSettings().copy(mode = ThemeMode.DARK, dynamicColor = false)) {
+            WaveTheme(ThemeSettings().copy(mode = ThemeMode.DARK, dynamicColor = false)) {
                 Surface(color = MaterialTheme.colorScheme.background) {
                     SettingsScreen(PaddingValues(), onBack = {}, onOpenEqualizer = {}, onOpenReplay = {})
                 }
@@ -103,7 +103,7 @@ class AccountPageTest {
         AddonStore.add("https://first.example.com", AddonManifest("a", "First Source", "1"))
         AddonStore.add("https://second.example.com", AddonManifest("b", "Second Source", "1"))
         compose.setContent {
-            OpenTuneTheme(ThemeSettings().copy(mode = ThemeMode.DARK, dynamicColor = false)) {
+            WaveTheme(ThemeSettings().copy(mode = ThemeMode.DARK, dynamicColor = false)) {
                 AudioAddonsPage(onDismiss = {}, onAdd = {}, notice = null, onNotice = {})
             }
         }
@@ -129,7 +129,7 @@ class AccountPageTest {
         AppSettings.init(context)
         LibraryStore.init(context)
         compose.setContent {
-            OpenTuneTheme(ThemeSettings().copy(mode = ThemeMode.DARK, dynamicColor = false)) {
+            WaveTheme(ThemeSettings().copy(mode = ThemeMode.DARK, dynamicColor = false)) {
                 Surface(color = MaterialTheme.colorScheme.background) {
                     SettingsScreen(PaddingValues(), onBack = {}, onOpenEqualizer = {}, onOpenReplay = {})
                 }

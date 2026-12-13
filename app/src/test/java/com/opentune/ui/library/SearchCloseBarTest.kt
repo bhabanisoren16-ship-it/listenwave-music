@@ -44,7 +44,7 @@ class SearchCloseBarTest {
 
     @Test fun barStaysSolidAsSearchCloses() {
         compose.setContent {
-            com.opentune.ui.theme.OpenTuneTheme(com.opentune.data.settings.ThemeSettings()) {
+            com.opentune.ui.theme.WaveTheme(com.opentune.data.settings.ThemeSettings()) {
                 LocalPlaylistScreen(id, PaddingValues(), SongActions(null, false, { _, _, _, _ -> }, {}, {}), onBack = {})
             }
         }

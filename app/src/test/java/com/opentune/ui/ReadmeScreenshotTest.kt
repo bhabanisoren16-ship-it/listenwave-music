@@ -49,7 +49,7 @@ import com.opentune.ui.player.PlayerUiState
 import com.opentune.ui.podcasts.EpisodeRow
 import com.opentune.ui.podcasts.ShowRow
 import com.opentune.ui.radio.StationRow
-import com.opentune.ui.theme.OpenTuneTheme
+import com.opentune.ui.theme.WaveTheme
 import com.opentune.ui.together.RoomView
 import java.io.File
 import kotlinx.coroutines.Dispatchers
@@ -97,7 +97,7 @@ class ReadmeScreenshotTest {
 
     private fun shoot(name: String, dark: Boolean = true, content: @Composable () -> Unit) {
         compose.setContent {
-            OpenTuneTheme(ThemeSettings().copy(mode = if (dark) com.opentune.data.settings.ThemeMode.DARK else com.opentune.data.settings.ThemeMode.LIGHT, dynamicColor = false)) {
+            WaveTheme(ThemeSettings().copy(mode = if (dark) com.opentune.data.settings.ThemeMode.DARK else com.opentune.data.settings.ThemeMode.LIGHT, dynamicColor = false)) {
                 Surface(color = MaterialTheme.colorScheme.background, contentColor = MaterialTheme.colorScheme.onBackground) {
                     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).padding(top = 28.dp)) { content() }
                 }

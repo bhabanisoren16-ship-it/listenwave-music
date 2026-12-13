@@ -13,7 +13,7 @@ import androidx.test.core.app.ApplicationProvider
 import com.opentune.data.model.Song
 import com.opentune.data.settings.AppSettings
 import com.opentune.data.settings.ThemeSettings
-import com.opentune.ui.theme.OpenTuneTheme
+import com.opentune.ui.theme.WaveTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -38,7 +38,7 @@ class QueueHeldRowTest {
         val upNext = mutableStateOf((2..6).toList())
         var moves = 0
         compose.setContent {
-            OpenTuneTheme(ThemeSettings()) {
+            WaveTheme(ThemeSettings()) {
                 QueuePane(
                     queue = queue, currentIndex = current.intValue, upNext = upNext.value, isPlaying = true, shuffle = false,
                     onPlayIndex = {}, onRemoveIndex = {}, onMove = { _, _ -> moves++ },

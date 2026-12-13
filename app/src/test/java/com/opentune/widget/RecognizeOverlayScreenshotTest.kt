@@ -38,7 +38,7 @@ import com.opentune.data.recognize.Recognized
 import com.opentune.data.settings.AppSettings
 import com.opentune.data.settings.ThemeMode
 import com.opentune.data.settings.ThemeSettings
-import com.opentune.ui.theme.OpenTuneTheme
+import com.opentune.ui.theme.WaveTheme
 import java.io.File
 import org.junit.Before
 import org.junit.Rule
@@ -77,7 +77,7 @@ class RecognizeOverlayScreenshotTest {
         var still by mutableStateOf(false)
         compose.setContent {
             FakeVideoApp {
-                OpenTuneTheme(ThemeSettings(mode = mode, colorFromArtwork = false)) {
+                WaveTheme(ThemeSettings(mode = mode, colorFromArtwork = false)) {
                     RecognizeCard(card, level = { 0.62f }, still = still, actions = RecognizeCardActions(), modifier = Modifier.padding(horizontal = 12.dp, vertical = 40.dp))
                 }
             }

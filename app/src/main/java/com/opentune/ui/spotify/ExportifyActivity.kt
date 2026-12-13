@@ -160,14 +160,14 @@ class ExportifyActivity : ComponentActivity() {
         CookieManager.getInstance().setAcceptCookie(true)
         CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
         if (exposeBridge) {
-            addJavascriptInterface(Bridge(), "OpenTuneExport")
+            addJavascriptInterface(Bridge(), "WaveExport")
         }
         webViewClient = Client()
         webChromeClient = Chrome()
         setDownloadListener { url, _, disposition, mime, _ ->
             val name = URLUtil.guessFileName(url, disposition, mime)
             if (url.startsWith("blob:") || url.startsWith("data:")) {
-                evaluateJavascript("window.__openTuneRead && window.__openTuneRead(${org.json.JSONObject.quote(url)}, ${org.json.JSONObject.quote(name)})", null)
+                evaluateJavascript("window.__waveRead && window.__waveRead(${org.json.JSONObject.quote(url)}, ${org.json.JSONObject.quote(name)})", null)
             }
         }
     }
@@ -277,17 +277,17 @@ class ExportifyActivity : ComponentActivity() {
          */
         internal val CATCH_DOWNLOADS = """
 (function () {
-  if (window.__openTuneHooked) return;
-  window.__openTuneHooked = true;
-  window.__openTuneRead = function (href, name) {
+  if (window.__waveHooked) return;
+  window.__waveHooked = true;
+  window.__waveRead = function (href, name) {
     fetch(href).then(function (r) { return r.blob(); }).then(function (blob) {
       var reader = new FileReader();
-      reader.onload = function () { OpenTuneExport.receive(name || 'playlist.csv', reader.result); };
+      reader.onload = function () { WaveExport.receive(name || 'playlist.csv', reader.result); };
       reader.readAsDataURL(blob);
     });
   };
   function grab(a) {
-    if (a && a.download && /^(blob|data):/.test(a.href)) { window.__openTuneRead(a.href, a.download); return true; }
+    if (a && a.download && /^(blob|data):/.test(a.href)) { window.__waveRead(a.href, a.download); return true; }
     return false;
   }
   var dispatch = HTMLAnchorElement.prototype.dispatchEvent;

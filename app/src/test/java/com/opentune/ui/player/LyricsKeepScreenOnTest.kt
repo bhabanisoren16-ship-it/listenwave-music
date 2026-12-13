@@ -21,7 +21,7 @@ import com.opentune.data.settings.SoundSettings
 import com.opentune.data.settings.ThemeSettings
 import com.opentune.ui.LyricsState
 import com.opentune.ui.components.PlayerMorph
-import com.opentune.ui.theme.OpenTuneTheme
+import com.opentune.ui.theme.WaveTheme
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -67,7 +67,7 @@ class LyricsKeepScreenOnTest {
         )
         var state by mutableStateOf(playing)
         compose.setContent {
-            OpenTuneTheme(ThemeSettings()) {
+            WaveTheme(ThemeSettings()) {
                 PlayerLayout(state, { 5_000L }, { 0L }, PlayerActions({}, {}, {}, {}, {}, {}, {}, {}, {}))
             }
         }

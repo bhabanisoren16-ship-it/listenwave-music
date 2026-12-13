@@ -55,7 +55,7 @@ val ExpressiveShapes = Shapes(
     extraExtraLarge = RoundedCornerShape(56.dp),
 )
 
-/** The shapes [AppShapes] hands out; [OpenTuneTheme] and [PlayerTheme] provide [ExpressiveShapes] in the Material look. */
+/** The shapes [AppShapes] hands out; [WaveTheme] and [PlayerTheme] provide [ExpressiveShapes] in the Material look. */
 val LocalAppShapes = staticCompositionLocalOf { ClassicShapes }
 
 /**

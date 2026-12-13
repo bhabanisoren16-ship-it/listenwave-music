@@ -15,7 +15,7 @@ import com.opentune.data.library.LibraryStore
 import com.opentune.data.settings.AppSettings
 import com.opentune.data.settings.TempoMatch
 import com.opentune.data.settings.ThemeSettings
-import com.opentune.ui.theme.OpenTuneTheme
+import com.opentune.ui.theme.WaveTheme
 import java.io.File
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -43,7 +43,7 @@ class TransitionSettingsScreenshotTest {
         LibraryStore.init(context)
         AppSettings.updatePlayback { it.copy(automix = true, transportFade = true, transportFadeMs = 1_000, automixSeconds = 0, tempoMatch = TempoMatch.FULL, gaplessAlbums = true) }
         compose.setContent {
-            OpenTuneTheme(ThemeSettings().copy(mode = com.opentune.data.settings.ThemeMode.DARK, dynamicColor = false)) {
+            WaveTheme(ThemeSettings().copy(mode = com.opentune.data.settings.ThemeMode.DARK, dynamicColor = false)) {
                 Surface(color = MaterialTheme.colorScheme.background) {
                     SettingsScreen(PaddingValues(), onBack = {}, onOpenEqualizer = {}, onOpenReplay = {}, startPage = "playback")
                 }

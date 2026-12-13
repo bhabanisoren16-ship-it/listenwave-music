@@ -41,7 +41,7 @@ import com.opentune.ui.ScreenCache
 import com.opentune.ui.appLayout
 import com.opentune.ui.browse.SongActions
 import com.opentune.ui.theme.AppIcons
-import com.opentune.ui.theme.OpenTuneTheme
+import com.opentune.ui.theme.WaveTheme
 import java.io.File
 import kotlinx.coroutines.Dispatchers
 import org.junit.Before
@@ -276,7 +276,7 @@ abstract class PodcastAudiobookScreenshotTest(private val size: String, private 
         AppSettings.updateUi { it.copy(pageLayout = if (look.poster) PageLayout.POSTER else PageLayout.CLASSIC) }
         var contentBottom = 0
         compose.setContent {
-            OpenTuneTheme(ThemeSettings().copy(mode = if (look.dark) ThemeMode.DARK else ThemeMode.LIGHT, dynamicColor = false)) {
+            WaveTheme(ThemeSettings().copy(mode = if (look.dark) ThemeMode.DARK else ThemeMode.LIGHT, dynamicColor = false)) {
                 Surface(color = MaterialTheme.colorScheme.background, contentColor = MaterialTheme.colorScheme.onBackground) {
                     Shell { padding ->
                         Box(Modifier.onGloballyPositioned { contentBottom = it.size.height }) { page(padding) }

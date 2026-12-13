@@ -21,7 +21,7 @@ import com.opentune.data.settings.ThemeSettings
 import com.opentune.ui.browse.SongActions
 import com.opentune.ui.components.Haptics
 import org.junit.Assert.assertTrue
-import com.opentune.ui.theme.OpenTuneTheme
+import com.opentune.ui.theme.WaveTheme
 import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.serialization.builtins.ListSerializer
@@ -134,7 +134,7 @@ class ReplayScreenshotTest {
 
     private fun page(mode: ThemeMode) {
         compose.setContent {
-            OpenTuneTheme(ThemeSettings(mode = mode, dynamicColor = false)) {
+            WaveTheme(ThemeSettings(mode = mode, dynamicColor = false)) {
                 Surface(color = MaterialTheme.colorScheme.background) {
                     ReplayScreen(PaddingValues(), SongActions(null, false, { _, _, _, _ -> }, {}, {}), onBack = {})
                 }
@@ -208,7 +208,7 @@ class ReplayScreenshotTest {
         val count = replayPageCount(summary, ReplayRange.YEAR)
         assertEquals(listOf("intro", "minutes", "top-artist", "top-song", "top-album", "explored", "summary"), replayPageIds(summary, ReplayRange.YEAR))
         compose.setContent {
-            OpenTuneTheme(ThemeSettings(mode = ThemeMode.DARK, dynamicColor = false)) {
+            WaveTheme(ThemeSettings(mode = ThemeMode.DARK, dynamicColor = false)) {
                 ReplayStory(summary, ReplayRange.YEAR, onDismiss = {}, onCue = { felt += compose.mainClock.currentTime to it })
             }
         }
@@ -251,7 +251,7 @@ class ReplayScreenshotTest {
         compose.mainClock.autoAdvance = false
         val summary = History.replay(History.records.value, ReplayRange.YEAR.since())
         compose.setContent {
-            OpenTuneTheme(ThemeSettings(mode = ThemeMode.DARK, dynamicColor = false)) {
+            WaveTheme(ThemeSettings(mode = ThemeMode.DARK, dynamicColor = false)) {
                 ReplayStory(summary, ReplayRange.YEAR, onDismiss = {}, onCue = { felt += compose.mainClock.currentTime to it })
             }
         }
@@ -267,7 +267,7 @@ class ReplayScreenshotTest {
         val summary = History.replay(History.records.value, ReplayRange.WEEK.since())
         val count = replayPageCount(summary, ReplayRange.WEEK)
         compose.setContent {
-            OpenTuneTheme(ThemeSettings(mode = ThemeMode.DARK, dynamicColor = false)) {
+            WaveTheme(ThemeSettings(mode = ThemeMode.DARK, dynamicColor = false)) {
                 ReplayStory(summary, ReplayRange.WEEK, onDismiss = {})
             }
         }
@@ -285,7 +285,7 @@ class ReplayScreenshotTest {
         compose.mainClock.autoAdvance = false
         val summary = History.replay(History.records.value, ReplayRange.YEAR.since())
         compose.setContent {
-            OpenTuneTheme(ThemeSettings(mode = ThemeMode.DARK, dynamicColor = false)) {
+            WaveTheme(ThemeSettings(mode = ThemeMode.DARK, dynamicColor = false)) {
                 ReplayStory(summary, ReplayRange.YEAR, onDismiss = {}, startPage = 1)
             }
         }

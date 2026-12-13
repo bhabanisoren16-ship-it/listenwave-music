@@ -10,7 +10,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import com.opentune.data.settings.AppSettings
-import com.opentune.ui.theme.OpenTuneTheme
+import com.opentune.ui.theme.WaveTheme
 import com.opentune.ui.theme.SystemBars
 
 /** Keeps account pages outside the app's player, navigation, and recorded glass layers. */
@@ -20,7 +20,7 @@ class SignInActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             val theme by AppSettings.theme.collectAsState()
-            OpenTuneTheme(theme) {
+            WaveTheme(theme) {
                 SystemBars(MaterialTheme.colorScheme.background)
                 if (intent.getBooleanExtra(DISCORD, false)) DiscordLoginScreen(onDone = { finish() })
                 else LoginScreen(onDone = { finish() })

@@ -27,7 +27,7 @@ import com.opentune.data.history.PlayRecord
 import com.opentune.data.history.ReplaySummary
 import com.opentune.data.settings.ThemeMode
 import com.opentune.data.settings.ThemeSettings
-import com.opentune.ui.theme.OpenTuneTheme
+import com.opentune.ui.theme.WaveTheme
 import com.opentune.ui.wrapped.SHARE_HEIGHT
 import com.opentune.ui.wrapped.SHARE_WIDTH
 import java.io.File
@@ -63,7 +63,7 @@ class ReplayStoryLayoutTest {
         compose.mainClock.autoAdvance = false
         val summary = if (data == "short") ReplayFixtures.short() else ReplayFixtures.long()
         compose.setContent {
-            OpenTuneTheme(ThemeSettings(mode = ThemeMode.DARK, dynamicColor = false)) {
+            WaveTheme(ThemeSettings(mode = ThemeMode.DARK, dynamicColor = false)) {
                 ReplayStory(summary, ReplayRange.YEAR, onDismiss = {})
             }
         }
@@ -83,7 +83,7 @@ class ReplayStoryLayoutTest {
         val summary = if (data == "short") ReplayFixtures.short() else ReplayFixtures.long()
         var index by mutableIntStateOf(0)
         compose.setContent {
-            OpenTuneTheme(ThemeSettings(mode = ThemeMode.DARK, dynamicColor = false)) {
+            WaveTheme(ThemeSettings(mode = ThemeMode.DARK, dynamicColor = false)) {
                 val layer = rememberGraphicsLayer()
                 Box(Modifier.fillMaxSize().background(Color.Black)) {
                     ReplaySharePicture(summary, ReplayRange.YEAR, index, layer)

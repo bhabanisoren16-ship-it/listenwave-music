@@ -39,7 +39,7 @@ import com.opentune.data.settings.InterfaceSettings
 import com.opentune.data.settings.SoundSettings
 import com.opentune.data.settings.ThemeSettings
 import com.opentune.ui.LyricsState
-import com.opentune.ui.theme.OpenTuneTheme
+import com.opentune.ui.theme.WaveTheme
 import com.opentune.ui.theme.PlayerTheme
 import java.io.File
 import org.junit.Assert.assertEquals
@@ -128,7 +128,7 @@ class VideoFullScreenTest {
     @Test fun doubleTapOnTheSidesSeeksTenSeconds() {
         val seeks = mutableListOf<Long>()
         compose.setContent {
-            OpenTuneTheme(ThemeSettings()) {
+            WaveTheme(ThemeSettings()) {
                 FullScreenVideo(
                     state(), position = { 60_000 }, buffered = { 0 }, actions = actions(seeks),
                     page = VideoPage(picture(frame())), liked = false, onLike = {}, commentsOpen = false, onComments = {}, entry = FullScreenEntry.ROTATION, onExit = {},
@@ -149,7 +149,7 @@ class VideoFullScreenTest {
     @Test fun aTapBringsTheControlsAndTheyGoAfterAFewSeconds() {
         compose.mainClock.autoAdvance = false
         compose.setContent {
-            OpenTuneTheme(ThemeSettings()) {
+            WaveTheme(ThemeSettings()) {
                 FullScreenVideo(
                     state(), position = { 0 }, buffered = { 0 }, actions = actions(),
                     page = VideoPage(picture(frame())), liked = false, onLike = {}, commentsOpen = false, onComments = {}, entry = FullScreenEntry.ROTATION, onExit = {},
@@ -170,7 +170,7 @@ class VideoFullScreenTest {
     @Test fun pickingASizeAsksForItAndTheButtonSwitchesFitAndFill() {
         var picked: Int? = null
         compose.setContent {
-            OpenTuneTheme(ThemeSettings()) {
+            WaveTheme(ThemeSettings()) {
                 var chosen by remember { mutableStateOf(VideoQuality.AUTO) }
                 FullScreenVideo(
                     state(playing = false), position = { 0 }, buffered = { 0 }, actions = actions(),
@@ -203,7 +203,7 @@ class VideoFullScreenTest {
     @Test fun aSwipeDownOrTheButtonLeaves() {
         var exits = 0
         compose.setContent {
-            OpenTuneTheme(ThemeSettings()) {
+            WaveTheme(ThemeSettings()) {
                 FullScreenVideo(
                     state(playing = false), position = { 0 }, buffered = { 0 }, actions = actions(),
                     page = VideoPage(picture(frame())), liked = false, onLike = {}, commentsOpen = false, onComments = {}, entry = FullScreenEntry.ROTATION, onExit = { exits++ },
@@ -221,7 +221,7 @@ class VideoFullScreenTest {
         activity.requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
         var open by mutableStateOf(true)
         compose.setContent {
-            OpenTuneTheme(ThemeSettings()) {
+            WaveTheme(ThemeSettings()) {
                 if (open) FullScreenVideo(
                     state(playing = false), position = { 0 }, buffered = { 0 }, actions = actions(),
                     page = VideoPage(picture(frame()), aspect = 16f / 9f), liked = false, onLike = {}, commentsOpen = false, onComments = {}, entry = FullScreenEntry.BUTTON, onExit = { open = false },

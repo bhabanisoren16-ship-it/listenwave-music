@@ -60,14 +60,14 @@
     <uses-feature android:name="android.hardware.usb.host" android:required="false" />
 
     <application
-        android:name=".OpenTuneApp"
+        android:name=".WaveApp"
         android:allowBackup="true"
         android:fullBackupContent="@xml/backup_rules"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:label="@string/app_name"
-        android:theme="@style/Theme.OpenTune"
+        android:theme="@style/Theme.Wave"
         android:supportsRtl="true"
         android:localeConfig="@xml/locales_config"
         android:networkSecurityConfig="@xml/network_security_config">
@@ -85,7 +85,7 @@
             android:exported="true"
             android:launchMode="singleTop"
             android:windowSoftInputMode="adjustResize|stateAlwaysHidden"
-            android:theme="@style/Theme.OpenTune"
+            android:theme="@style/Theme.Wave"
             android:supportsPictureInPicture="true"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout">
             <!-- Turning, folding, unfolding and resizing the window are handled by the
@@ -338,7 +338,7 @@
         <activity
             android:name=".ui.spotify.ExportifyActivity"
             android:exported="false"
-            android:theme="@style/Theme.OpenTune"
+            android:theme="@style/Theme.Wave"
             android:windowSoftInputMode="adjustResize" />
 
         <!-- Account browsers fill their own window, outside the player and app chrome.
@@ -347,7 +347,7 @@
         <activity
             android:name=".ui.account.SignInActivity"
             android:exported="false"
-            android:theme="@style/Theme.OpenTune"
+            android:theme="@style/Theme.Wave"
             android:windowSoftInputMode="adjustResize"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout" />
 
@@ -355,7 +355,7 @@
         <activity
             android:name=".ui.spotify.SpotifyConnectActivity"
             android:exported="false"
-            android:theme="@style/Theme.OpenTune"
+            android:theme="@style/Theme.Wave"
             android:windowSoftInputMode="adjustResize" />
 
         <!-- The home-screen widget. -->

@@ -20,7 +20,7 @@ import com.opentune.data.model.Song
 import com.opentune.data.settings.AppSettings
 import com.opentune.data.settings.ThemeSettings
 import com.opentune.ui.components.PlayerMorph
-import com.opentune.ui.theme.OpenTuneTheme
+import com.opentune.ui.theme.WaveTheme
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -59,7 +59,7 @@ class MiniPlayerTapTest {
 
     private fun show(round: Boolean) {
         compose.setContent {
-            OpenTuneTheme(ThemeSettings()) {
+            WaveTheme(ThemeSettings()) {
                 Box(Modifier.fillMaxSize()) {
                     MiniPlayer(
                         song, isPlaying = true, isBuffering = false, hasNext = true, progress = { 0.3f },

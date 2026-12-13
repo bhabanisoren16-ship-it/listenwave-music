@@ -23,7 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import com.opentune.data.settings.AppSettings
 import com.opentune.data.settings.ThemeSettings
-import com.opentune.ui.theme.OpenTuneTheme
+import com.opentune.ui.theme.WaveTheme
 import java.io.File
 import org.junit.Before
 import org.junit.Rule
@@ -45,7 +45,7 @@ class MarkRefreshScreenshotTest {
     @Test fun pull() {
         var refreshing by mutableStateOf(false)
         compose.setContent {
-            OpenTuneTheme(ThemeSettings()) {
+            WaveTheme(ThemeSettings()) {
                 Surface(color = MaterialTheme.colorScheme.background) {
                     MarkRefreshBox(isRefreshing = refreshing, onRefresh = { refreshing = true }, modifier = Modifier.fillMaxSize()) {
                         LazyColumn(Modifier.fillMaxSize()) {

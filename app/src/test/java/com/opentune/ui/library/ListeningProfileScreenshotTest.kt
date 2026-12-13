@@ -12,7 +12,7 @@ import com.opentune.data.reco.ListenerPortrait.Trait
 import com.opentune.data.settings.AppSettings
 import com.opentune.data.settings.ThemeMode
 import com.opentune.data.settings.ThemeSettings
-import com.opentune.ui.theme.OpenTuneTheme
+import com.opentune.ui.theme.WaveTheme
 import java.io.File
 import org.junit.Before
 import org.junit.Rule
@@ -60,7 +60,7 @@ class ListeningProfileScreenshotTest {
 
     private fun show(portrait: ListenerPortrait) {
         compose.setContent {
-            OpenTuneTheme(theme) {
+            WaveTheme(theme) {
                 Surface(color = MaterialTheme.colorScheme.background) {
                     ListeningProfileBody(portrait, PaddingValues(), still = true, onBack = {})
                 }

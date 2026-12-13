@@ -2,7 +2,7 @@ import OpenTuneCore
 import SwiftUI
 
 @main
-struct OpenTuneApp: App {
+struct WaveApp: App {
     @StateObject private var library: Library
     @StateObject private var player: Player
 

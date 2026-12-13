@@ -19,7 +19,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.test.core.app.ApplicationProvider
 import com.opentune.data.settings.AppSettings
 import com.opentune.data.settings.ThemeSettings
-import com.opentune.ui.theme.OpenTuneTheme
+import com.opentune.ui.theme.WaveTheme
 import java.io.File
 import org.junit.Rule
 import org.junit.Test
@@ -38,7 +38,7 @@ class SignInPageScreenshotTest {
     private fun show(spotify: Boolean) {
         AppSettings.init(ApplicationProvider.getApplicationContext<android.app.Application>())
         compose.setContent {
-            OpenTuneTheme(ThemeSettings().copy(mode = com.opentune.data.settings.ThemeMode.DARK, dynamicColor = false)) {
+            WaveTheme(ThemeSettings().copy(mode = com.opentune.data.settings.ThemeMode.DARK, dynamicColor = false)) {
                 SignInPage(
                     service = if (spotify) "Spotify" else "YouTube Music",
                     brand = if (spotify) SpotifyGreen else YouTubeMusicRed,

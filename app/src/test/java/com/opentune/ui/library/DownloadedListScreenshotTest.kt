@@ -50,7 +50,7 @@ import com.opentune.ui.appLayout
 import com.opentune.ui.browse.SongActions
 import com.opentune.ui.pageBleedPadding
 import com.opentune.ui.theme.AppIcons
-import com.opentune.ui.theme.OpenTuneTheme
+import com.opentune.ui.theme.WaveTheme
 import java.io.File
 import kotlinx.coroutines.Dispatchers
 import org.junit.Before
@@ -162,7 +162,7 @@ abstract class DownloadedListScreenshotTest(private val size: String) {
 
     private fun shoot(name: String, dark: Boolean, content: @Composable () -> Unit) {
         compose.setContent {
-            OpenTuneTheme(ThemeSettings().copy(mode = if (dark) ThemeMode.DARK else ThemeMode.LIGHT, dynamicColor = false)) {
+            WaveTheme(ThemeSettings().copy(mode = if (dark) ThemeMode.DARK else ThemeMode.LIGHT, dynamicColor = false)) {
                 Surface(color = MaterialTheme.colorScheme.background, contentColor = MaterialTheme.colorScheme.onBackground) { content() }
             }
         }
@@ -203,7 +203,7 @@ abstract class DownloadedListScreenshotTest(private val size: String) {
         partial()
         AppSettings.updateUi { it.copy(pageLayout = PageLayout.POSTER) }
         compose.setContent {
-            OpenTuneTheme(ThemeSettings().copy(mode = ThemeMode.DARK, dynamicColor = false)) {
+            WaveTheme(ThemeSettings().copy(mode = ThemeMode.DARK, dynamicColor = false)) {
                 Surface(color = MaterialTheme.colorScheme.background) { Shell { padding -> DownloadedListScreen(listId, padding, actions, onBack = {}) } }
             }
         }
@@ -252,7 +252,7 @@ abstract class DownloadedListScreenshotTest(private val size: String) {
         var played: List<Song>? = null
         val playing = SongActions(null, false, { list, _, _, _ -> played = list }, {}, {})
         compose.setContent {
-            OpenTuneTheme(ThemeSettings().copy(mode = ThemeMode.DARK, dynamicColor = false)) {
+            WaveTheme(ThemeSettings().copy(mode = ThemeMode.DARK, dynamicColor = false)) {
                 Surface { Shell { padding -> DownloadedListScreen(listId, padding, playing, onBack = {}) } }
             }
         }

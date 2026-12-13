@@ -73,7 +73,7 @@ fun songAccents(): Pair<Color, Color> {
 
 @OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun OpenTuneTheme(
+fun WaveTheme(
     settings: ThemeSettings,
     artworkSeed: Color? = null,
     content: @Composable () -> Unit,
@@ -178,7 +178,7 @@ private fun ColorScheme.toPureBlack(): ColorScheme = copy(
  * The scheme with every colour easing to its new value, so a change of seed fades rather than snaps.
  *
  * Material's scheme is one fixed object handed down to everything under the theme, and any new
- * one makes all of it compose again, skipping nothing (the whole app under [OpenTuneTheme], the
+ * one makes all of it compose again, skipping nothing (the whole app under [WaveTheme], the
  * whole player under [PlayerTheme]). So the same object is handed down for as long as the
  * colours stay the same ([rememberSteadyScheme]); a fresh copy on every pass had the whole player
  * built again at each play, pause or buffering change, and the whole app at each new song.

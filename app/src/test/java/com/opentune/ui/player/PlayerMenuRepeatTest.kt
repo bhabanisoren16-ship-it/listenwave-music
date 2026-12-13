@@ -16,7 +16,7 @@ import com.opentune.data.settings.SoundSettings
 import com.opentune.data.settings.ThemeSettings
 import com.opentune.ui.LyricsState
 import com.opentune.ui.components.PlayerMorph
-import com.opentune.ui.theme.OpenTuneTheme
+import com.opentune.ui.theme.WaveTheme
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Rule
@@ -58,7 +58,7 @@ class PlayerMenuRepeatTest {
             ui = InterfaceSettings(reduceAnimation = true),
         )
         compose.setContent {
-            OpenTuneTheme(ThemeSettings()) {
+            WaveTheme(ThemeSettings()) {
                 PlayerLayout(state, { 5_000L }, { 0L }, PlayerActions({}, {}, {}, {}, cycleRepeat = { cycles++ }, {}, {}, {}, {}))
             }
         }

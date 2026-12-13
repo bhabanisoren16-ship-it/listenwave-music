@@ -16,7 +16,7 @@ import com.opentune.data.account.AccountStore
 import com.opentune.data.settings.AppSettings
 import com.opentune.data.settings.ThemeMode
 import com.opentune.data.settings.ThemeSettings
-import com.opentune.ui.theme.OpenTuneTheme
+import com.opentune.ui.theme.WaveTheme
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -61,7 +61,7 @@ class AccountSwipeTest {
     private fun active() = AccountStore.accounts.value.first { it.active }.id
 
     private fun show() = compose.setContent {
-        OpenTuneTheme(ThemeSettings(mode = ThemeMode.DARK, dynamicColor = false)) {
+        WaveTheme(ThemeSettings(mode = ThemeMode.DARK, dynamicColor = false)) {
             Box(Modifier.padding(40.dp)) { AccountButton(onClick = {}, plain = true) }
         }
     }

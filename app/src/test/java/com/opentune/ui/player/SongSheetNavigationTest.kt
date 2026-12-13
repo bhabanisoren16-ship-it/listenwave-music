@@ -17,7 +17,7 @@ import androidx.compose.ui.test.swipe
 import com.opentune.data.model.Song
 import com.opentune.data.settings.ThemeMode
 import com.opentune.data.settings.ThemeSettings
-import com.opentune.ui.theme.OpenTuneTheme
+import com.opentune.ui.theme.WaveTheme
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -45,7 +45,7 @@ class SongSheetNavigationTest {
 
     private fun show(startOnAbout: Boolean = false) {
         compose.setContent {
-            OpenTuneTheme(ThemeSettings(mode = ThemeMode.DARK, dynamicColor = false)) {
+            WaveTheme(ThemeSettings(mode = ThemeMode.DARK, dynamicColor = false)) {
                 if (open) SongInfoSheets(
                     SongSheetFixtures.song, SongSheetFixtures.full,
                     SongSheetActions(

@@ -52,7 +52,7 @@ import com.opentune.ui.components.Artwork
 import com.opentune.ui.components.LocalSongMenu
 import com.opentune.ui.components.SongMenuActions
 import com.opentune.ui.components.SongMenuSheet
-import com.opentune.ui.theme.OpenTuneTheme
+import com.opentune.ui.theme.WaveTheme
 import com.opentune.ui.theme.PlayerTheme
 import com.opentune.ui.theme.Text
 import java.io.File
@@ -161,7 +161,7 @@ class InfoSheetsScreenshotTest {
     /** Inside the player: its theme (the Apple-inspired style's, whose sheets were grey), over a stand-in for it. */
     private fun inPlayer(cover: Cover, background: PlayerBackground = PlayerBackground.BLUR, content: @Composable () -> Unit) {
         compose.setContent {
-            OpenTuneTheme(ThemeSettings(mode = ThemeMode.DARK, dynamicColor = false)) {
+            WaveTheme(ThemeSettings(mode = ThemeMode.DARK, dynamicColor = false)) {
                 val theme = ThemeSettings(mode = ThemeMode.DARK, playerBackground = background)
                 CompositionLocalProvider(LocalSongSheet provides {}) {
                     PlayerTheme(seed = com.opentune.ui.theme.rememberArtworkSeed(cover.url), settings = theme, neutral = true) {
@@ -271,7 +271,7 @@ class InfoSheetsScreenshotTest {
 
     @Test fun aboutLightTheme() {
         compose.setContent {
-            OpenTuneTheme(ThemeSettings(mode = ThemeMode.LIGHT, dynamicColor = false)) {
+            WaveTheme(ThemeSettings(mode = ThemeMode.LIGHT, dynamicColor = false)) {
                 PlayerStandIn(song(Cover.DEEP), black = false)
                 SongInfoSheets(song(Cover.DEEP), info(), SongSheetActions(openArtist = {}, openAlbum = {}, streamInfo = {}, allCredits = {}),
                     onDismiss = {}, durationMs = 238_000, startOnAbout = true)
@@ -305,7 +305,7 @@ class InfoSheetsScreenshotTest {
             }
         })
         compose.setContent {
-            OpenTuneTheme(ThemeSettings(mode = ThemeMode.LIGHT, dynamicColor = false)) {
+            WaveTheme(ThemeSettings(mode = ThemeMode.LIGHT, dynamicColor = false)) {
                 PlayerStandIn(s, black = false)
                 CreditsSheet(s, onDismiss = {})
             }

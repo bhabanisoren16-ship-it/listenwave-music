@@ -25,7 +25,7 @@ import com.opentune.data.settings.AppSettings
 import com.opentune.data.settings.ThemeSettings
 import com.opentune.ui.components.PlayerMorph
 import com.opentune.ui.components.PlayerSheet
-import com.opentune.ui.theme.OpenTuneTheme
+import com.opentune.ui.theme.WaveTheme
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -75,7 +75,7 @@ class SheetCloseTapTest {
     private fun show() {
         compose.mainClock.autoAdvance = false
         compose.setContent {
-            OpenTuneTheme(ThemeSettings()) {
+            WaveTheme(ThemeSettings()) {
                 Box(Modifier.fillMaxSize()) {
                     MiniPlayer(
                         song, isPlaying = true, isBuffering = false, hasNext = true, progress = { 0.3f },

@@ -34,7 +34,7 @@ import com.opentune.ui.NavChrome
 import com.opentune.ui.RAIL_GUTTER
 import com.opentune.ui.appLayout
 import com.opentune.ui.browse.SongActions
-import com.opentune.ui.theme.OpenTuneTheme
+import com.opentune.ui.theme.WaveTheme
 import java.io.File
 import kotlinx.coroutines.Dispatchers
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -100,7 +100,7 @@ abstract class LibraryShortcutsScreenshotTest(private val size: String) {
 
     private fun shoot(name: String, dark: Boolean = true) {
         compose.setContent {
-            OpenTuneTheme(ThemeSettings().copy(mode = if (dark) ThemeMode.DARK else ThemeMode.LIGHT, dynamicColor = false)) {
+            WaveTheme(ThemeSettings().copy(mode = if (dark) ThemeMode.DARK else ThemeMode.LIGHT, dynamicColor = false)) {
                 Surface(color = MaterialTheme.colorScheme.background, contentColor = MaterialTheme.colorScheme.onBackground) {
                     // The page's share of the window, as AppRoot gives it: past the rail, no wider than the page's most.
                     val config = LocalConfiguration.current

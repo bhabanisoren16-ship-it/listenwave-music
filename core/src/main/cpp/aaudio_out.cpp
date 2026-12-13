@@ -9,7 +9,7 @@
 #include <jni.h>
 #include <time.h>
 
-#define TAG "OpenTuneAAudio"
+#define TAG "WaveAAudio"
 #define LOGW(...) __android_log_print(ANDROID_LOG_WARN, TAG, __VA_ARGS__)
 
 namespace {

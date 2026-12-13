@@ -26,7 +26,7 @@ import com.opentune.data.settings.AppSettings
 import com.opentune.data.settings.ThemeMode
 import com.opentune.data.settings.ThemeSettings
 import com.opentune.data.settings.materialLookApplied
-import com.opentune.ui.theme.OpenTuneTheme
+import com.opentune.ui.theme.WaveTheme
 import java.io.File
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -87,7 +87,7 @@ class ListenAsScreenshotTest {
     private fun draw(name: String, listeningAs: String?, onRemove: (SavedAccount) -> Unit = {}, act: () -> Unit = {}) {
         val theme = ThemeSettings(mode = ThemeMode.DARK, dynamicColor = false, seedColor = 0xFF9C4A3E.toInt(), pureBlack = false)
         compose.setContent {
-            OpenTuneTheme(theme) {
+            WaveTheme(theme) {
                 Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface).padding(top = 40.dp)) {
                     Column(
                         Modifier.padding(horizontal = 8.dp).clip(RoundedCornerShape(32.dp))
