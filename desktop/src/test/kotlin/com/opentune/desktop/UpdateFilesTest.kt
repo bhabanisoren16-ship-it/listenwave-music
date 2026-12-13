@@ -37,7 +37,7 @@ class UpdateFilesTest {
             {"tag_name": "v1.2.0", "html_url": "https://github.com/bhabanisoren16-ship-it/add-free-music/releases/tag/v1.2.0",
              "body": "## What's new\n\n- **Faster** start-up\n- More",
              "assets": [
-               {"name": "Wave-Classic-v1.2.0-windows-x64-setup.exe", "browser_download_url": "https://github.com/x/setup.exe", "size": 123},
+               {"name": "Wave-v1.2.0-Windows-PC-64bit-Installer-setup.exe", "browser_download_url": "https://github.com/x/setup.exe", "size": 123},
                {"name": "no-address"},
                {"name": "http.exe", "browser_download_url": "http://example.com/http.exe"}
              ]}
@@ -47,19 +47,19 @@ class UpdateFilesTest {
         assertEquals("1.2.0", found.version)
         assertEquals("v1.2.0", found.tag)
         assertEquals("What's new", found.notes)
-        assertEquals(listOf(UpdateFiles.Asset("Wave-Classic-v1.2.0-windows-x64-setup.exe", "https://github.com/x/setup.exe", 123)), found.assets)
+        assertEquals(listOf(UpdateFiles.Asset("Wave-v1.2.0-Windows-PC-64bit-Installer-setup.exe", "https://github.com/x/setup.exe", 123)), found.assets)
         assertNull(Updates.parseRelease(JSONObject("{}")))
     }
 
     @Test
     fun eachSystemGetsItsOwnFile() {
-        assertEquals("Wave-Classic-v1.2.0-windows-x64-setup.exe" to UpdateFiles.Kind.WINDOWS_SETUP, UpdateFiles.fileFor(tag, windows))
-        assertEquals("Wave-Classic-v1.2.0-macos-arm64.dmg" to UpdateFiles.Kind.MAC_DMG, UpdateFiles.fileFor(tag, macArm))
-        assertEquals("Wave-Classic-v1.2.0-macos-x64.dmg" to UpdateFiles.Kind.MAC_DMG, UpdateFiles.fileFor(tag, macIntel))
+        assertEquals("Wave-v1.2.0-Windows-PC-64bit-Installer-setup.exe" to UpdateFiles.Kind.WINDOWS_SETUP, UpdateFiles.fileFor(tag, windows))
+        assertEquals("Wave-v1.2.0-macOS-Apple-Silicon-M1-M2-M3-M4-arm64.dmg" to UpdateFiles.Kind.MAC_DMG, UpdateFiles.fileFor(tag, macArm))
+        assertEquals("Wave-v1.2.0-macOS-Intel-x64.dmg" to UpdateFiles.Kind.MAC_DMG, UpdateFiles.fileFor(tag, macIntel))
         // Running as an AppImage wins over the package manager.
-        assertEquals("Wave-Classic-v1.2.0-linux-x86_64.AppImage" to UpdateFiles.Kind.APPIMAGE, UpdateFiles.fileFor(tag, appImage))
-        assertEquals("Wave-Classic-v1.2.0-linux-amd64.deb" to UpdateFiles.Kind.DEB, UpdateFiles.fileFor(tag, debian))
-        assertEquals("Wave-Classic-v1.2.0-linux-x86_64.rpm" to UpdateFiles.Kind.RPM, UpdateFiles.fileFor(tag, fedora))
+        assertEquals("Wave-v1.2.0-Linux-All-Distros-64bit-x86_64.AppImage" to UpdateFiles.Kind.APPIMAGE, UpdateFiles.fileFor(tag, appImage))
+        assertEquals("Wave-v1.2.0-Linux-Ubuntu-Debian-64bit-amd64.deb" to UpdateFiles.Kind.DEB, UpdateFiles.fileFor(tag, debian))
+        assertEquals("Wave-v1.2.0-Linux-Fedora-RHEL-64bit-x86_64.rpm" to UpdateFiles.Kind.RPM, UpdateFiles.fileFor(tag, fedora))
         assertNull(UpdateFiles.fileFor(tag, linuxArm))
         assertNull(UpdateFiles.fileFor(tag, UpdateFiles.Machine("FreeBSD", "amd64", null, false)))
     }
@@ -68,12 +68,12 @@ class UpdateFilesTest {
     fun aReleaseWithoutThisSystemsFileHasNothingToPick() {
         val all = UpdateFiles.expectedAssets(tag)
         val pick = UpdateFiles.pick(tag, all, debian)!!
-        assertEquals("Wave-Classic-v1.2.0-linux-amd64.deb", pick.file.name)
-        assertEquals("https://github.com/bhabanisoren16-ship-it/add-free-music/releases/download/v1.2.0/Wave-Classic-v1.2.0-linux-amd64.deb", pick.file.url)
-        assertEquals("Wave-Classic-v1.2.0-desktop-SHA256SUMS.txt", pick.sums?.name)
-        assertEquals("Wave-Classic-v1.2.0-desktop-SHA256SUMS.txt.sig", pick.sig?.name)
+        assertEquals("Wave-v1.2.0-Linux-Ubuntu-Debian-64bit-amd64.deb", pick.file.name)
+        assertEquals("https://github.com/bhabanisoren16-ship-it/add-free-music/releases/download/v1.2.0/Wave-v1.2.0-Linux-Ubuntu-Debian-64bit-amd64.deb", pick.file.url)
+        assertEquals("Wave-v1.2.0-Desktop-SHA256SUMS.txt", pick.sums?.name)
+        assertEquals("Wave-v1.2.0-Desktop-SHA256SUMS.txt.sig", pick.sig?.name)
 
-        val windowsOnly = all.filter { it.name.contains("windows") }
+        val windowsOnly = all.filter { it.name.contains("Windows") }
         assertNull(UpdateFiles.pick(tag, windowsOnly, debian))
         val unsigned = UpdateFiles.pick(tag, windowsOnly, windows)!!
         assertNull(unsigned.sums)
@@ -84,9 +84,9 @@ class UpdateFilesTest {
     fun theChecksumListIsReadLineByLine() {
         val a = "a".repeat(64)
         val b = "B".repeat(64)
-        val text = "$a  Wave-Classic-v1.2.0-linux-amd64.deb\r\n$b *Wave-Classic-v1.2.0-windows-x64-setup.exe\nnot a line\n${"c".repeat(63)}  short.txt\n"
+        val text = "$a  Wave-v1.2.0-Linux-Ubuntu-Debian-64bit-amd64.deb\r\n$b *Wave-v1.2.0-Windows-PC-64bit-Installer-setup.exe\nnot a line\n${"c".repeat(63)}  short.txt\n"
         assertEquals(
-            mapOf("Wave-Classic-v1.2.0-linux-amd64.deb" to a, "Wave-Classic-v1.2.0-windows-x64-setup.exe" to "b".repeat(64)),
+            mapOf("Wave-v1.2.0-Linux-Ubuntu-Debian-64bit-amd64.deb" to a, "Wave-v1.2.0-Windows-PC-64bit-Installer-setup.exe" to "b".repeat(64)),
             UpdateFiles.parseSums(text),
         )
     }
@@ -96,7 +96,7 @@ class UpdateFilesTest {
         val pair = KeyPairGenerator.getInstance("Ed25519").generateKeyPair()
         val other = KeyPairGenerator.getInstance("Ed25519").generateKeyPair()
         val hash = "0123456789abcdef".repeat(4)
-        val name = "Wave-Classic-v1.2.0-linux-amd64.deb"
+        val name = "Wave-v1.2.0-Linux-Ubuntu-Debian-64bit-amd64.deb"
         val sums = "$hash  $name\n".toByteArray()
         val sig = Base64.getEncoder().encodeToString(
             Signature.getInstance("Ed25519").run { initSign(pair.private); update(sums); sign() },
@@ -108,7 +108,7 @@ class UpdateFilesTest {
 
         assertTrue(UpdateFiles.verify(sums, sig, key))
         assertEquals(hash, UpdateFiles.expectedHash(sums, sig, key, name))
-        assertNull("no entry for another name", UpdateFiles.expectedHash(sums, sig, key, "Wave-Classic-v1.2.0-linux-x86_64.rpm"))
+        assertNull("no entry for another name", UpdateFiles.expectedHash(sums, sig, key, "Wave-v1.2.0-Linux-Fedora-RHEL-64bit-x86_64.rpm"))
 
         val tampered = "${"f".repeat(64)}  $name\n".toByteArray()
         assertFalse(UpdateFiles.verify(tampered, sig, key))

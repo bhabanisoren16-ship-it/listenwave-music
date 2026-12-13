@@ -4,8 +4,10 @@
 # by hand for a release that's already out: Actions > Desktop release > Run workflow, with its tag.
 #
 # Each file is named for the release and the system it's for, e.g.
-#   Wave-Classic-v1.2.0-windows-x64-setup.exe   Wave-Classic-v1.2.0-macos-arm64.dmg
-#   Wave-Classic-v1.2.0-linux-x86_64.AppImage   Wave-Classic-v1.2.0-linux-amd64.deb
+#   Wave-v1.2.0-Windows-PC-64bit-Installer-setup.exe
+#   Wave-v1.2.0-macOS-Apple-Silicon-M1-M2-M3-M4-arm64.dmg
+#   Wave-v1.2.0-Linux-All-Distros-64bit-x86_64.AppImage
+#   Wave-v1.2.0-Linux-Ubuntu-Debian-64bit-amd64.deb
 # Running again for the same tag replaces them.
 name: Desktop release
 
@@ -54,7 +56,7 @@ jobs:
           fi
           # Release also runs on later pushes to main, skipping a version already out. Those don't
           # rebuild a release's desktop files; running this by hand does, and replaces them.
-          if [ -z "$INPUT_TAG" ] && gh release view "$tag" --json assets -q '.assets[].name' | grep -q -- '-windows-x64-setup\.exe$'; then
+          if [ -z "$INPUT_TAG" ] && gh release view "$tag" --json assets -q '.assets[].name' | grep -q -- '-Windows-PC-64bit-Installer-setup\.exe$'; then
             echo "::notice::$tag already has its desktop downloads."
             exit 0
           fi
@@ -188,17 +190,21 @@ jobs:
           bin=desktop/build/compose/binaries/main
           case "$RUNNER_OS" in
             Linux)
-              cp "$bin"/deb/*.deb "$out/Wave-Classic-$TAG-linux-amd64.deb"
-              cp "$bin"/rpm/*.rpm "$out/Wave-Classic-$TAG-linux-x86_64.rpm"
-              desktop/packaging/appimage.sh "$bin/app/Wave Classic" "$out/Wave-Classic-$TAG-linux-x86_64.AppImage"
+              cp "$bin"/deb/*.deb "$out/Wave-$TAG-Linux-Ubuntu-Debian-64bit-amd64.deb"
+              cp "$bin"/rpm/*.rpm "$out/Wave-$TAG-Linux-Fedora-RHEL-64bit-x86_64.rpm"
+              desktop/packaging/appimage.sh "$bin/app/Wave Classic" "$out/Wave-$TAG-Linux-All-Distros-64bit-x86_64.AppImage"
               ;;
             Windows)
-              cp "$bin"/msi/*.msi "$out/Wave-Classic-$TAG-windows-x64.msi"
-              cp "$bin"/exe/*.exe "$out/Wave-Classic-$TAG-windows-x64-setup.exe"
-              pwsh -NoProfile -Command "Compress-Archive -Path '$bin/app/Wave Classic' -DestinationPath '$out/Wave-Classic-$TAG-windows-x64-portable.zip'"
+              cp "$bin"/msi/*.msi "$out/Wave-$TAG-Windows-PC-64bit-MSI.msi"
+              cp "$bin"/exe/*.exe "$out/Wave-$TAG-Windows-PC-64bit-Installer-setup.exe"
+              pwsh -NoProfile -Command "Compress-Archive -Path '$bin/app/Wave Classic' -DestinationPath '$out/Wave-$TAG-Windows-PC-64bit-Portable.zip'"
               ;;
             macOS)
-              cp "$bin"/dmg/*.dmg "$out/Wave-Classic-$TAG-macos-$(uname -m | sed 's/x86_64/x64/').dmg"
+              if [ "$(uname -m)" = "arm64" ]; then
+                cp "$bin"/dmg/*.dmg "$out/Wave-$TAG-macOS-Apple-Silicon-M1-M2-M3-M4-arm64.dmg"
+              else
+                cp "$bin"/dmg/*.dmg "$out/Wave-$TAG-macOS-Intel-x64.dmg"
+              fi
               ;;
           esac
           ls -la "$out"
@@ -229,7 +235,7 @@ jobs:
         run: |
           set -euo pipefail
           cd "$RUNNER_TEMP/desktop"
-          for f in Wave-Classic-*; do
+          for f in Wave-*; do
             case "$f" in *.sha256|*.asc) continue ;; esac
             if command -v sha256sum > /dev/null; then sha256sum "$f" > "$f.sha256"; else shasum -a 256 "$f" > "$f.sha256"; fi
           done
@@ -258,16 +264,16 @@ jobs:
         run: |
           set -euo pipefail
           mkdir sums && cd sums
-          gh release download "$TAG" --repo "${{ github.repository }}" --pattern "Wave-Classic-$TAG-*.sha256"
-          cat ./*.sha256 | sort -k2 > "Wave-Classic-$TAG-desktop-SHA256SUMS.txt"
-          cat "Wave-Classic-$TAG-desktop-SHA256SUMS.txt"
+          gh release download "$TAG" --repo "${{ github.repository }}" --pattern "Wave-$TAG-*.sha256"
+          cat ./*.sha256 | sort -k2 > "Wave-$TAG-Desktop-SHA256SUMS.txt"
+          cat "Wave-$TAG-Desktop-SHA256SUMS.txt"
       # The signature the app checks before it runs an update (docs/desktop-updates.md).
       - name: Sign the list for in-app updates
         env:
           DESKTOP_UPDATE_SIGNING_KEY: ${{ secrets.DESKTOP_UPDATE_SIGNING_KEY }}
-        run: repo/scripts/release/sign-update-sums.sh "sums/Wave-Classic-$TAG-desktop-SHA256SUMS.txt" repo
+        run: repo/scripts/release/sign-update-sums.sh "sums/Wave-$TAG-Desktop-SHA256SUMS.txt" repo
       - name: Attach the list
         run: |
           set -euo pipefail
           cd sums
-          gh release upload "$TAG" Wave-Classic-$TAG-desktop-SHA256SUMS.txt* --clobber --repo "${{ github.repository }}"
+          gh release upload "$TAG" Wave-$TAG-Desktop-SHA256SUMS.txt* --clobber --repo "${{ github.repository }}"

@@ -41,24 +41,28 @@ internal object UpdateFiles {
     fun fileFor(tag: String, machine: Machine): Pair<String, Kind>? {
         val os = machine.os.lowercase()
         return when {
-            os.startsWith("windows") -> "Wave-Classic-$tag-windows-x64-setup.exe" to Kind.WINDOWS_SETUP
+            os.startsWith("windows") -> "Wave-$tag-Windows-PC-64bit-Installer-setup.exe" to Kind.WINDOWS_SETUP
             os.startsWith("mac") -> {
-                val arch = if (machine.arch == "aarch64" || machine.arch == "arm64") "arm64" else "x64"
-                "Wave-Classic-$tag-macos-$arch.dmg" to Kind.MAC_DMG
+                val arch = if (machine.arch == "aarch64" || machine.arch == "arm64") {
+                    "Apple-Silicon-M1-M2-M3-M4-arm64"
+                } else {
+                    "Intel-x64"
+                }
+                "Wave-$tag-macOS-$arch.dmg" to Kind.MAC_DMG
             }
             os.startsWith("linux") -> when {
                 // Releases carry Linux builds for x86_64 only.
                 machine.arch != "amd64" && machine.arch != "x86_64" -> null
-                machine.appImage != null -> "Wave-Classic-$tag-linux-x86_64.AppImage" to Kind.APPIMAGE
-                machine.hasDpkg -> "Wave-Classic-$tag-linux-amd64.deb" to Kind.DEB
-                else -> "Wave-Classic-$tag-linux-x86_64.rpm" to Kind.RPM
+                machine.appImage != null -> "Wave-$tag-Linux-All-Distros-64bit-x86_64.AppImage" to Kind.APPIMAGE
+                machine.hasDpkg -> "Wave-$tag-Linux-Ubuntu-Debian-64bit-amd64.deb" to Kind.DEB
+                else -> "Wave-$tag-Linux-Fedora-RHEL-64bit-x86_64.rpm" to Kind.RPM
             }
             else -> null
         }
     }
 
     /** The checksum list's name, and its signature's. */
-    fun sumsName(tag: String) = "Wave-Classic-$tag-desktop-SHA256SUMS.txt"
+    fun sumsName(tag: String) = "Wave-$tag-Desktop-SHA256SUMS.txt"
     fun sigName(tag: String) = sumsName(tag) + ".sig"
 
     /** What an update for [machine] takes from a release's [assets]: the file, the list and its signature. */
@@ -77,12 +81,12 @@ internal object UpdateFiles {
      */
     fun expectedAssets(tag: String): List<Asset> {
         val names = listOf(
-            "Wave-Classic-$tag-windows-x64-setup.exe",
-            "Wave-Classic-$tag-macos-arm64.dmg",
-            "Wave-Classic-$tag-macos-x64.dmg",
-            "Wave-Classic-$tag-linux-x86_64.AppImage",
-            "Wave-Classic-$tag-linux-amd64.deb",
-            "Wave-Classic-$tag-linux-x86_64.rpm",
+            "Wave-$tag-Windows-PC-64bit-Installer-setup.exe",
+            "Wave-$tag-macOS-Apple-Silicon-M1-M2-M3-M4-arm64.dmg",
+            "Wave-$tag-macOS-Intel-x64.dmg",
+            "Wave-$tag-Linux-All-Distros-64bit-x86_64.AppImage",
+            "Wave-$tag-Linux-Ubuntu-Debian-64bit-amd64.deb",
+            "Wave-$tag-Linux-Fedora-RHEL-64bit-x86_64.rpm",
             sumsName(tag),
             sigName(tag),
         )
