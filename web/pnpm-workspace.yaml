@@ -21,3 +21,8 @@ allowBuilds:
   # tdl (the desktop app's Telegram client) ships N-API prebuilds for every system it builds
   # for; its install script would only compile one from source when they're missing.
   tdl: false
+
+overrides:
+  'tar@^7': '>=8.0.2'
+  'minimatch@^9': '>=11.0.8'
+  'minimatch@^10': '>=11.0.8'
