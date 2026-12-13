@@ -40,7 +40,7 @@ import com.opentune.data.recognize.Recognizer
 import com.opentune.data.settings.AppSettings
 import com.opentune.i18n.Tr
 import com.opentune.lyrics.FloatingLyrics
-import com.opentune.ui.theme.__HOLD_0__
+import com.opentune.ui.theme.OpenTuneTheme
 import kotlin.math.abs
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope

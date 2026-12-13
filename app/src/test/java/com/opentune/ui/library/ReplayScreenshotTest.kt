@@ -21,7 +21,7 @@ import com.opentune.data.settings.ThemeSettings
 import com.opentune.ui.browse.SongActions
 import com.opentune.ui.components.Haptics
 import org.junit.Assert.assertTrue
-import com.opentune.ui.theme.__HOLD_0__
+import com.opentune.ui.theme.OpenTuneTheme
 import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.serialization.builtins.ListSerializer

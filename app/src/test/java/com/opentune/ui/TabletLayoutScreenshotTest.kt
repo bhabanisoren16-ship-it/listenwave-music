@@ -43,7 +43,7 @@ import com.opentune.ui.player.PlayerActions
 import com.opentune.ui.player.PlayerLayout
 import com.opentune.ui.player.PlayerUiState
 import com.opentune.ui.theme.AppIcons
-import com.opentune.ui.theme.__HOLD_0__
+import com.opentune.ui.theme.OpenTuneTheme
 import java.io.File
 import kotlinx.coroutines.Dispatchers
 import org.junit.Assert.assertTrue

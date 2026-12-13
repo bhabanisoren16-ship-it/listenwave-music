@@ -231,7 +231,7 @@ internal object AppIcons {
     val VolumeUp = R.drawable.symbol_volume_up_rounded
     val Wallpaper = R.drawable.symbol_wallpaper_rounded
     val Watch = R.drawable.symbol_watch_rounded
-    val Wave = R.drawable.symbol_waves_rounded
+    val Waves = R.drawable.symbol_waves_rounded
     val WavingHand = R.drawable.symbol_waving_hand_rounded
     val Wifi = R.drawable.symbol_wifi_rounded
 }

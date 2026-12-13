@@ -33,7 +33,7 @@ import androidx.compose.material.icons.rounded.QrCode2
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Smartphone
 import androidx.compose.material.icons.rounded.Sync
-import androidx.compose.material.icons.rounded.Wave
+import androidx.compose.material.icons.rounded.Waves
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -208,7 +208,7 @@ fun SettingsScreen(nav: TvNav) {
             TvToggleRow(
                 "Automix", playback.automix,
                 { on -> AppSettings.updatePlayback { it.copy(automix = on) } }, Modifier.safeSides(),
-                subtitle = "Blend each song into the next, beat to beat", icon = Icons.Rounded.Wave, focusKey = "automix",
+                subtitle = "Blend each song into the next, beat to beat", icon = Icons.Rounded.Waves, focusKey = "automix",
             )
         }
         if (remote != null) {

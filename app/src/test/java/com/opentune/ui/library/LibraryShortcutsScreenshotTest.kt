@@ -34,7 +34,7 @@ import com.opentune.ui.NavChrome
 import com.opentune.ui.RAIL_GUTTER
 import com.opentune.ui.appLayout
 import com.opentune.ui.browse.SongActions
-import com.opentune.ui.theme.__HOLD_0__
+import com.opentune.ui.theme.OpenTuneTheme
 import java.io.File
 import kotlinx.coroutines.Dispatchers
 import androidx.compose.ui.semantics.SemanticsProperties

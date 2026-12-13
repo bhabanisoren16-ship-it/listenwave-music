@@ -27,7 +27,7 @@ import com.opentune.data.history.PlayRecord
 import com.opentune.data.history.ReplaySummary
 import com.opentune.data.settings.ThemeMode
 import com.opentune.data.settings.ThemeSettings
-import com.opentune.ui.theme.__HOLD_0__
+import com.opentune.ui.theme.OpenTuneTheme
 import com.opentune.ui.wrapped.SHARE_HEIGHT
 import com.opentune.ui.wrapped.SHARE_WIDTH
 import java.io.File

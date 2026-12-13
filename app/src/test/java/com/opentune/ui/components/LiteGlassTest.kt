@@ -16,7 +16,7 @@ import com.opentune.data.settings.AppSettings
 import com.opentune.data.settings.ThemeMode
 import com.opentune.data.settings.ThemeSettings
 import com.opentune.data.settings.liteModeApplied
-import com.opentune.ui.theme.__HOLD_0__
+import com.opentune.ui.theme.OpenTuneTheme
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test

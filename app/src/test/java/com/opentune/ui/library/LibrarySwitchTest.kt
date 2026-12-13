@@ -38,7 +38,7 @@ import com.opentune.ui.components.LocalTabPill
 import com.opentune.ui.components.RubberBandOverscrollFactory
 import com.opentune.ui.components.TabPillBar
 import com.opentune.ui.components.TabPillRegistry
-import com.opentune.ui.theme.__HOLD_0__
+import com.opentune.ui.theme.OpenTuneTheme
 import java.io.File
 import kotlin.math.abs
 import kotlin.math.roundToInt

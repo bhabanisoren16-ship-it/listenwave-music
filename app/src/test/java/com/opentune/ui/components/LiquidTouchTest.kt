@@ -17,7 +17,7 @@ import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import com.opentune.data.settings.AppSettings
 import com.opentune.data.settings.GlassStyle
-import com.opentune.ui.theme.__HOLD_0__
+import com.opentune.ui.theme.OpenTuneTheme
 import com.opentune.data.settings.ThemeMode
 import com.opentune.data.settings.ThemeSettings
 import org.junit.Assert.assertEquals

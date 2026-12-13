@@ -15,7 +15,7 @@ import com.opentune.data.library.LibraryStore
 import com.opentune.data.settings.AppSettings
 import com.opentune.data.settings.TempoMatch
 import com.opentune.data.settings.ThemeSettings
-import com.opentune.ui.theme.__HOLD_0__
+import com.opentune.ui.theme.OpenTuneTheme
 import java.io.File
 import org.junit.After
 import org.junit.Assert.assertEquals

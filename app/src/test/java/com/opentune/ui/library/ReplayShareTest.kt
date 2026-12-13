@@ -18,7 +18,7 @@ import androidx.test.core.app.ApplicationProvider
 import com.opentune.data.settings.ThemeMode
 import com.opentune.data.settings.ThemeSettings
 import com.opentune.ui.share.ShareCard
-import com.opentune.ui.theme.__HOLD_0__
+import com.opentune.ui.theme.OpenTuneTheme
 import java.io.File
 import java.util.Calendar
 import kotlinx.coroutines.runBlocking

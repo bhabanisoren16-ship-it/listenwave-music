@@ -38,7 +38,7 @@ import com.opentune.ui.player.ModesPill
 import com.opentune.ui.player.PlayerControls
 import com.opentune.ui.player.SeekBar
 import com.opentune.ui.theme.AppIcons
-import com.opentune.ui.theme.__HOLD_0__
+import com.opentune.ui.theme.OpenTuneTheme
 import com.opentune.ui.theme.PlayerTheme
 import java.io.File
 import org.junit.After
