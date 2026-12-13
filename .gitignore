@@ -42,7 +42,11 @@ website-reports/
 # Design-check hook cache
 .impeccable/
 
-# Excluded GitHub workflows and Vercel link metadata
-.github/workflows/
+# Excluded upstream-specific GitHub workflows and Vercel link metadata
+/.github/workflows/*
+!/.github/workflows/release.yml
+!/.github/workflows/tdlib.yml
+!/.github/workflows/desktop-release.yml
+!/.github/workflows/electron-desktop.yml
 .vercel
 .env*
