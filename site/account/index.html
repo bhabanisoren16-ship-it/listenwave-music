@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Account Dashboard · Wave</title>
+<meta name="description" content="Protected Wave account dashboard for profile details, registration info, and registered devices.">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#07070a">
+<link rel="icon" href="../favicon.ico?v=20261015" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/svg+xml" sizes="any" href="../favicon.svg?v=20261015">
+<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png?v=20261015">
+<link rel="preload" as="font" href="../assets/outfit.woff2" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/auth.css">
+</head>
+<body>
+<div class="cursor-ring" id="cRing" aria-hidden="true"></div>
+<div class="cursor-dot" id="cDot" aria-hidden="true"></div>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav" id="nav">
+  <div class="wrap nav-in">
+    <span class="glasslens" aria-hidden="true"></span>
+    <a class="brand" href="../" aria-label="Wave home"><img src="../img/wave-logo.svg" alt="" width="32" height="32">Wave</a>
+    <nav aria-label="Main">
+      <ul class="nav-links">
+        <li class="opt"><a href="../#features">Features</a></li>
+        <li><a href="../#download">Download</a></li>
+        <li><a href="./" aria-current="page">Account</a></li>
+      </ul>
+    </nav>
+    <button type="button" class="btn btn-sm" id="nav-signout-btn" hidden>Sign out</button>
+  </div>
+</header>
+
+<main id="main" class="wrap auth-main">
+  <div id="gate-loading" class="gate-loading">
+    <p>Verifying your Supabase session…</p>
+  </div>
+
+  <div id="protected-view" hidden>
+    <div class="auth-hero">
+      <h1 id="account-greeting">Wave Account</h1>
+      <p class="lede">Protected member dashboard backed by Supabase Auth, Postgres Row-Level Security, and verified server endpoints.</p>
+      <div class="meta-pills">
+        <span class="pill ok" id="session-badge">Authenticated</span>
+        <span class="pill">Email: <code id="meta-email">—</code></span>
+        <span class="pill">User ID: <code id="meta-uid">—</code></span>
+        <span class="pill" id="api-verify-pill">Server API: Checking…</span>
+      </div>
+    </div>
+
+    <div id="account-status" class="status-banner" role="status" aria-live="polite" hidden></div>
+
+    <div class="account-grid">
+      <section class="glass-card col-7" aria-labelledby="profile-title">
+        <div class="card-head">
+          <div>
+            <h2 id="profile-title">Profile &amp; Registration Info</h2>
+            <p class="card-sub" style="margin-bottom:0">Stored in <code>public.profiles</code> under your user ID.</p>
+          </div>
+          <button type="button" class="btn btn-sm btn-danger" id="signout-btn">Sign out</button>
+        </div>
+
+        <form id="profile-form" class="auth-form">
+          <div class="field-row">
+            <div class="field">
+              <label for="prof-name">Full name</label>
+              <input id="prof-name" name="full_name" type="text" required maxlength="120">
+            </div>
+            <div class="field">
+              <label for="prof-display">Display name</label>
+              <input id="prof-display" name="display_name" type="text" maxlength="80">
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="prof-platform">Preferred platform</label>
+              <select id="prof-platform" name="preferred_platform">
+                <option value="android">Android</option>
+                <option value="android_tv">Android TV / Google TV</option>
+                <option value="windows">Windows</option>
+                <option value="macos">macOS</option>
+                <option value="linux">Linux</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="prof-device">Primary device model</label>
+              <input id="prof-device" name="device_model" type="text" maxlength="120" placeholder="Pixel 9 / Windows 11">
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="prof-genres">Favorite genres (comma separated)</label>
+            <input id="prof-genres" name="favorite_genres" type="text" placeholder="Indie, Electronic, Jazz">
+          </div>
+
+          <div class="field">
+            <label for="prof-notes">Notes</label>
+            <textarea id="prof-notes" name="notes" maxlength="500"></textarea>
+          </div>
+
+          <div class="check-list">
+            <label class="check-row"><input type="checkbox" id="prof-beta" name="beta_tester"><span>Enrolled in Wave beta tester list</span></label>
+            <label class="check-row"><input type="checkbox" id="prof-newsletter" name="newsletter_opt_in"><span>Receive release &amp; update notifications</span></label>
+          </div>
+
+          <div class="btn-row">
+            <button type="submit" class="btn btn-primary" id="prof-save-btn">Save profile</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="glass-card col-5" aria-labelledby="devices-title">
+        <h2 id="devices-title">Registered Devices</h2>
+        <p class="card-sub">Saved in <code>public.app_registrations</code> and visible only to your account.</p>
+
+        <form id="device-form" class="auth-form">
+          <div class="field">
+            <label for="dev-name">Device name</label>
+            <input id="dev-name" name="device_name" type="text" required maxlength="80" placeholder="Living Room TV">
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="dev-platform">Platform</label>
+              <select id="dev-platform" name="platform">
+                <option value="android">Android</option>
+                <option value="android_tv">Android TV / Google TV</option>
+                <option value="windows">Windows</option>
+                <option value="macos">macOS</option>
+                <option value="linux">Linux</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="dev-version">App version</label>
+              <input id="dev-version" name="app_version" type="text" maxlength="24" value="1.2.0">
+            </div>
+          </div>
+          <div class="field">
+            <label for="dev-notes">Device note (optional)</label>
+            <input id="dev-notes" name="notes" type="text" maxlength="200" placeholder="Primary offline player">
+          </div>
+          <div class="btn-row">
+            <button type="submit" class="btn btn-primary btn-sm" id="dev-add-btn">Register device</button>
+          </div>
+        </form>
+
+        <ul id="device-list" class="device-list" aria-live="polite"></ul>
+      </section>
+
+      <section class="glass-card col-6" id="password" aria-labelledby="pwd-title">
+        <h2 id="pwd-title">Security &amp; Password</h2>
+        <p class="card-sub">Update the password for your signed-in Wave session.</p>
+        <form id="password-form" class="auth-form">
+          <div class="field">
+            <label for="new-password">New password</label>
+            <input id="new-password" type="password" minlength="8" required autocomplete="new-password" placeholder="At least 8 characters">
+          </div>
+          <div class="btn-row">
+            <button type="submit" class="btn btn-sm" id="pwd-save-btn">Update password</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="glass-card col-6" aria-labelledby="api-title">
+        <h2 id="api-title">Protected Route Check</h2>
+        <p class="card-sub">Verifies your JWT server-side on <code>/api/me</code> against Supabase Auth and Row-Level Security.</p>
+        <div class="btn-row">
+          <button type="button" class="btn btn-sm" id="verify-api-btn">Re-check /api/me</button>
+          <a class="btn btn-sm" href="../">Back to Wave home</a>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <a class="brand" href="../"><img src="../img/wave-logo.svg" alt="" width="32" height="32">Wave</a>
+        <p style="margin-top:12px;max-width:34ch">A free, open-source music player for Android, TV and desktop.</p>
+      </div>
+      <div><h3>App</h3><ul><li><a href="../#features">Features</a></li><li><a href="../#download">Download</a></li></ul></div>
+      <div><h3>Account</h3><ul><li><a href="./">Protected Dashboard</a></li><li><a href="../login/">Sign in</a></li><li><a href="../privacy/">Privacy</a></li></ul></div>
+      <div><h3>Help</h3><ul><li><a href="../#faq">FAQ</a></li><li><a href="https://github.com/bhabanisoren16-ship-it/add-free-music">GitHub</a></li></ul></div>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/vendor/supabase.js" defer></script>
+<script src="../assets/supabase-client.js" defer></script>
+<script src="../assets/glass.js" defer></script>
+<script src="../assets/cursor.js" defer></script>
+<script src="../assets/nav-scroll.js" defer></script>
+<script src="./account.js" defer></script>
+</body>
+</html>

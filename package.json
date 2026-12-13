@@ -1,0 +1,13 @@
+{
+  "name": "wave-site",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Wave website, Supabase Auth, and protected API routes",
+  "type": "module",
+  "scripts": {
+    "test:api": "node --test api/*.test.mjs"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "2.120.0"
+  }
+}

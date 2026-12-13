@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sign in &amp; Register · Wave</title>
+<meta name="description" content="Sign in or register your Wave account and device details with Supabase Auth.">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#07070a">
+<link rel="icon" href="../favicon.ico?v=20261015" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/svg+xml" sizes="any" href="../favicon.svg?v=20261015">
+<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png?v=20261015">
+<link rel="preload" as="font" href="../assets/outfit.woff2" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/auth.css">
+</head>
+<body>
+<div class="cursor-ring" id="cRing" aria-hidden="true"></div>
+<div class="cursor-dot" id="cDot" aria-hidden="true"></div>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav" id="nav">
+  <div class="wrap nav-in">
+    <span class="glasslens" aria-hidden="true"></span>
+    <a class="brand" href="../" aria-label="Wave home"><img src="../img/wave-logo.svg" alt="" width="32" height="32">Wave</a>
+    <nav aria-label="Main">
+      <ul class="nav-links">
+        <li class="opt"><a href="../#features">Features</a></li>
+        <li><a href="../#download">Download</a></li>
+        <li><a href="../account/">Account</a></li>
+      </ul>
+    </nav>
+    <a class="btn btn-primary" href="../#download">Get the app</a>
+  </div>
+</header>
+
+<main id="main" class="wrap auth-main">
+  <div class="auth-hero">
+    <h1>Your Wave account.</h1>
+    <p class="lede">Sign in or create a free account to save your profile, preferred platforms, and registered Wave devices securely with Supabase Auth.</p>
+  </div>
+
+  <div class="auth-shell">
+    <section class="glass-card" aria-labelledby="auth-heading">
+      <h2 id="auth-heading" class="skip">Authentication</h2>
+
+      <div class="seg-tabs" role="tablist" aria-label="Authentication mode">
+        <button class="seg-tab" type="button" role="tab" id="tab-signin" aria-selected="true" aria-controls="panel-signin" data-mode="signin">Sign in</button>
+        <button class="seg-tab" type="button" role="tab" id="tab-signup" aria-selected="false" aria-controls="panel-signup" data-mode="signup">Create account</button>
+        <button class="seg-tab" type="button" role="tab" id="tab-reset" aria-selected="false" aria-controls="panel-reset" data-mode="reset">Reset</button>
+      </div>
+
+      <div id="auth-status" class="status-banner" role="status" aria-live="polite" hidden></div>
+
+      <form id="panel-signin" class="auth-form" role="tabpanel" aria-labelledby="tab-signin">
+        <div class="field">
+          <label for="signin-email">Email</label>
+          <input id="signin-email" name="email" type="email" autocomplete="email" required placeholder="you@example.com">
+        </div>
+        <div class="field">
+          <label for="signin-password">Password</label>
+          <input id="signin-password" name="password" type="password" autocomplete="current-password" required minlength="6" placeholder="Your password">
+        </div>
+        <div class="btn-row">
+          <button type="submit" class="btn btn-primary" id="signin-submit">Sign in</button>
+          <button type="button" class="btn btn-sm" id="resend-confirm-btn" hidden>Resend confirmation email</button>
+        </div>
+      </form>
+
+      <form id="panel-signup" class="auth-form" role="tabpanel" aria-labelledby="tab-signup" hidden>
+        <div class="field-row">
+          <div class="field">
+            <label for="signup-name">Full name</label>
+            <input id="signup-name" name="full_name" type="text" autocomplete="name" required maxlength="120" placeholder="Alex Rivera">
+          </div>
+          <div class="field">
+            <label for="signup-display">Display name</label>
+            <input id="signup-display" name="display_name" type="text" autocomplete="nickname" maxlength="80" placeholder="alex">
+          </div>
+        </div>
+        <div class="field">
+          <label for="signup-email">Email</label>
+          <input id="signup-email" name="email" type="email" autocomplete="email" required placeholder="you@example.com">
+        </div>
+        <div class="field">
+          <label for="signup-password">Password</label>
+          <input id="signup-password" name="password" type="password" autocomplete="new-password" required minlength="8" placeholder="At least 8 characters">
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="signup-platform">Primary platform</label>
+            <select id="signup-platform" name="preferred_platform">
+              <option value="android">Android</option>
+              <option value="android_tv">Android TV / Google TV</option>
+              <option value="windows">Windows</option>
+              <option value="macos">macOS</option>
+              <option value="linux">Linux</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="signup-device">Device model (optional)</label>
+            <input id="signup-device" name="device_model" type="text" maxlength="120" placeholder="Pixel 9 / Desktop PC">
+          </div>
+        </div>
+        <div class="field">
+          <label for="signup-notes">Registration notes (optional)</label>
+          <textarea id="signup-notes" name="notes" maxlength="500" placeholder="Listening setup, requested features, or beta notes"></textarea>
+        </div>
+        <div class="check-list">
+          <label class="check-row"><input type="checkbox" id="signup-beta" name="beta_tester"><span>Join Wave beta testing updates</span></label>
+          <label class="check-row"><input type="checkbox" id="signup-newsletter" name="newsletter_opt_in"><span>Receive release &amp; feature announcements by email</span></label>
+        </div>
+        <div class="btn-row">
+          <button type="submit" class="btn btn-primary" id="signup-submit">Create Wave account</button>
+        </div>
+      </form>
+
+      <form id="panel-reset" class="auth-form" role="tabpanel" aria-labelledby="tab-reset" hidden>
+        <div class="field">
+          <label for="reset-email">Account email</label>
+          <input id="reset-email" name="email" type="email" autocomplete="email" required placeholder="you@example.com">
+        </div>
+        <div class="btn-row">
+          <button type="submit" class="btn btn-primary" id="reset-submit">Send password reset link</button>
+        </div>
+      </form>
+    </section>
+
+    <aside class="glass-card" aria-label="How your Wave data is protected">
+      <h2>Protected by Row-Level Security</h2>
+      <p class="card-sub">Every profile and device registration lives in Supabase Postgres and can only be read or updated by your verified session.</p>
+      <ul class="info-list">
+        <li><strong>Protected account routes</strong><span>Visiting <code>/account/</code> or <code>/api/me</code> requires a live authenticated Supabase session.</span></li>
+        <li><strong>Strict database ownership</strong><span>Row-Level Security limits <code>profiles</code> and <code>app_registrations</code> strictly to your user ID.</span></li>
+        <li><strong>Optional for playback</strong><span>You can always download and play music in Wave without creating an account.</span></li>
+      </ul>
+    </aside>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <a class="brand" href="../"><img src="../img/wave-logo.svg" alt="" width="32" height="32">Wave</a>
+        <p style="margin-top:12px;max-width:34ch">A free, open-source music player for Android, TV and desktop.</p>
+      </div>
+      <div><h3>App</h3><ul><li><a href="../#features">Features</a></li><li><a href="../#download">Download</a></li></ul></div>
+      <div><h3>Account</h3><ul><li><a href="./">Sign in &amp; Register</a></li><li><a href="../account/">Protected Dashboard</a></li><li><a href="../privacy/">Privacy</a></li></ul></div>
+      <div><h3>Help</h3><ul><li><a href="../#faq">FAQ</a></li><li><a href="https://github.com/bhabanisoren16-ship-it/add-free-music">GitHub</a></li></ul></div>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/vendor/supabase.js" defer></script>
+<script src="../assets/supabase-client.js" defer></script>
+<script src="../assets/glass.js" defer></script>
+<script src="../assets/cursor.js" defer></script>
+<script src="../assets/nav-scroll.js" defer></script>
+<script src="./login.js" defer></script>
+</body>
+</html>
