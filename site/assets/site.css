@@ -234,8 +234,8 @@ h3 { font-size: var(--step-1); font-weight: 650; line-height: 1.25; letter-spaci
 @media (min-width: 901px) {
   .hero { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; justify-content: center;
     padding-top: calc(76px + 28px); padding-bottom: 48px; }
-  .hero-in .np { width: min(100%, 360px, calc(100vh - 520px)); width: min(100%, 360px, calc(100svh - 520px)); margin-left: auto; }
-  .hero-in .np-note { width: min(100%, 360px, calc(100vh - 520px)); width: min(100%, 360px, calc(100svh - 520px)); margin-left: auto; }
+  .hero-in .np { width: min(100%, clamp(336px, calc(100vh - 520px), 360px)); width: min(100%, clamp(336px, calc(100svh - 520px), 360px)); margin-left: auto; }
+  .hero-in .np-note { width: min(100%, clamp(336px, calc(100vh - 520px), 360px)); width: min(100%, clamp(336px, calc(100svh - 520px), 360px)); margin-left: auto; }
 }
 /* A wall of covers going off into the dark, and the light of the one that's playing. */
 .hero-wall { position: absolute; inset: 0; z-index: -2; background: url("../img/wall.webp") 62% 40% / cover no-repeat; opacity: 0.5;
@@ -296,9 +296,10 @@ h3 { font-size: var(--step-1); font-weight: 650; line-height: 1.25; letter-spaci
 .np-seek { margin-top: 20px; }
 .np-track { height: 6px; border-radius: 6px; background: rgb(255 255 255 / 0.22); overflow: hidden; }
 .np-fill { height: 100%; width: 32%; border-radius: 6px; background: #fff; }
-.np-times { display: flex; justify-content: space-between; margin-top: 8px; font-size: 0.76rem; color: rgb(255 255 255 / 0.66); font-variant-numeric: tabular-nums; }
-.np-q { display: inline-flex; align-items: center; gap: 6px; }
-.np-q-t { white-space: nowrap; }
+.np-times { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 8px; font-size: 0.76rem; color: rgb(255 255 255 / 0.66); font-variant-numeric: tabular-nums; }
+.np-times > span:first-child, .np-times > span:last-child { flex: none; }
+.np-q { display: inline-flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; }
+.np-q-t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .np-q svg { width: 15px; height: 15px; flex: none; }
 
 /* The line's shine, as in the app: a bright copy of the
@@ -321,7 +322,7 @@ h3 { font-size: var(--step-1); font-weight: 650; line-height: 1.25; letter-spaci
 @media (prefers-reduced-motion: reduce) {
   .np-q-shine { display: none; }
 }
-.np-ctl { display: flex; align-items: center; justify-content: center; gap: 34px; margin-top: 10px; }
+.np-ctl { display: flex; align-items: center; justify-content: center; gap: clamp(16px, 6vw, 34px); margin-top: 10px; }
 .np-ctl button { appearance: none; border: 0; background: none; color: #fff; padding: 10px; border-radius: 50%; cursor: pointer; display: grid; place-items: center; transition: transform 0.25s var(--ease), background-color 0.2s; }
 @media (hover: hover) and (pointer: fine) {
   .np-ctl button:hover { background: rgb(255 255 255 / 0.1); }
@@ -334,9 +335,9 @@ h3 { font-size: var(--step-1); font-weight: 650; line-height: 1.25; letter-spaci
 .np.paused .np-play .i-play { display: block; }
 /* The dock under it: Liquid Glass, as in the app. */
 .np-dock { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
-.np-tabs { flex: 1; display: flex; justify-content: space-between; padding: 6px; border-radius: 999px; background: rgb(255 255 255 / 0.08);
+.np-tabs { flex: 1; min-width: 0; display: flex; justify-content: space-between; gap: 2px; padding: 6px; border-radius: 999px; background: rgb(255 255 255 / 0.08);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.34), inset 0 -1px 0 rgb(255 255 255 / 0.08), inset 0 0 18px rgb(255 255 255 / 0.06); }
-.np-tabs span { flex: 1; display: grid; justify-items: center; gap: 2px; padding: 7px 0 6px; border-radius: 999px; font-size: 0.66rem; color: rgb(255 255 255 / 0.86); }
+.np-tabs span { flex: 1; min-width: 0; display: grid; justify-items: center; gap: 2px; padding: 7px 4px 6px; border-radius: 999px; font-size: 0.66rem; line-height: 1.2; white-space: nowrap; color: rgb(255 255 255 / 0.86); }
 .np-tabs span:first-child { background: rgb(255 255 255 / 0.16); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3); }
 .np-dock svg { width: 20px; height: 20px; fill: #fff; }
 .np-searchbtn { flex: none; width: 60px; height: 60px; border-radius: 50%; display: grid; place-items: center; background: rgb(255 255 255 / 0.08);
@@ -377,6 +378,11 @@ h3 { font-size: var(--step-1); font-weight: 650; line-height: 1.25; letter-spaci
     linear-gradient(180deg, rgb(7 7 10 / 0.72), rgb(7 7 10 / 0.3) 46%, var(--bg) 99%); }
   .hero-wall { background-position: 50% 80%; -webkit-mask-image: radial-gradient(110% 50% at 50% 72%, #000, transparent 80%); mask-image: radial-gradient(110% 50% at 50% 72%, #000, transparent 80%); }
   .np { width: min(100%, 360px); }
+}
+@media (max-width: 390px) {
+  .np { padding: 16px 16px 18px; border-radius: 38px; }
+  .np-ctl { gap: 16px; }
+  .np-searchbtn { width: 52px; height: 52px; }
 }
 
 /* Where it runs: one quiet line under the hero. */
