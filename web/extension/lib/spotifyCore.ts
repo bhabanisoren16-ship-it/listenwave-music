@@ -1,4 +1,4 @@
-import type { SpotifyAuthState, SpotifyPage, SpotifyPlaylist, SpotifyTrack } from '@opentune/shared/bridge';
+import type { SpotifyAuthState, SpotifyPage, SpotifyPlaylist, SpotifyTrack } from '@wave/shared/bridge';
 
 /**
  * Spotify (prompt §7.1), with the user's own open.spotify.com session: the

@@ -1,4 +1,4 @@
-import type { TelegramChat, TelegramChatKind, TelegramInfo, TelegramSource } from '@opentune/shared/bridge';
+import type { TelegramChat, TelegramChatKind, TelegramInfo, TelegramSource } from '@wave/shared/bridge';
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import { Navigate } from 'react-router';
 import { renderSVG } from 'uqr';

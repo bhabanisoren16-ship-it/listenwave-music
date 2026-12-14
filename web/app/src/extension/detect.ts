@@ -1,4 +1,4 @@
-import { BridgeCallError, externalBridge, nativeBridge, relayBridge, type Bridge, type DetectedExtension } from '@opentune/shared/bridge';
+import { BridgeCallError, externalBridge, nativeBridge, relayBridge, type Bridge, type DetectedExtension } from '@wave/shared/bridge';
 
 /**
  * Finding the extension when the page opens. An MV3 service worker that has
@@ -120,7 +120,7 @@ export function pingOver(chromiumExtensionId: string | undefined): Ping {
 
 const SEEN_KEY = 'wave:extension-seen';
 /** Set by the setup popup when it was finished (before this key existed): that visitor had the extension too. */
-const LEGACY_DONE_KEY = 'opentune:allow-gate-done';
+const LEGACY_DONE_KEY = 'wave:allow-gate-done';
 
 export interface SeenExtension {
   version: string;

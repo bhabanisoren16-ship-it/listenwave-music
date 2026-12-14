@@ -1,7 +1,7 @@
 import { ChevronRight } from 'lucide-react';
 import { useState, type ComponentType } from 'react';
 import { SiDiscord, SiSpotify, SiYoutubemusic } from 'react-icons/si';
-import type { Capability } from '@opentune/shared/bridge';
+import type { Capability } from '@wave/shared/bridge';
 import { PageHeader } from '@/components/PageHeader';
 import { useExtension, type ExtensionStatus } from '@/extension/useExtension';
 import { currentBrowser, downloadsFor, type Browser } from '@/extension/downloads';

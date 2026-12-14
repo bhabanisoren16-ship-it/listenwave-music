@@ -1,4 +1,4 @@
-import { BridgeCallError, type YtAuthState } from '@opentune/shared/bridge';
+import { BridgeCallError, type YtAuthState } from '@wave/shared/bridge';
 
 /**
  * Loading the YouTube account from the extension, one load at a time. Every

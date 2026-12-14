@@ -1,4 +1,4 @@
-import type { TelegramLibrary, TelegramSong } from '@opentune/shared/bridge';
+import type { TelegramLibrary, TelegramSong } from '@wave/shared/bridge';
 import { Shuffle } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router';

@@ -1,4 +1,4 @@
-import type { DesktopUpdateState } from '@opentune/shared/bridge';
+import type { DesktopUpdateState } from '@wave/shared/bridge';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useEffect, useRef } from 'react';
 import { toast } from '@/components/toastStore';

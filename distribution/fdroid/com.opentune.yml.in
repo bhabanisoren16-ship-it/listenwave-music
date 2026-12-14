@@ -2,11 +2,11 @@
 Categories:
   - Multimedia
 License: GPL-3.0-only
-WebSite: https://justshivv.github.io/Opentune/
-SourceCode: https://github.com/justshivv/Opentune
-IssueTracker: https://github.com/justshivv/Opentune/issues
-Changelog: https://github.com/justshivv/Opentune/releases
-AutoName: OpenTune
+WebSite: https://add-free-music.vercel.app/
+SourceCode: https://github.com/bhabanisoren16-ship-it/add-free-music
+IssueTracker: https://github.com/bhabanisoren16-ship-it/add-free-music/issues
+Changelog: https://github.com/bhabanisoren16-ship-it/add-free-music/releases
+AutoName: Wave
 Summary: Ad-free music, synced lyrics and listening together
 Description: |-
   Free, open-source music player for Android with synced lyrics, downloads,
@@ -19,7 +19,7 @@ AntiFeatures:
   Tracking:
     en-US: Optional usage counting is enabled by default and sends a random installation identifier, app version and daily play totals. It can be disabled in Settings > About.
 RepoType: git
-Repo: https://github.com/justshivv/Opentune.git
+Repo: https://github.com/bhabanisoren16-ship-it/add-free-music.git
 Builds:
   - versionName: '@VERSION@'
     versionCode: @VERSION_CODE@

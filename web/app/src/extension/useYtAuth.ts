@@ -1,6 +1,6 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useEffect } from 'react';
-import type { DetectedExtension, YtAuthState } from '@opentune/shared/bridge';
+import type { DetectedExtension, YtAuthState } from '@wave/shared/bridge';
 import { queryClient } from '@/lib/queryClient';
 import { createAuthLoader, noteLastKnown, readLastKnown, type LastKnownAccount } from './authLoader';
 import { extensionQueryKey, useExtension } from './useExtension';

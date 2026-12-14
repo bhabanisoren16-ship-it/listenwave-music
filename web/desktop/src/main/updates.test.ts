@@ -4,7 +4,7 @@ import { mkdtempSync, readdirSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import type { DesktopUpdateState } from '@opentune/shared/bridge';
+import type { DesktopUpdateState } from '@wave/shared/bridge';
 import { isNewer, LATEST_RELEASE, parseSums, pickAsset, signatureHolds, Updater, type Host, type InstallKind, type ReleaseAsset } from './updates.ts';
 
 const keys = generateKeyPairSync('ed25519');

@@ -132,14 +132,14 @@ export interface Offer {
   also: string[];
 }
 
-/** The QR's link: `opentune://pair/[?take=…&also=…]#<base64url("1|host|port|expires|key")>`. */
+/** The QR's link: `wave://pair/[?take=…&also=…]#<base64url("1|host|port|expires|key")>`. */
 export function linkOf(offer: Offer): string {
   const payload = b64url(Buffer.from(`1|${offer.host}|${offer.port}|${offer.expires}|${b64url(offer.key)}`, 'utf8'));
   const query = [
     ...(offer.take.length ? [`take=${[...offer.take].sort().join(',')}`] : []),
     ...(offer.also.length ? [`also=${offer.also.join(',')}`] : []),
   ];
-  return `opentune://pair/${query.length ? `?${query.join('&')}` : ''}#${payload}`;
+  return `wave://pair/${query.length ? `?${query.join('&')}` : ''}#${payload}`;
 }
 
 // ---- The phone's other sign-ins ------------------------------------------------------

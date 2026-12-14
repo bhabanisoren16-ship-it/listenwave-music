@@ -15,6 +15,6 @@
   const output = new URLSearchParams({state: state[0]});
   output.set(code.length ? 'code' : 'error', code.length ? code[0] : 'access_denied');
   const button = document.getElementById('open');
-  button.href = 'opentune://spotify-callback?' + output;
+  button.href = 'wave://spotify-callback?' + output;
   button.hidden = false;
 })();

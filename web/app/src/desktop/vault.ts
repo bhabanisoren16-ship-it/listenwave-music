@@ -1,4 +1,4 @@
-import type { VaultInfo } from '@opentune/shared/bridge';
+import type { VaultInfo } from '@wave/shared/bridge';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { getBridge } from '@/extension/bridge';

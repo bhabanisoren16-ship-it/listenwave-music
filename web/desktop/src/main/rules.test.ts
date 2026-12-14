@@ -3,7 +3,7 @@ import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import type { DiscordNowPlaying, DiscordPresenceOptions } from '@opentune/shared/bridge';
+import type { DiscordNowPlaying, DiscordPresenceOptions } from '@wave/shared/bridge';
 import { activityOf, cover, line, LOGO_URL } from './discord.ts';
 import { DESKTOP_LYRIC_ORIGINS, extraLyricHeaders, isDesktopLyricOrigin, NO_GRANTS, withGranted, withRevoked } from './grants.ts';
 import { ruleFor } from './netRules.ts';

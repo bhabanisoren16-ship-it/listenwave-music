@@ -1,4 +1,4 @@
-import type { PhoneSignInState } from '@opentune/shared/bridge';
+import type { PhoneSignInState } from '@wave/shared/bridge';
 import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { renderSVG } from 'uqr';

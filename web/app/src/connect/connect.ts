@@ -19,7 +19,7 @@ import { fromPhone, isEmpty, withSources, type PhoneSettings, type WebSettings }
  * group and messages as the Android app's Connect.
  */
 
-const STORE_KEY = 'opentune:connect';
+const STORE_KEY = 'wave:connect';
 const MAX_FORMER = 3;
 const SOURCE = { title: 'From your devices', type: 'queue' as const };
 

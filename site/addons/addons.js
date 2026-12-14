@@ -35,7 +35,7 @@
   document.querySelectorAll('.reveal').forEach((el) => reveal.observe(el));
 
   // The test list remembers its ticks in this browser; it works the same without storage.
-  const KEY = 'opentune-addon-checklist';
+  const KEY = 'wave-addon-checklist';
   const boxes = [...document.querySelectorAll('#checklist input')];
   const progress = document.getElementById('progress');
   let saved = [];

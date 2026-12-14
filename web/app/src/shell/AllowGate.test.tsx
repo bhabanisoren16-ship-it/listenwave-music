@@ -113,7 +113,7 @@ it('stays out of the way while an extension seen here before wakes, with a quiet
 });
 
 it('says the extension isn’t responding, rather than locking the player, when one seen before stays silent', async () => {
-  localStorage.setItem('opentune:allow-gate-done', '1');
+  localStorage.setItem('wave:allow-gate-done', '1');
   state.extension = { state: 'missing', seenBefore: true };
   await render();
   expect(document.querySelector('[role="dialog"]')).toBeNull();

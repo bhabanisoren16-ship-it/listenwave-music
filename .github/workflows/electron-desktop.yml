@@ -56,9 +56,9 @@ jobs:
           package_json_file: web/package.json
       - run: pnpm install --frozen-lockfile
         working-directory: web
-      - run: pnpm --filter @opentune/desktop typecheck && pnpm --filter @opentune/desktop test
+      - run: pnpm --filter @wave/desktop typecheck && pnpm --filter @wave/desktop test
         working-directory: web
-      - run: pnpm --filter @opentune/desktop dist
+      - run: pnpm --filter @wave/desktop dist
         working-directory: web
         env:
           DISCORD_APP_ID: ${{ vars.DISCORD_APP_ID || secrets.DISCORD_APP_ID }}

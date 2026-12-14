@@ -1,4 +1,4 @@
-import type { DiscordState } from '@opentune/shared/bridge';
+import type { DiscordState } from '@wave/shared/bridge';
 import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
 import { discordQueryKey, useDiscord } from '@/extension/useDiscord';

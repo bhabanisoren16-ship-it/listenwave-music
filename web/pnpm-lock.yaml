@@ -186,9 +186,6 @@ importers:
       '@noble/hashes':
         specifier: 2.4.0
         version: 2.4.0
-      '@opentune/shared':
-        specifier: workspace:*
-        version: link:../shared
       '@tanstack/react-query':
         specifier: ^5.104.3
         version: 5.104.3(react@19.3.1)
@@ -198,6 +195,9 @@ importers:
       '@uimaxbai/am-lyrics':
         specifier: ^1.8.2
         version: 1.8.2(patch_hash=3db664ae99364d6e0d352f6807ba88c446199a80f476b42b84b07227721e05a5)(react@19.3.1)
+      '@wave/shared':
+        specifier: workspace:*
+        version: link:../shared
       bgutils-js:
         specifier: ^4.0.3
         version: 4.0.3
@@ -275,12 +275,12 @@ importers:
         specifier: 8.1.0
         version: 8.1.0(supports-color@7.2.0)
     devDependencies:
-      '@opentune/shared':
-        specifier: workspace:*
-        version: link:../shared
       '@types/node':
         specifier: ^22.0.0
         version: 22.20.5
+      '@wave/shared':
+        specifier: workspace:*
+        version: link:../shared
       electron:
         specifier: 45.4.1
         version: 45.4.1(supports-color@7.2.0)
@@ -299,7 +299,7 @@ importers:
 
   extension:
     dependencies:
-      '@opentune/shared':
+      '@wave/shared':
         specifier: workspace:*
         version: link:../shared
     devDependencies:

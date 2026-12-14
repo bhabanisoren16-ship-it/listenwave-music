@@ -10,7 +10,7 @@ import {
   type BridgeRequest,
   type BridgeResponse,
   type Capability,
-} from '@opentune/shared/bridge';
+} from '@wave/shared/bridge';
 import * as discord from '../lib/discord';
 import * as discordPhone from '../lib/discordPhone';
 import { grantedOrigins, lyricsFetch, requestOrigins } from '../lib/lyricsFetch';

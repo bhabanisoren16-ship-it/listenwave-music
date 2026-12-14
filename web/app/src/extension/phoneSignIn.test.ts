@@ -1,5 +1,5 @@
-import type { Bridge, BridgeMethod, ParamsOf, ResultOf } from '@opentune/shared/bridge';
-import { fromBase64Url, SHARE_KIND, shareKey, shareOpen, shareSeal, shareTag, toBase64Url } from '@opentune/shared/share';
+import type { Bridge, BridgeMethod, ParamsOf, ResultOf } from '@wave/shared/bridge';
+import { fromBase64Url, SHARE_KIND, shareKey, shareOpen, shareSeal, shareTag, toBase64Url } from '@wave/shared/share';
 import { describe, expect, it, vi } from 'vitest';
 import type { NostrEvent } from '@/together/nostr';
 import type { TransportFactory } from '@/together/session';
@@ -79,7 +79,7 @@ describe('startPhoneSignIn', () => {
     await vi.waitFor(() => expect(states.at(-1)?.step).toBe('code'));
     const tag = await shareTag(publicKey);
     expect(filter['#t']).toEqual([tag]);
-    expect((states.at(-1) as { link: string }).link.startsWith('opentune://pair/web#')).toBe(true);
+    expect((states.at(-1) as { link: string }).link.startsWith('wave://pair/web#')).toBe(true);
 
     // The phone's side (WebShare.kt).
     const phone = await crypto.subtle.generateKey(ecdh, true, ['deriveBits']);

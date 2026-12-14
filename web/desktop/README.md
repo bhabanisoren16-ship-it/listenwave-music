@@ -11,10 +11,10 @@ The Compose desktop app in `/desktop` is separate and unchanged.
 ```sh
 cd web
 pnpm install
-pnpm --filter @opentune/desktop start      # builds the player and the main process, then opens the window
-pnpm --filter @opentune/desktop dev        # same, without rebuilding the player
-pnpm --filter @opentune/desktop test       # unit tests (plain Node, no Electron needed)
-pnpm --filter @opentune/desktop dist       # installers for this system, in web/desktop/release
+pnpm --filter @wave/desktop start      # builds the player and the main process, then opens the window
+pnpm --filter @wave/desktop dev        # same, without rebuilding the player
+pnpm --filter @wave/desktop test       # unit tests (plain Node, no Electron needed)
+pnpm --filter @wave/desktop dist       # installers for this system, in web/desktop/release
 ```
 
 Set `DISCORD_APP_ID` when building to give the Discord card an application of its own.

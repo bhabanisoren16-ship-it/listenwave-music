@@ -1,6 +1,6 @@
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import type { TelegramCacheSettings, TelegramChat, TelegramInfo, TelegramLibrary, TelegramSyncOutcome, TelegramSyncProgress } from '@opentune/shared/bridge';
+import type { TelegramCacheSettings, TelegramChat, TelegramInfo, TelegramLibrary, TelegramSyncOutcome, TelegramSyncProgress } from '@wave/shared/bridge';
 import { InUse, MB, TelegramCache } from './cache.ts';
 import { BACKGROUND, TelegramFileReader, TelegramFiles } from './files.ts';
 import { libraryOf } from './libraryView.ts';

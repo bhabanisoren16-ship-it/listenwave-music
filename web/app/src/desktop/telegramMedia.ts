@@ -1,4 +1,4 @@
-import type { TelegramSong } from '@opentune/shared/bridge';
+import type { TelegramSong } from '@wave/shared/bridge';
 
 /**
  * Songs from the listener's Telegram chats, in the desktop app only. The main process serves each

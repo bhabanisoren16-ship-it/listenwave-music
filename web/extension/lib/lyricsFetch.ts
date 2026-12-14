@@ -1,4 +1,4 @@
-import type { HttpRequest, HttpResponse } from '@opentune/shared/bridge';
+import type { HttpRequest, HttpResponse } from '@wave/shared/bridge';
 
 import { lyricHeaders } from './hostPolicy';
 import { fetchWithDeadline, MB, serialise } from './http';

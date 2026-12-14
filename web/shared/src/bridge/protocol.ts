@@ -10,10 +10,10 @@
 export const BRIDGE_PROTOCOL = 1;
 
 /** Tags every window message so the relay ignores everything else on the page. */
-export const BRIDGE_CHANNEL = 'opentune-bridge';
+export const BRIDGE_CHANNEL = 'wave-bridge';
 
 /** The long-lived port the extension pushes `BridgeEvent`s on. */
-export const EVENTS_PORT = 'opentune-events';
+export const EVENTS_PORT = 'wave-events';
 
 /** What the installed extension can do; `ping` reports it. */
 export type Capability =

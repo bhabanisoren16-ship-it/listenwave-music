@@ -10,7 +10,7 @@ const b64 = (b: ArrayBuffer | Uint8Array<ArrayBuffer>) => btoa(String.fromCharCo
 const hash = async (s: string) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes(s)))].map(x => x.toString(16).padStart(2, '0')).join('');
 async function database(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
-    const request = indexedDB.open('opentune-addon-device', 1);
+    const request = indexedDB.open('wave-addon-device', 1);
     request.onupgradeneeded = () => { request.result.createObjectStore('session'); };
     request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error);
   });
@@ -48,7 +48,7 @@ export async function startPairing(origin: string): Promise<Pairing> {
   const publicKey = await crypto.subtle.exportKey('jwk', keys.publicKey);
   const result = await call(origin, '/auth/web/start', { key: publicKey });
   if (typeof result.id !== 'string' || !/^[A-Za-z0-9_-]{43}$/.test(result.id) || typeof result.poll !== 'string' || typeof result.code !== 'string' || typeof result.expires !== 'number') throw new Error('Invalid browser verification response');
-  return { origin, id: result.id, poll: result.poll, code: result.code, expires: result.expires, link: 'opentune://addon-approve?id=' + result.id, key: keys.privateKey };
+  return { origin, id: result.id, poll: result.poll, code: result.code, expires: result.expires, link: 'wave://addon-approve?id=' + result.id, key: keys.privateKey };
 }
 export async function pollPairing(pair: Pairing): Promise<boolean> {
   if (Date.now() >= pair.expires) throw new Error('Request expired. Start verification again.');

@@ -1,5 +1,5 @@
 {
-  "name": "@opentune/desktop",
+  "name": "@wave/desktop",
   "productName": "Wave",
   "description": "Wave for Windows, macOS and Linux: the web player in its own window, with the extension's work done by the app itself.",
   "version": "1.1.0",
@@ -23,7 +23,7 @@
     "tdl": "8.1.0"
   },
   "devDependencies": {
-    "@opentune/shared": "workspace:*",
+    "@wave/shared": "workspace:*",
     "@types/node": "^22.0.0",
     "electron": "45.4.1",
     "electron-builder": "26.18.1",
@@ -32,7 +32,7 @@
     "vite": "^8.3.4"
   },
   "build": {
-    "appId": "com.opentune.wave",
+    "appId": "com.wave.app",
     "productName": "Wave",
     "copyright": "Wave contributors, GPL-3.0",
     "directories": {
@@ -95,7 +95,7 @@
       ],
       "synopsis": "Music from YouTube Music, with lyrics and lossless add-ons",
       "executableName": "wave",
-      "maintainer": "Wave <78946189+justshivv@users.noreply.github.com>"
+      "maintainer": "Wave <bhabanisoren16-ship-it@users.noreply.github.com>"
     },
     "deb": {
       "depends": [

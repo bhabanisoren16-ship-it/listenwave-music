@@ -1,4 +1,4 @@
-import type { TelegramCacheSettings, TelegramChat, TelegramInfo, TelegramLibrary, TelegramProblem, TelegramSong } from '@opentune/shared/bridge';
+import type { TelegramCacheSettings, TelegramChat, TelegramInfo, TelegramLibrary, TelegramProblem, TelegramSong } from '@wave/shared/bridge';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import type { Track } from '@/data/music/types';

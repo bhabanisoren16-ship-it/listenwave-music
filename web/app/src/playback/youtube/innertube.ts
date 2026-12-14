@@ -1,5 +1,5 @@
 import type { Innertube, Types } from 'youtubei.js/web';
-import type { YtFetchParams } from '@opentune/shared/bridge';
+import type { YtFetchParams } from '@wave/shared/bridge';
 import { getBridge } from '@/extension/bridge';
 import { ensureYtAuth, identityOf, noteMusicIdentity } from '@/extension/useYtAuth';
 import { trackLog } from '../trackLog';

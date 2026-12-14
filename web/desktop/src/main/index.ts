@@ -17,7 +17,7 @@ import {
   type IpcMainInvokeEvent,
   type Session,
 } from 'electron';
-import { isBridgeRequest, errorResponse, type BridgeEvent } from '@opentune/shared/bridge';
+import { isBridgeRequest, errorResponse, type BridgeEvent } from '@wave/shared/bridge';
 import { DesktopBridge } from './bridge.ts';
 import { DiscordPresence } from './discord.ts';
 import { NO_GRANTS, type GrantState } from './grants.ts';

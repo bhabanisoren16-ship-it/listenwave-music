@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import type { LastFmState, LastFmTrack } from '@opentune/shared/bridge';
+import type { LastFmState, LastFmTrack } from '@wave/shared/bridge';
 import { fetchWithDeadline, MB, readBounded } from '../../../extension/lib/http.ts';
 import type { SharedLastFm } from './pairing.ts';
 

@@ -12,7 +12,7 @@ if (also && /^[0-9A-Fa-f.:,]{1,300}$/.test(also)) kept.push(`also=${also}`);
 history.replaceState(null, '', location.pathname);
 if (/^[A-Za-z0-9_-]{40,512}$/.test(payload)) {
   const open = document.getElementById('open');
-  open.href = `opentune://pair/${kept.length ? '?' + kept.join('&') : ''}#${payload}`;
+  open.href = `wave://pair/${kept.length ? '?' + kept.join('&') : ''}#${payload}`;
   open.hidden = false;
 } else {
   document.getElementById('status').textContent = 'Scan a fresh QR code from Wave → Settings → Account → Sign in with your phone.';

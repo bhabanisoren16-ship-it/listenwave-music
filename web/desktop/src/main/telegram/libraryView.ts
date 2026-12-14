@@ -1,4 +1,4 @@
-import type { TelegramAlbum, TelegramArtist, TelegramLibrary, TelegramSong } from '@opentune/shared/bridge';
+import type { TelegramAlbum, TelegramArtist, TelegramLibrary, TelegramSong } from '@wave/shared/bridge';
 import { contentTypeOf, extensionOf } from './formats.ts';
 import { UNKNOWN_ARTIST } from './metadata.ts';
 import { infoOf, SONG_PREFIX, type TgTrack } from './store.ts';

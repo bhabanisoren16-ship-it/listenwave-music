@@ -15,7 +15,7 @@ function devExtensionId(): string {
 }
 
 export default defineConfig({
-  base: process.env.OPENTUNE_WEB_BASE || '/Opentune/player/',
+  base: process.env.WAVE_WEB_BASE || process.env.OPENTUNE_WEB_BASE || '/Wave/player/',
   plugins: [react(), tailwindcss()],
   define: {
     DEV_EXTENSION_ID: JSON.stringify(devExtensionId()),

@@ -1,4 +1,4 @@
-import { publicHttps } from '@opentune/shared/addons';
+import { publicHttps } from '@wave/shared/addons';
 import { isReservedHost } from '../../lib/hostPolicy';
 import { LYRIC_ORIGINS } from '../../lib/lyricHosts';
 import '../popup/style.css';

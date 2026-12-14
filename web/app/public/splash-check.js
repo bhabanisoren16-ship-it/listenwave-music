@@ -1,6 +1,6 @@
 // Left out with motion off in Settings, or reduced motion in the system, as the rest of the opening is.
 try {
-  var a = JSON.parse(localStorage.getItem('opentune:appearance') || '{}');
+  var a = JSON.parse(localStorage.getItem('wave:appearance') || '{}');
   if (a.motion === false || matchMedia('(prefers-reduced-motion: reduce)').matches) {
     var s = document.getElementById('ot-splash');
     if (s) s.remove();

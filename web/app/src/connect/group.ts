@@ -43,7 +43,8 @@ export class ConnectGroup {
     const value = text?.trim();
     if (!value) return null;
     let raw: string;
-    if (value.startsWith('opentune://connect/#')) raw = value.slice('opentune://connect/#'.length);
+    if (value.startsWith('wave://connect/#')) raw = value.slice('wave://connect/#'.length);
+    else if (value.startsWith('opentune://connect/#')) raw = value.slice('opentune://connect/#'.length);
     else if (value.startsWith(WEB_PLAYER)) raw = /[?&#](?:join|connect)=([A-Za-z0-9_-]{43})/.exec(value)?.[1] ?? '';
     else if (value.includes('://')) return null;
     else raw = value;
@@ -59,7 +60,7 @@ export class ConnectGroup {
     return toBase64Url(this.secret);
   }
   get appLink(): string {
-    return `opentune://connect/#${this.encoded}`;
+    return `wave://connect/#${this.encoded}`;
   }
   get webLink(): string {
     return `${WEB_PLAYER}#/settings/devices?join=${this.encoded}`;

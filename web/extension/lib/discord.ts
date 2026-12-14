@@ -1,4 +1,4 @@
-import type { DiscordNowPlaying, DiscordPresenceOptions, DiscordState } from '@opentune/shared/bridge';
+import type { DiscordNowPlaying, DiscordPresenceOptions, DiscordState } from '@wave/shared/bridge';
 import { installDiscordFetchRule } from './rules';
 
 declare const __DISCORD_PRESENCE__: boolean;
@@ -608,7 +608,7 @@ function readToken(): string {
     if (!chunks) return '';
     let found = '';
     chunks.push([
-      [Symbol('opentune')],
+      [Symbol('wave')],
       {},
       (require: { c: Record<string, Module> }) => {
         for (const id in require.c) {

@@ -17,7 +17,7 @@ describe('site', () => {
     assert.equal(isPlayerUrl('https://add-free-music.vercel.app/player/#/home', SITES), true);
     assert.equal(isPlayerUrl('https://add-free-music.vercel.app/', SITES), false);
     assert.equal(isPlayerUrl('https://add-free-music.vercel.app/OtherProject/player/', SITES), false);
-    assert.equal(isPlayerUrl('https://add-free-music.vercel.app/opentune/player/', SITES), false);
+    assert.equal(isPlayerUrl('https://add-free-music.vercel.app/wave/player/', SITES), false);
     // A dot segment is resolved before the path is compared.
     assert.equal(isPlayerUrl('https://add-free-music.vercel.app/player/../../evil/', SITES), false);
     assert.equal(isPlayerUrl('https://add-free-music.vercel.app/player/%2e%2e/%2e%2e/evil/', SITES), false);

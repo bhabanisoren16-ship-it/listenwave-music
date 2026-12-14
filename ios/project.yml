@@ -1,14 +1,14 @@
 # The iOS app's Xcode project, generated with XcodeGen (`xcodegen generate`
 # in this folder) so no .xcodeproj is kept in git. CI does the same.
-name: OpenTune
+name: Wave
 options:
-  bundleIdPrefix: com.opentune
+  bundleIdPrefix: com.wave
   deploymentTarget:
     iOS: "16.0"
   createIntermediateGroups: true
 packages:
-  OpenTuneCore:
-    path: OpenTuneCore
+  WaveCore:
+    path: WaveCore
 settings:
   base:
     MARKETING_VERSION: "0.1.0"
@@ -16,19 +16,19 @@ settings:
     SWIFT_VERSION: "5.0"
     DEVELOPMENT_TEAM: ""
 targets:
-  OpenTune:
+  Wave:
     type: application
     platform: iOS
     sources:
-      - path: OpenTune
+      - path: Wave
     dependencies:
-      - package: OpenTuneCore
+      - package: WaveCore
     scheme:
-      testTargets: [OpenTuneUITests]
+      testTargets: [WaveUITests]
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.opentune.ios
-        PRODUCT_NAME: OpenTune
+        PRODUCT_BUNDLE_IDENTIFIER: com.wave.ios
+        PRODUCT_NAME: Wave
         TARGETED_DEVICE_FAMILY: "1,2"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
@@ -37,7 +37,7 @@ targets:
         CODE_SIGNING_REQUIRED: NO
         CODE_SIGN_IDENTITY: ""
     info:
-      path: OpenTune/Info.plist
+      path: Wave/Info.plist
       properties:
         CFBundleDisplayName: Wave
         CFBundleShortVersionString: $(MARKETING_VERSION)
@@ -48,18 +48,18 @@ targets:
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
   # Screenshots of the main screens in the simulator (CI keeps them as an
   # artifact), for checking a design change without a phone.
-  OpenTuneUITests:
+  WaveUITests:
     type: bundle.ui-testing
     platform: iOS
     sources:
-      - path: OpenTuneUITests
+      - path: WaveUITests
     dependencies:
-      - target: OpenTune
+      - target: Wave
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.opentune.ios.uitests
+        PRODUCT_BUNDLE_IDENTIFIER: com.wave.ios.uitests
         GENERATE_INFOPLIST_FILE: YES
-        TEST_TARGET_NAME: OpenTune
+        TEST_TARGET_NAME: Wave
         CODE_SIGN_STYLE: Manual
         CODE_SIGNING_ALLOWED: NO
         CODE_SIGNING_REQUIRED: NO

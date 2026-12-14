@@ -27,13 +27,13 @@ for(let attempt=0;;attempt++) {
     break;
   } catch(error) { if(attempt===5) throw error;await new Promise(resolve=>setTimeout(resolve,5000)); }
 }
-const pagesPreflight=await read('/usage/v1/summary',{method:'OPTIONS',headers:{Origin:'https://justshivv.github.io','Access-Control-Request-Headers':'authorization'}});
+const pagesPreflight=await read('/usage/v1/summary',{method:'OPTIONS',headers:{Origin:'https://add-free-music.vercel.app','Access-Control-Request-Headers':'authorization'}});
 assert.equal(pagesPreflight.status,204);
 assert.match(pagesPreflight.headers.get('Access-Control-Allow-Headers'),/Authorization/);
-const blocked=await read('/usage/v1/summary',{headers:{Origin:'https://justshivv.github.io'}});
+const blocked=await read('/usage/v1/summary',{headers:{Origin:'https://add-free-music.vercel.app'}});
 assert.equal(blocked.status,401);
-assert.equal(blocked.headers.get('Access-Control-Allow-Origin'),'https://justshivv.github.io');
-const preflight=await read('/v1/activity',{method:'OPTIONS',headers:{Origin:'https://justshivv.github.io'}});
+assert.equal(blocked.headers.get('Access-Control-Allow-Origin'),'https://add-free-music.vercel.app');
+const preflight=await read('/v1/activity',{method:'OPTIONS',headers:{Origin:'https://add-free-music.vercel.app'}});
 assert.equal(preflight.status,204);
 if(process.env.USAGE_ADMIN_USERNAME && process.env.USAGE_ADMIN_PASSWORD) {
   const login=await signIn({Origin:base});
@@ -47,14 +47,14 @@ if(process.env.USAGE_ADMIN_USERNAME && process.env.USAGE_ADMIN_PASSWORD) {
   assert.equal(cookieProbe.status,200);assert.equal((await cookieProbe.json()).probe,true);
   const logout=await read('/auth/logout',{method:'POST',headers:{...headers,Origin:base}});
   assert.match(logout.headers.get('set-cookie'),/Max-Age=0/);
-  const pagesLogin=await signIn({Origin:'https://justshivv.github.io',Accept:'application/json'});
+  const pagesLogin=await signIn({Origin:'https://add-free-music.vercel.app',Accept:'application/json'});
   assert.equal(pagesLogin.status,200);
   assert.equal(pagesLogin.headers.get('set-cookie'),null);
   const {token}=await pagesLogin.json();
-  const bearer={Origin:'https://justshivv.github.io',Authorization:'Bearer '+token};
+  const bearer={Origin:'https://add-free-music.vercel.app',Authorization:'Bearer '+token};
   const pagesRead=await read('/usage/v1/summary?timeZone=Asia%2FKolkata&probe=1',{headers:bearer});
   assert.equal(pagesRead.status,200);
-  assert.equal(pagesRead.headers.get('Access-Control-Allow-Origin'),'https://justshivv.github.io');
+  assert.equal(pagesRead.headers.get('Access-Control-Allow-Origin'),'https://add-free-music.vercel.app');
   assert.deepEqual(await pagesRead.json(),{probe:true,timeZone:'Asia/Kolkata'});
   const todayIst = new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
   const istRead=await read(`/usage/v1/analytics?from=${todayIst}&to=${todayIst}&timeZone=Asia%2FKolkata&probe=1`,{headers:bearer});

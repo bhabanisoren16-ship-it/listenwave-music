@@ -1,5 +1,5 @@
-import { publicHttps } from '@opentune/shared/addons';
-import { BridgeCallError } from '@opentune/shared/bridge';
+import { publicHttps } from '@wave/shared/addons';
+import { BridgeCallError } from '@wave/shared/bridge';
 
 type Call = (method: 'addon.fetch', params: { url: string }) => Promise<unknown>;
 
