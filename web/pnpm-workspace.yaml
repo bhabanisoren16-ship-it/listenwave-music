@@ -11,6 +11,7 @@ minimumReleaseAgeExclude:
 
 patchedDependencies:
   '@uimaxbai/am-lyrics@1.8.2': patches/@uimaxbai__am-lyrics@1.8.2.patch
+  temp@0.9.4: patches/temp@0.9.4.patch
 
 # Install scripts are refused unless named here. Electron's downloads its binary and checks it
 # against the checksums the package ships; Squirrel's installer helper isn't used (the Windows
@@ -26,3 +27,6 @@ overrides:
   'tar@^7': '>=8.0.2'
   'minimatch@^9': '>=11.0.8'
   'minimatch@^10': '>=11.0.8'
+  '@electron/asar@^3': '^4.3.4'
+  'glob@^14': '>=14.0.6'
+  'temp@0.9.4>rimraf': '^6.1.5'
