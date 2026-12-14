@@ -31,21 +31,28 @@ const SIGNING_COOKIES = new Set(['SAPISID', '__Secure-3PAPISID', '__Secure-1PAPI
 
 // ---- Crypto ------------------------------------------------------------------------
 
-const aad = (purpose: string) => Buffer.from(`Wave pairing v1/${purpose}`, 'utf8');
+const aad = (purpose: string, prefix = 'OpenTune pairing v1') => Buffer.from(`${prefix}/${purpose}`, 'utf8');
 
-export function seal(key: Buffer, value: Buffer, purpose: string): Buffer {
+export function seal(key: Buffer, value: Buffer, purpose: string, prefix = 'OpenTune pairing v1'): Buffer {
   const nonce = randomBytes(12);
   const cipher = createCipheriv('aes-256-gcm', key, nonce);
-  cipher.setAAD(aad(purpose));
+  cipher.setAAD(aad(purpose, prefix));
   return Buffer.concat([nonce, cipher.update(value), cipher.final(), cipher.getAuthTag()]);
 }
 
 export function open(key: Buffer, packet: Buffer, purpose: string): Buffer {
   if (packet.length < 29 || packet.length > 65536) throw new Error('bad packet size');
-  const decipher = createDecipheriv('aes-256-gcm', key, packet.subarray(0, 12));
-  decipher.setAAD(aad(purpose));
-  decipher.setAuthTag(packet.subarray(packet.length - 16));
-  return Buffer.concat([decipher.update(packet.subarray(12, packet.length - 16)), decipher.final()]);
+  for (const prefix of ['OpenTune pairing v1', 'Wave pairing v1']) {
+    try {
+      const decipher = createDecipheriv('aes-256-gcm', key, packet.subarray(0, 12));
+      decipher.setAAD(aad(purpose, prefix));
+      decipher.setAuthTag(packet.subarray(packet.length - 16));
+      return Buffer.concat([decipher.update(packet.subarray(12, packet.length - 16)), decipher.final()]);
+    } catch {
+      // Accept both legacy OpenTune and Wave AAD domains for wire compatibility.
+    }
+  }
+  throw new Error('Unsupported state or unable to authenticate data');
 }
 
 export const b64url = (bytes: Buffer) => bytes.toString('base64url');

@@ -12,7 +12,7 @@ android {
         // Android Gradle plugin is moved up; the compiler checks the same thing.
         disable += "Instantiatable"
     }
-    namespace = "com.opentune"
+    namespace = "com.wave"
     // InnerTubeX's AAR is compiled against 37; targetSdk (runtime behaviour) stays 36.
     compileSdk = 37
 
@@ -34,14 +34,14 @@ android {
     // A release key from the environment (CI secrets) when there is one;
     // otherwise release builds are signed with the debug key so they still
     // install. See .github/workflows/release.yml.
-    val releaseKeystore = System.getenv("OPENTUNE_KEYSTORE")?.let(::file)?.takeIf { it.exists() }
+    val releaseKeystore = (System.getenv("WAVE_KEYSTORE") ?: System.getenv("OPENTUNE_KEYSTORE"))?.let(::file)?.takeIf { it.exists() }
     signingConfigs {
         if (releaseKeystore != null) {
             create("release") {
                 storeFile = releaseKeystore
-                storePassword = System.getenv("OPENTUNE_KEYSTORE_PASSWORD")
-                keyAlias = System.getenv("OPENTUNE_KEY_ALIAS")
-                keyPassword = System.getenv("OPENTUNE_KEY_PASSWORD")
+                storePassword = (System.getenv("WAVE_KEYSTORE_PASSWORD") ?: System.getenv("OPENTUNE_KEYSTORE_PASSWORD"))
+                keyAlias = (System.getenv("WAVE_KEY_ALIAS") ?: System.getenv("OPENTUNE_KEY_ALIAS"))
+                keyPassword = (System.getenv("WAVE_KEY_PASSWORD") ?: System.getenv("OPENTUNE_KEY_PASSWORD"))
             }
         }
     }

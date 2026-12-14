@@ -5,7 +5,7 @@ plugins {
 }
 
 /*
- * OpenTune for Android TV and Google TV: an app of its own, made for a remote
+ * Wave for Android TV and Google TV: an app of its own, made for a remote
  * and a screen across the room, on the same :core as the phone, watch and
  * desktop apps. Its version is the phone app's, read from app/build.gradle.kts.
  */
@@ -20,7 +20,7 @@ android {
         // Android Gradle plugin is moved up; the compiler checks the same thing.
         disable += "Instantiatable"
     }
-    namespace = "com.opentune.tv"
+    namespace = "com.wave.tv"
     compileSdk = 37
 
     defaultConfig {
@@ -34,14 +34,14 @@ android {
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64") }
     }
 
-    val releaseKeystore = System.getenv("OPENTUNE_KEYSTORE")?.let(::file)?.takeIf { it.exists() }
+    val releaseKeystore = (System.getenv("WAVE_KEYSTORE") ?: System.getenv("OPENTUNE_KEYSTORE"))?.let(::file)?.takeIf { it.exists() }
     signingConfigs {
         if (releaseKeystore != null) {
             create("release") {
                 storeFile = releaseKeystore
-                storePassword = System.getenv("OPENTUNE_KEYSTORE_PASSWORD")
-                keyAlias = System.getenv("OPENTUNE_KEY_ALIAS")
-                keyPassword = System.getenv("OPENTUNE_KEY_PASSWORD")
+                storePassword = (System.getenv("WAVE_KEYSTORE_PASSWORD") ?: System.getenv("OPENTUNE_KEYSTORE_PASSWORD"))
+                keyAlias = (System.getenv("WAVE_KEY_ALIAS") ?: System.getenv("OPENTUNE_KEY_ALIAS"))
+                keyPassword = (System.getenv("WAVE_KEY_PASSWORD") ?: System.getenv("OPENTUNE_KEY_PASSWORD"))
             }
         }
     }

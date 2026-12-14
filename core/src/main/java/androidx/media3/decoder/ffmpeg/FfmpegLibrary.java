@@ -102,7 +102,7 @@ public final class FfmpegLibrary {
    */
   public static boolean supportsFormat(String mimeType) {
     @Nullable String codecName = getCodecName(mimeType);
-    // OpenTune builds FFmpeg with the Dolby decoders only (third_party/ffmpeg-dolby): anything
+    // Wave builds FFmpeg with the Dolby decoders only (third_party/ffmpeg-dolby): anything
     // else is the platform's to decode, and asking FFmpeg about it would only log a warning.
     if (codecName == null || !BUILT_DECODERS.contains(codecName)) {
       return false;

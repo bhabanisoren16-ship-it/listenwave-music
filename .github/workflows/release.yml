@@ -4,10 +4,10 @@
 # main, and the release follows.
 #
 # Publishing requires the official signing secrets:
-#   OPENTUNE_KEYSTORE_BASE64   the keystore file, base64-encoded
-#   OPENTUNE_KEYSTORE_PASSWORD
-#   OPENTUNE_KEY_ALIAS
-#   OPENTUNE_KEY_PASSWORD
+#   WAVE_KEYSTORE_BASE64 (or legacy OPENTUNE_KEYSTORE_BASE64)   the keystore file, base64-encoded
+#   WAVE_KEYSTORE_PASSWORD (or OPENTUNE_KEYSTORE_PASSWORD)
+#   WAVE_KEY_ALIAS (or OPENTUNE_KEY_ALIAS)
+#   WAVE_KEY_PASSWORD (or OPENTUNE_KEY_PASSWORD)
 # Missing signing material stops the release; debug-signed APKs are never published.
 name: Release
 
@@ -17,6 +17,12 @@ on:
     branches: [main]
   # Run on main, it releases main's versionName (used by discord-milestone.yml).
   workflow_dispatch:
+    inputs:
+      verify_only:
+        description: Build and run tests without creating a GitHub release
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: write
@@ -52,7 +58,7 @@ jobs:
             tag="v$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts | head -n 1)"
           fi
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
-          if gh release view "$tag" > /dev/null 2>&1; then
+          if [ "${{ inputs.verify_only }}" != "true" ] && gh release view "$tag" > /dev/null 2>&1; then
             echo "$tag is already released."
             echo "skip=true" >> "$GITHUB_OUTPUT"
           fi
@@ -77,14 +83,15 @@ jobs:
       - name: Keystore
         if: steps.version.outputs.skip != 'true'
         env:
-          KEYSTORE_BASE64: ${{ secrets.OPENTUNE_KEYSTORE_BASE64 }}
+          KEYSTORE_BASE64: ${{ secrets.WAVE_KEYSTORE_BASE64 || secrets.OPENTUNE_KEYSTORE_BASE64 }}
         run: |
           set -euo pipefail
           if [ -n "$KEYSTORE_BASE64" ]; then
             printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.keystore"
+            echo "WAVE_KEYSTORE=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
             echo "OPENTUNE_KEYSTORE=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
           else
-            echo "::notice::No OPENTUNE_KEYSTORE_BASE64 secret configured; using Gradle debug signing."
+            echo "::notice::No WAVE_KEYSTORE_BASE64 secret configured; using Gradle debug signing."
           fi
 
       - name: Build
@@ -93,10 +100,14 @@ jobs:
           LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
           LASTFM_API_SECRET: ${{ secrets.LASTFM_API_SECRET }}
           DISCORD_APP_ID: ${{ vars.DISCORD_APP_ID || secrets.DISCORD_APP_ID }}
-          OPENTUNE_KEYSTORE_PASSWORD: ${{ secrets.OPENTUNE_KEYSTORE_PASSWORD }}
-          OPENTUNE_KEY_ALIAS: ${{ secrets.OPENTUNE_KEY_ALIAS }}
-          OPENTUNE_KEY_PASSWORD: ${{ secrets.OPENTUNE_KEY_PASSWORD }}
-        run: ./gradlew --no-daemon -Dorg.gradle.jvmargs="-Xmx6g -Dfile.encoding=UTF-8 -Djava.net.preferIPv4Stack=true" testDebugUnitTest assembleRelease
+          WAVE_KEYSTORE_PASSWORD: ${{ secrets.WAVE_KEYSTORE_PASSWORD || secrets.OPENTUNE_KEYSTORE_PASSWORD }}
+          WAVE_KEY_ALIAS: ${{ secrets.WAVE_KEY_ALIAS || secrets.OPENTUNE_KEY_ALIAS }}
+          WAVE_KEY_PASSWORD: ${{ secrets.WAVE_KEY_PASSWORD || secrets.OPENTUNE_KEY_PASSWORD }}
+          OPENTUNE_KEYSTORE_PASSWORD: ${{ secrets.WAVE_KEYSTORE_PASSWORD || secrets.OPENTUNE_KEYSTORE_PASSWORD }}
+          OPENTUNE_KEY_ALIAS: ${{ secrets.WAVE_KEY_ALIAS || secrets.OPENTUNE_KEY_ALIAS }}
+          OPENTUNE_KEY_PASSWORD: ${{ secrets.WAVE_KEY_PASSWORD || secrets.OPENTUNE_KEY_PASSWORD }}
+        run: |
+          ./gradlew --no-daemon -Dorg.gradle.jvmargs="-Xmx6g -Dfile.encoding=UTF-8 -Djava.net.preferIPv4Stack=true" testDebugUnitTest :shared:jvmTest :desktop:test assembleRelease
 
       - name: Verify APK signing and version
         if: steps.version.outputs.skip != 'true'
@@ -111,7 +122,7 @@ jobs:
           done
 
       - name: Name the APKs
-        if: steps.version.outputs.skip != 'true'
+        if: ${{ steps.version.outputs.skip != 'true' && !inputs.verify_only }}
         env:
           TAG: ${{ steps.version.outputs.tag }}
         run: |
@@ -134,7 +145,7 @@ jobs:
           (cd dist && sha256sum *.apk > SHA256SUMS.txt)
 
       - name: GitHub release
-        if: steps.version.outputs.skip != 'true'
+        if: ${{ steps.version.outputs.skip != 'true' && !inputs.verify_only }}
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.version.outputs.tag }}

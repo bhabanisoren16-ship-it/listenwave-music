@@ -5,7 +5,7 @@ plugins {
 }
 
 /*
- * OpenTune on the watch: a player of its own, on the watch's Wi-Fi or LTE
+ * Wave on the watch: a player of its own, on the watch's Wi-Fi or LTE
  * and Bluetooth headphones, built on the same :core as the phone app. Its
  * version is the phone app's, read from app/build.gradle.kts.
  */
@@ -21,7 +21,7 @@ android {
         disable += "Instantiatable"
     }
     // The code's package; the app's id below is the phone's.
-    namespace = "com.opentune.wear"
+    namespace = "com.wave.wear"
     compileSdk = 37
 
     defaultConfig {
@@ -37,14 +37,14 @@ android {
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64") }
     }
 
-    val releaseKeystore = System.getenv("OPENTUNE_KEYSTORE")?.let(::file)?.takeIf { it.exists() }
+    val releaseKeystore = (System.getenv("WAVE_KEYSTORE") ?: System.getenv("OPENTUNE_KEYSTORE"))?.let(::file)?.takeIf { it.exists() }
     signingConfigs {
         if (releaseKeystore != null) {
             create("release") {
                 storeFile = releaseKeystore
-                storePassword = System.getenv("OPENTUNE_KEYSTORE_PASSWORD")
-                keyAlias = System.getenv("OPENTUNE_KEY_ALIAS")
-                keyPassword = System.getenv("OPENTUNE_KEY_PASSWORD")
+                storePassword = (System.getenv("WAVE_KEYSTORE_PASSWORD") ?: System.getenv("OPENTUNE_KEYSTORE_PASSWORD"))
+                keyAlias = (System.getenv("WAVE_KEY_ALIAS") ?: System.getenv("OPENTUNE_KEY_ALIAS"))
+                keyPassword = (System.getenv("WAVE_KEY_PASSWORD") ?: System.getenv("OPENTUNE_KEY_PASSWORD"))
             }
         }
     }

@@ -43,7 +43,7 @@
 
         <!-- The same player service as the phone app. -->
         <service
-            android:name="com.opentune.playback.PlaybackService"
+            android:name="com.wave.playback.PlaybackService"
             android:foregroundServiceType="mediaPlayback"
             android:exported="true">
             <intent-filter>
@@ -54,7 +54,7 @@
         </service>
 
         <provider
-            android:name="com.opentune.playback.ArtworkProvider"
+            android:name="com.wave.playback.ArtworkProvider"
             android:authorities="${applicationId}.artwork"
             android:exported="false"
             android:grantUriPermissions="true" />

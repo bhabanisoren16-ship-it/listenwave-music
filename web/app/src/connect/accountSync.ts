@@ -9,8 +9,8 @@ import { ConnectGroup } from './group';
  * empty playlist named [TITLE], so every device signed in to it joins by itself.
  */
 export const TITLE = CONNECT_PLAYLIST_TITLE;
-const PREFIX = 'opentune-connect:v1:';
-const SECRET = /opentune-connect:v1:([A-Za-z0-9_-]{43})/;
+const PREFIX = 'wave-connect:v1:';
+const SECRET = /(?:wave|opentune)-connect:v1:([A-Za-z0-9_-]{43})/;
 
 export const description = (group: ConnectGroup) =>
   `Lets your Wave devices find each other. Keep it private; deleting it only stops them joining by themselves.\n${PREFIX}${group.encoded}`;

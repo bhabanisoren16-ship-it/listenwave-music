@@ -77,6 +77,7 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="wave" android:host="addon-approve" />
                 <data android:scheme="opentune" android:host="addon-approve" />
             </intent-filter>
         </activity>
@@ -113,12 +114,14 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="wave" android:host="pair" />
                 <data android:scheme="opentune" android:host="pair" />
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="wave" android:host="add-source" />
                 <data android:scheme="opentune" android:host="add-source" />
             </intent-filter>
             <intent-filter tools:ignore="AppLinkWarning">
@@ -127,34 +130,39 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" android:host="add-free-music.vercel.app" android:pathPrefix="/pair/" />
             </intent-filter>
-            <!-- A watch's pairing code: opentune://watch/#<one-use key>. -->
+            <!-- A watch's pairing code: wave://watch/#<one-use key>. -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="opentune" android:host="watch" />
-                <!-- A TV's pairing code: opentune://tv/…#<one-use key>. -->
-                <data android:scheme="opentune" android:host="tv" />
+                <data android:scheme="wave" />
+                <data android:scheme="opentune" />
+                <data android:host="watch" />
+                <!-- A TV's pairing code: wave://tv/…#<one-use key>. -->
+                <data android:host="tv" />
             </intent-filter>
             <!-- A TV's code for pairing this phone as its remote, scanned with the camera app. -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="wave" android:host="remote" />
                 <data android:scheme="opentune" android:host="remote" />
             </intent-filter>
-            <!-- Adding this phone to the person's devices: opentune://connect/#<secret>. -->
+            <!-- Adding this phone to the person's devices: wave://connect/#<secret>. -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="wave" android:host="connect" />
                 <data android:scheme="opentune" android:host="connect" />
             </intent-filter>
-            <!-- Invites to a Listen together room: opentune://together/<code>. -->
+            <!-- Invites to a Listen together room: wave://together/<code>. -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="wave" android:host="together" />
                 <data android:scheme="opentune" android:host="together" />
             </intent-filter>
             <!-- GitHub Pages cannot publish assetlinks.json at the domain root;

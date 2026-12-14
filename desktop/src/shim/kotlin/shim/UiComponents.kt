@@ -1,7 +1,7 @@
-// The parts of the phone's com.opentune.ui.components that the shared interface
+// The parts of the phone's com.wave.ui.components that the shared interface
 // files reach for and that lean on Android: glass, haptics. See Downloads.kt for
 // why these files sit here rather than under their packages' folders.
-package com.opentune.ui.components
+package com.wave.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -17,8 +17,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.dp
-import com.opentune.data.settings.AppSettings
-import com.opentune.data.settings.GlassStyle
+import com.wave.data.settings.AppSettings
+import com.wave.data.settings.GlassStyle
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.HazeStyle
 import dev.chrisbanes.haze.HazeTint

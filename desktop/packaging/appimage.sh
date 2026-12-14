@@ -15,27 +15,27 @@ trap 'rm -rf "$work"' EXIT
 
 appdir="$work/Wave-Classic.AppDir"
 mkdir -p "$appdir"
-cp -a "$app" "$appdir/opentune"
+cp -a "$app" "$appdir/wave"
 
 cat > "$appdir/AppRun" <<'EOF'
 #!/bin/sh
 here=$(dirname "$(readlink -f "$0")")
-exec "$here/opentune/bin/Wave Classic" "$@"
+exec "$here/wave/bin/Wave Classic" "$@"
 EOF
 chmod +x "$appdir/AppRun"
 
-cat > "$appdir/opentune.desktop" <<'EOF'
+cat > "$appdir/wave.desktop" <<'EOF'
 [Desktop Entry]
 Type=Application
 Name=Wave Classic
 Comment=A music player for YouTube Music
 Exec=AppRun
-Icon=opentune
+Icon=wave
 Categories=AudioVideo;Audio;Player;
 Terminal=false
 EOF
-cp "$here/icons/AppIcon.png" "$appdir/opentune.png"
-ln -s opentune.png "$appdir/.DirIcon"
+cp "$here/icons/AppIcon.png" "$appdir/wave.png"
+ln -s wave.png "$appdir/.DirIcon"
 
 # A fixed appimagetool release, checked against its SHA-256 before it runs: never the moving
 # "continuous" build, and never a download that doesn't match. To move to a newer release,
