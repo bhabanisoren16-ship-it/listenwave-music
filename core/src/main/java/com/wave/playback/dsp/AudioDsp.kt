@@ -180,10 +180,10 @@ data class DspParams(
             // with its headroom, music plays as loud as with Clarity off
             // (within half a dB, K-weighted, on pink and darker noise); the
             // earlier, stronger curve played 1-2 dB quieter.
-            out += { Biquad.highPass(fs, 24.0) }
-            out += { Biquad.peaking(fs, 72.0, 0.80, 2.2) }
-            out += { Biquad.peaking(fs, 280.0, 1.0, -2.0) }
-            if (3_400.0 < nyquistSafe) out += { Biquad.peaking(fs, 3_400.0, 0.90, 2.6) }
+            out += { Biquad.highPass(fs, 26.0) }
+            out += { Biquad.peaking(fs, 70.0, 0.82, 2.3) }
+            out += { Biquad.peaking(fs, 275.0, 0.95, -2.1) }
+            if (3_350.0 < nyquistSafe) out += { Biquad.peaking(fs, 3_350.0, 0.85, 2.5) }
             if (10_500.0 < nyquistSafe) out += { Biquad.highShelf(fs, 10_500.0, 3.2) }
         }
         return out
@@ -218,7 +218,7 @@ data class DspParams(
     companion object {
         /** √2: neighbouring 2/3-octave bands overlap at about -3 dB. */
         const val BAND_Q = 1.4142
-        const val CLARITY_HEADROOM_DB = 1.0f
+        const val CLARITY_HEADROOM_DB = 1.1f
         const val MAX_BASS_BOOST_DB = 12.0
     }
 }

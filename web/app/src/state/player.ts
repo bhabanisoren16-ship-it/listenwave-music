@@ -22,6 +22,7 @@ import {
 } from '@/playback/queue/timeline';
 import { isTelegramSong } from '@/desktop/telegramMedia';
 import { trackLog } from '@/playback/trackLog';
+import { DeckDsp } from '@/playback/dsp';
 import type { LoadedTrack, YouTubeEngine } from '@/playback/youtube/engine';
 import { ARTIST_GAP, seeds, shuffle as engineShuffle, steer, upNext } from '@/reco/queueEngine';
 import { ListeningSession } from '@/reco/session';
@@ -55,6 +56,8 @@ interface Settings {
   crossfadeSec: number;
   /** Turn down songs YouTube measured as louder than its reference level (Android: Loudness normalization). */
   normalize: boolean;
+  /** Studio mastering EQ & soft limiting for punchier lows, clearer vocals and more air. */
+  clarity: boolean;
 }
 
 interface PlayerState extends Settings {
@@ -94,12 +97,13 @@ interface PlayerState extends Settings {
   toggleMute: () => void;
   setCrossfade: (seconds: number) => void;
   setNormalize: (on: boolean) => void;
+  setClarity: (on: boolean) => void;
 }
 
 // ---- Settings, kept across visits ---------------------------------------------------
 
 const SETTINGS_KEY = 'wave:player';
-const DEFAULT_SETTINGS: Settings = { shuffle: false, repeat: 'off', autoplay: true, volume: 1, muted: false, crossfadeSec: 0, normalize: true };
+const DEFAULT_SETTINGS: Settings = { shuffle: false, repeat: 'off', autoplay: true, volume: 1, muted: false, crossfadeSec: 0, normalize: true, clarity: true };
 
 function loadSettings(): Settings {
   try {
@@ -110,8 +114,8 @@ function loadSettings(): Settings {
 }
 
 function saveSettings(state: Settings) {
-  const { shuffle, repeat, autoplay, volume, muted, crossfadeSec, normalize } = state;
-  localStorage.setItem(SETTINGS_KEY, JSON.stringify({ shuffle, repeat, autoplay, volume, muted, crossfadeSec, normalize }));
+  const { shuffle, repeat, autoplay, volume, muted, crossfadeSec, normalize, clarity } = state;
+  localStorage.setItem(SETTINGS_KEY, JSON.stringify({ shuffle, repeat, autoplay, volume, muted, crossfadeSec, normalize, clarity }));
 }
 
 // ---- Decks: two engines, so a crossfade can play the next track under this one ------------
@@ -119,6 +123,7 @@ function saveSettings(state: Settings) {
 interface Deck {
   engine: YouTubeEngine;
   audio: HTMLAudioElement;
+  dsp: DeckDsp;
   /** The crossfade's share of the volume, 0–1. */
   gain: number;
   /** YouTube's loudness measurement for the track this deck plays, in dB over its reference; null when unknown. */
@@ -146,7 +151,9 @@ function getDecks(): Promise<Deck[]> {
       // is fetched with CORS (prompt §6, the Web Audio caveat).
       audio.crossOrigin = 'anonymous';
       const engine = new YouTubeEngine(audio);
-      const deck: Deck = { engine, audio, gain: 1, loudnessDb: null };
+      const dsp = new DeckDsp();
+      if (dsp.attach(audio)) engine.setWebAudioBound(true);
+      const deck: Deck = { engine, audio, dsp, gain: 1, loudnessDb: null };
       engine.onFatal = (videoId, message) => {
         if (decks?.[active] !== deck) return;
         trackLog.e(`stopped: ${message}`, videoId);
@@ -183,10 +190,16 @@ export function normalizationGain(loudnessDb: number | null, on: boolean): numbe
 }
 
 function applyVolumes() {
-  const { volume, muted, normalize } = usePlayer.getState();
+  const { volume, muted, normalize, clarity } = usePlayer.getState();
   for (const deck of decks ?? []) {
-    const level = volume * deck.gain * normalizationGain(deck.loudnessDb, normalize);
-    deck.audio.volume = muted ? 0 : Math.min(1, Math.max(0, level));
+    const outputLevel = muted ? 0 : Math.min(1, Math.max(0, volume * deck.gain));
+    if (deck.dsp.isAttached()) {
+      deck.audio.volume = 1;
+      deck.dsp.apply({ clarity, loudnessDb: deck.loudnessDb, normalize, outputLevel });
+    } else {
+      const level = volume * deck.gain * normalizationGain(deck.loudnessDb, normalize);
+      deck.audio.volume = muted ? 0 : Math.min(1, Math.max(0, level));
+    }
   }
 }
 
@@ -490,6 +503,7 @@ export const usePlayer = create<PlayerState>()((set, get) => ({
       // A stopped or failed track starts again from where it was.
       void startAt(index, { startSec: audio?.currentTime ?? resumeSec });
     } else if (audio.paused) {
+      void decks?.[active]?.dsp.resume();
       void audio.play().catch((e: unknown) => playRefused('play()', e));
     } else {
       cancelCrossfade();
@@ -581,6 +595,12 @@ export const usePlayer = create<PlayerState>()((set, get) => ({
     applyVolumes();
     saveSettings(get());
   },
+
+  setClarity(clarity) {
+    set({ clarity });
+    applyVolumes();
+    saveSettings(get());
+  },
 }));
 
 // The queue is saved as it changes, and the place in the track every so often and on leaving.
@@ -653,6 +673,7 @@ async function startAt(at: number, { startSec = 0, auto = false, autoplay = true
   try {
     const all = await getDecks();
     const deck = all[active]!;
+    if (autoplay) void deck.dsp.resume();
     all[1 - active]!.engine.stop().catch(() => {});
     deck.gain = 1;
     applyVolumes();
@@ -1023,6 +1044,7 @@ function bindElement(deck: Deck, n: number) {
     });
   }
   element.addEventListener('play', () => {
+    void deck.dsp.resume();
     if (inFront() && !connectHooks?.remote?.() && 'mediaSession' in navigator) navigator.mediaSession.playbackState = 'playing';
   });
   element.addEventListener('pause', () => {

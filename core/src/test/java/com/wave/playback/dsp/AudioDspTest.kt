@@ -300,7 +300,7 @@ class OutputGainTest {
         val quietOut = dsp.output.order(ByteOrder.nativeOrder())
         var lastAttenuated = 0
         while (quietOut.hasRemaining()) lastAttenuated = quietOut.getShort().toInt()
-        assertEquals((20_000 * dbToGain(-6f)).toInt(), lastAttenuated, 150)
+        assertEquals(20_000 * dbToGain(-6f), lastAttenuated.toFloat(), 150f)
 
         // +6 dB boost protects peaks with softLimit so samples stay below full scale.
         dsp.normalizeDb = 6f

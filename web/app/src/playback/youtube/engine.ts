@@ -87,6 +87,12 @@ export class YouTubeEngine {
   private addonTrack: LoadedTrack | null = null;
   /** The playing song from the listener's Telegram chats, when it is one (desktop only). */
   private telegramTrack: LoadedTrack | null = null;
+  private webAudioBound = false;
+
+  /** Notes whether Web Audio DSP owns this element so non-CORS loads won't silence playback. */
+  setWebAudioBound(bound: boolean): void {
+    this.webAudioBound = bound;
+  }
 
   /** Raised when a track can't be played at all, after every fallback. */
   onFatal: (videoId: string, message: string, permanent: boolean) => void = () => {};
@@ -277,6 +283,9 @@ export class YouTubeEngine {
    * FLAC upgrade always has. True once its audio is flowing.
    */
   private async switchTo(track: LoadedTrack, generation: number, url: string, mime: string, client: 'ADDON' | 'JIOSAAVN', format: string, cors = true): Promise<boolean> {
+    if (!cors && this.webAudioBound) {
+      throw new Error('requires CORS while Clarity audio processing is active');
+    }
     const at = this.audio.currentTime, playing = !this.audio.paused;
     const player = await this.ensurePlayer(); this.checkCurrent(generation);
     await player.unload(); this.checkCurrent(generation);

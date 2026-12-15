@@ -245,9 +245,10 @@ export default function SettingsPage() {
   const autoplay = usePlayer((s) => s.autoplay);
   const crossfadeSec = usePlayer((s) => s.crossfadeSec);
   const normalize = usePlayer((s) => s.normalize);
+  const clarity = usePlayer((s) => s.clarity);
   const shareHistory = useHistorySettings((s) => s.share);
   const setShareHistory = useHistorySettings((s) => s.setShare);
-  const { setAutoplay, setCrossfade, setNormalize } = usePlayer.getState();
+  const { setAutoplay, setCrossfade, setNormalize, setClarity } = usePlayer.getState();
   const [lyrics, setLyrics] = useState(false);
   const sources = useAddons((st) => st.sources.filter((a) => a.enabled && !a.ownerOff).length);
   const jioSaavn = useAddons((st) => st.jioSaavn);
@@ -301,6 +302,12 @@ export default function SettingsPage() {
                 detail="Turn down songs mastered louder than YouTube’s reference level, so the volume stays even from song to song."
                 checked={normalize}
                 onChange={setNormalize}
+              />
+              <Toggle
+                label="Clarity"
+                detail="Firmer bass, clearer vocals and more air at the same loudness."
+                checked={clarity}
+                onChange={setClarity}
               />
             </section>
           </Section>

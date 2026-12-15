@@ -557,7 +557,16 @@ class PlaybackService : MediaLibraryService() {
                     // Saving an output's settings (OutputEqualizer) doesn't change the sound.
                     DspParams(eq.forSound(), sound.bassBoost, pb.spatialAudio, pb.clarity, eightDPeriod = sound.eightD.periodSeconds, spacePeriod = sound.space.periodSeconds)
                 }
-            }.distinctUntilChanged().collect { dsp.params = it; bridgeDsp.params = it; tailDsp.params = it }
+            }.distinctUntilChanged().collect { params ->
+                if (BitPerfectUsb.active) {
+                    dsp.normalizeDb = 0f
+                    bridgeDsp.normalizeDb = 0f
+                    tailDsp.normalizeDb = 0f
+                }
+                dsp.params = params
+                bridgeDsp.params = params
+                tailDsp.params = params
+            }
         }
         scope.launch {
             AppSettings.playback.map { it.skipSilence }.distinctUntilChanged().collect { player.skipSilenceEnabled = it }
