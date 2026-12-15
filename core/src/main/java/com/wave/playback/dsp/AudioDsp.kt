@@ -181,8 +181,8 @@ data class DspParams(
             // (within half a dB, K-weighted, on pink and darker noise); the
             // earlier, stronger curve played 1-2 dB quieter.
             out += { Biquad.highPass(fs, 24.0) }
-            out += { Biquad.peaking(fs, 72.0, 0.80, 2.4) }
-            out += { Biquad.peaking(fs, 280.0, 1.0, -1.8) }
+            out += { Biquad.peaking(fs, 72.0, 0.80, 2.2) }
+            out += { Biquad.peaking(fs, 280.0, 1.0, -2.0) }
             if (3_400.0 < nyquistSafe) out += { Biquad.peaking(fs, 3_400.0, 0.90, 2.6) }
             if (10_500.0 < nyquistSafe) out += { Biquad.highShelf(fs, 10_500.0, 3.2) }
         }
@@ -228,11 +228,10 @@ fun dbToGain(db: Float): Float = 10f.pow(db / 20f)
 /**
  * The app's audio chain, inserted ahead of ExoPlayer's own speed/pitch
  * processing: preamp, equalizer bands, tone shelves, bass boost, stereo
- * widening and balance, then a soft limiter only when one of those can
- * boost. With everything off it copies samples through untouched, so the
- * default path is bit-identical to the decoder's output. Loudness
- * normalization isn't here: it's one fixed gain per track from YouTube's own
- * measurement, applied by the service.
+ * widening and balance, fixed track-level loudness normalization, and a soft
+ * limiter only when gains boost above unity. With everything off it copies
+ * samples through untouched, so the default and bit-perfect paths stay
+ * bit-identical to the decoder's output without invoking platform compressors.
  *
  * [params] is swapped from the main thread; the filters are rebuilt on the
  * audio thread the next time a buffer arrives.
@@ -258,6 +257,13 @@ class DspAudioProcessor : BaseAudioProcessor() {
 
     /** The sound is whole and no swap is fading in or out: the samples needn't come through here for it. */
     val bassIdle: Boolean get() = bassGain >= 0.999f && restGain >= 0.999f && (bass?.idle ?: true)
+
+    /** Fixed track-level loudness normalization gain in dB, applied linearly in float precision. */
+    @Volatile
+    var normalizeDb: Float = 0f
+
+    /** True when loudness normalization leaves the signal at unity gain. */
+    val normalizeIdle: Boolean get() = abs(normalizeDb) < 0.05f
 
     /**
      * Measures how long the sound has been silent (see [measure], which the sink calls for
@@ -329,36 +335,47 @@ class DspAudioProcessor : BaseAudioProcessor() {
             return
         }
         val gain = masterGain
+        val normDb = normalizeDb
+        val normActive = abs(normDb) >= 0.05f
+        val normGain = if (normActive) dbToGain(normDb) else 1f
         val swap = bass
         swap?.bass = bassGain
         swap?.rest = restGain
 
         val swapIdle = swap == null || swap.idle
         if ((p.isNeutral && swapIdle) || channels == 0) {
-            if (gain >= 0.999f || channels == 0) {
+            val totalGain = gain * normGain
+            val unity = gain >= 0.999f && !normActive
+            val limitNorm = normGain > 1.001f
+            if (unity || channels == 0) {
                 out.put(inputBuffer)
             } else if (isFloat) {
-                // The sleep timer's fade, on an otherwise untouched signal.
-                while (inputBuffer.remaining() >= 4) out.putFloat(inputBuffer.getFloat() * gain)
+                // Pure float scaling for loudness normalization or the sleep timer's fade.
+                while (inputBuffer.remaining() >= 4) {
+                    val s = inputBuffer.getFloat() * totalGain
+                    out.putFloat(if (limitNorm) softLimit(s) else s)
+                }
             } else {
                 var ch = 0
                 var d = nextTriangularDither()
                 while (inputBuffer.remaining() >= 2) {
                     if (ch == 0) d = nextTriangularDither()
-                    out.putShort(toPcm16(inputBuffer.getShort() / 32768f * gain, ch, d))
+                    val s = inputBuffer.getShort() / 32768f * totalGain
+                    out.putShort(toPcm16(if (limitNorm) softLimit(s) else s, ch, d))
                     ch = if (ch + 1 >= channels) 0 else ch + 1
                 }
             }
+            while (inputBuffer.hasRemaining()) out.put(inputBuffer.get())
             out.flip()
             return
         }
         val bytesPerFrame = channels * if (isFloat) 4 else 2
         val frames = size / bytesPerFrame
-        val pre = p.preampGain
+        val pre = p.preampGain * normGain
         val balance = p.balance
         val leftGain = if (balance > 0) 1 - balance else 1f
         val rightGain = if (balance < 0) 1 + balance else 1f
-        val limit = p.canBoost
+        val limit = p.canBoost || normGain > 1.001f
         repeat(frames) {
             for (c in 0 until channels) {
                 frame[c] = if (isFloat) inputBuffer.getFloat() else inputBuffer.getShort() / 32768f
@@ -564,9 +581,9 @@ class DspAudioProcessor : BaseAudioProcessor() {
         @Volatile var masterGain = 1f
         const val SPATIAL_WIDTH = 1.6f
         private const val DELAY_SLOTS = 64
-        private const val KNEE = 0.85f
+        private const val KNEE = 0.92f
         /** Never quite full scale, so the output can't clip after conversion. */
-        const val CEILING = 0.98f
+        const val CEILING = 0.985f
 
         /** Transparent below the knee, then rounds peaks toward [CEILING] instead of clipping them. */
         fun softLimit(x: Float): Float {

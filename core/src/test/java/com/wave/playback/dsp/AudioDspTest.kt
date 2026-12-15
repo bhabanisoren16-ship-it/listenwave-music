@@ -281,6 +281,39 @@ class OutputGainTest {
     fun zeroVolumeIsSilent() {
         assertEquals(0f, DspParams(outputGainDb = com.wave.playback.BitPerfectUsb.SILENT_DB).preampGain, 0f)
     }
+
+    @Test
+    fun normalizeDbAttenuatesCleanlyAndCapsPositivePeaks() {
+        val dsp = DspAudioProcessor().apply {
+            configure(androidx.media3.common.audio.AudioProcessor.AudioFormat(48_000, 2, androidx.media3.common.C.ENCODING_PCM_16BIT))
+            flush()
+        }
+        assertTrue(dsp.normalizeIdle)
+
+        // -6 dB linear attenuation halves a full-scale DC signal cleanly without limiting.
+        dsp.normalizeDb = -6f
+        assertTrue(!dsp.normalizeIdle)
+        val quietInput = ByteBuffer.allocateDirect(2_000 * 4).order(ByteOrder.nativeOrder())
+        repeat(4_000) { quietInput.putShort(20_000) }
+        quietInput.flip()
+        dsp.queueInput(quietInput)
+        val quietOut = dsp.output.order(ByteOrder.nativeOrder())
+        var lastAttenuated = 0
+        while (quietOut.hasRemaining()) lastAttenuated = quietOut.getShort().toInt()
+        assertEquals((20_000 * dbToGain(-6f)).toInt(), lastAttenuated, 150)
+
+        // +6 dB boost protects peaks with softLimit so samples stay below full scale.
+        dsp.normalizeDb = 6f
+        val hotInput = ByteBuffer.allocateDirect(2_000 * 4).order(ByteOrder.nativeOrder())
+        repeat(4_000) { hotInput.putShort(28_000) }
+        hotInput.flip()
+        dsp.queueInput(hotInput)
+        val hotOut = dsp.output.order(ByteOrder.nativeOrder())
+        var peak = 0
+        while (hotOut.hasRemaining()) peak = maxOf(peak, abs(hotOut.getShort().toInt()))
+        assertTrue("peak $peak stays under full scale", peak < 32_767)
+        assertTrue("peak $peak stays near ceiling", peak > 30_000)
+    }
 }
 
 class FifteenBandTest {

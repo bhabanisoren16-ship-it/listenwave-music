@@ -454,14 +454,15 @@ data class PlaybackSettings(
      */
     val normalizeOnSpeaker: Boolean = false,
     /** Where normalization sets songs: below, at or above YouTube's reference level. */
-    val volumeLevel: VolumeLevel = VolumeLevel.LOUD,
+    val volumeLevel: VolumeLevel = VolumeLevel.NORMAL,
     /** Off by default, and saved under a new name so it goes off once for everyone. */
     @SerialName("skipSilenceOff")
     val skipSilence: Boolean = false,
     /** Mid/side stereo widening. */
     val spatialAudio: Boolean = false,
-    /** The "Clarity" tone curve in the app's DSP. */
-    val clarity: Boolean = false,
+    /** The "Clarity" tone curve in the app's DSP; saved under a new name so it enables cleanly once for everyone. */
+    @SerialName("clarityOn")
+    val clarity: Boolean = true,
     /**
      * When the queue runs out, recommended songs keep coming. On, and saved under a new name so
      * it comes on once for everyone who had turned it off.

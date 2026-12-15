@@ -533,9 +533,11 @@ export class YouTubeEngine {
     });
   }
 
-  /** Picks Opus 251 (else AAC 140): the preferred codec's highest bitrate, avoiding DRC renditions. */
+  /** Picks Opus 251 (else AAC 140): the preferred codec's highest bitrate, avoiding DRC renditions unless none exist. */
   private selectAudio(player: shaka.Player): string {
-    const tracks = player.getVariantTracks().filter((t) => !/drc/i.test(t.originalAudioId ?? ''));
+    const all = player.getVariantTracks();
+    const clean = all.filter((t) => !/drc/i.test(t.originalAudioId ?? ''));
+    const tracks = clean.length ? clean : all;
     for (const codec of this.preferredCodecs) {
       const best = tracks
         .filter((t) => t.audioCodec?.startsWith(codec))

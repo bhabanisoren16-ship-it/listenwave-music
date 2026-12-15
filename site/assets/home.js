@@ -100,6 +100,8 @@
      GitHub's API is asked as well for download counts, when its hourly limit allows. */
   const LATEST_PAGE = "https://github.com/bhabanisoren16-ship-it/add-free-music/releases/latest";
   const RELEASES_PAGE = "https://github.com/bhabanisoren16-ship-it/add-free-music/releases";
+  const DEFAULT_APK_NAME = "Wave-v1.2.2-Android-All-Devices-universal.apk";
+  const DEFAULT_APK_URL = "https://github.com/bhabanisoren16-ship-it/add-free-music/releases/download/v1.2.2/" + DEFAULT_APK_NAME;
   const safeUrl = (raw) => {
     try {
       const u = new URL(String(raw));
@@ -112,7 +114,7 @@
     if (text != null) node.textContent = text;
     return node;
   };
-  const mb = (bytes) => (bytes / 1048576).toFixed(1) + " MB";
+  const mb = (bytes) => (bytes / 1_000_000).toFixed(1) + " MB";
   const ago = (iso) => {
     const d = (Date.now() - new Date(iso)) / 864e5;
     return d < 1 ? "today" : d < 2 ? "yesterday" : d < 30 ? Math.floor(d) + " days ago" : d < 60 ? "a month ago" : Math.floor(d / 30) + " months ago";
@@ -127,7 +129,7 @@
   };
   const apkOf = (rel) => {
     const assets = rel.assets || [];
-    return assets.find((a) => /universal\.apk$/.test(a.name)) || assets.find((a) => /\.apk$/.test(a.name));
+    return assets.find((a) => /(?:^|-)universal\.apk$/i.test(a.name)) || assets.find((a) => /\.apk$/i.test(a.name));
   };
 
   function renderReleases(list, live) {
@@ -182,24 +184,41 @@
     const url = safeUrl(apk && apk.browser_download_url);
     const relUrl = safeUrl(rel.html_url);
     const notes = notesOf(rel);
-    $("ver-badge").textContent = rel.tag_name;
+    if (rel.tag_name) $("ver-badge").textContent = rel.tag_name;
     if (notes.length) $("ver-note").textContent = notes[0];
-    // Download buttons point straight at the newest universal APK; without one, GitHub's latest page.
-    document.querySelectorAll("[data-latest-apk]").forEach((link) => { link.href = url || LATEST_PAGE; });
+    // Download buttons point straight at the newest universal APK; fallback stays a direct APK URL.
+    const apkHref = url || DEFAULT_APK_URL;
+    const apkName = (apk && apk.name) || DEFAULT_APK_NAME;
+    document.querySelectorAll("[data-latest-apk]").forEach((link) => {
+      link.href = apkHref;
+      link.setAttribute("download", apkName);
+    });
     const size = $("dl-size");
-    size.hidden = !(url && apk.size);
-    if (url && apk.size) size.textContent = mb(apk.size);
+    if (url && apk.size) {
+      size.textContent = mb(apk.size);
+      size.hidden = false;
+    }
     const when = new Date(rel.published_at);
-    $("android-version").textContent = rel.tag_name + (isNaN(when) ? "" : ", released " + ago(rel.published_at)) +
-      (apk && apk.size ? " · universal APK, " + mb(apk.size) : "") + ".";
+    if (url || !shown) {
+      $("android-version").textContent = rel.tag_name + (isNaN(when) ? "" : ", released " + ago(rel.published_at)) +
+        (apk && apk.size ? " · universal APK, " + mb(apk.size) : "") + ".";
+    }
     // Desktop buttons go straight to this release's files once it has them.
     const file = (test) => (rel.assets || []).find((a) => test(a.name));
-    // The Electron app's installers; Wave Classic is retired, so its files on older releases are passed over.
+    // Supports both friendly Wave-v* desktop installer names and Electron's short artifact names.
     const current = (re) => file((name) => !/^Wave-Classic-/.test(name) && re.test(name));
-    const desktop = { windows: current(/-win-x64\.exe$/) || current(/-win\.exe$/), mac: current(/-mac-arm64\.dmg$/) || current(/\.dmg$/), linux: current(/-linux-x86_64\.AppImage$/) || current(/\.AppImage$/) };
+    const desktop = {
+      windows: current(/-Windows-PC-64bit-Installer-setup\.exe$/i) || current(/-win-x64\.exe$/i) || current(/-win\.exe$/i),
+      mac: current(/-macOS-Apple-Silicon-.*\.dmg$/i) || current(/-mac-arm64\.dmg$/i) || current(/\.dmg$/i),
+      linux: current(/-Linux-All-Distros-.*\.AppImage$/i) || current(/-linux-x86_64\.AppImage$/i) || current(/\.AppImage$/i),
+    };
     document.querySelectorAll("[data-desktop]").forEach((link) => {
       const a = desktop[link.dataset.desktop];
-      link.href = (a && safeUrl(a.browser_download_url)) || relUrl || LATEST_PAGE;
+      const href = a && safeUrl(a.browser_download_url);
+      if (href) {
+        link.href = href;
+        link.setAttribute("download", a.name);
+      }
       const sub = link.querySelector(".sub");
       if (a && a.size && !sub) link.append(" ", el("span", "sub", mb(a.size)));
     });
@@ -209,18 +228,40 @@
     const allLink = el("a", null, "See every release on GitHub");
     allLink.href = RELEASES_PAGE;
     relSrc.appendChild(allLink);
+    return apkHref;
+  }
+
+  let autoTriggered = false;
+  function maybeAutoDownload(apkUrl) {
+    if (autoTriggered) return;
+    const params = new URLSearchParams(location.search);
+    if (params.get("download") !== "android" && location.hash !== "#download-apk") return;
+    autoTriggered = true;
+    location.assign(apkUrl || DEFAULT_APK_URL);
   }
 
   const published = (list) => (Array.isArray(list) ? list.filter((r) => !r.draft && !r.prerelease) : []);
   const getJson = (url, opts) => fetch(url, opts).then((r) => (r.ok ? r.json() : Promise.reject(r.status)));
   let shown = false;
   getJson("releases.json", { cache: "no-cache" }).then(published)
-    .then((list) => { if (list.length) { renderReleases(list, false); shown = true; } })
+    .then((list) => {
+      if (list.length) {
+        const apkHref = renderReleases(list, false);
+        shown = true;
+        maybeAutoDownload(apkHref);
+      }
+    })
     .catch(() => {})
     .then(() => getJson("https://api.github.com/repos/bhabanisoren16-ship-it/add-free-music/releases?per_page=10"))
     .then(published)
-    .then((list) => { if (list.length) { renderReleases(list, true); shown = true; } })
-    .catch(() => {})
+    .then((list) => {
+      if (list.length) {
+        const apkHref = renderReleases(list, true);
+        shown = true;
+        maybeAutoDownload(apkHref);
+      }
+    })
+    .catch(() => { maybeAutoDownload(DEFAULT_APK_URL); })
     .then(() => {
       if (shown) return;
       const relSrc = $("rel-source");

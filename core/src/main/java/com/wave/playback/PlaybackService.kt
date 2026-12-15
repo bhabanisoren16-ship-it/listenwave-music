@@ -14,7 +14,6 @@ import android.content.Intent
 import android.media.AudioDeviceCallback
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
-import android.media.audiofx.LoudnessEnhancer
 import android.net.Uri
 import android.os.SystemClock
 import androidx.annotation.OptIn
@@ -649,21 +648,14 @@ class PlaybackService : MediaLibraryService() {
                 tailDsp.restGain = 1f
                 // Its silence heard as it's decoded, as the main player's is: a blend never fades
                 // the outgoing song out over the next one's silent start.
+                tailDsp.normalizeDb = 0f
                 tailDsp.meter = true
-                // Its own audio session, with the loudness gain of the song it carries in: the
-                // same gain the main player gives that song, so the level holds at the hand-over.
+                // Its own DSP loudness gain for the song it carries in: the same gain the
+                // main player gives that song, applied linearly so levels hold cleanly at hand-over.
                 val session = androidx.media3.common.util.Util.generateAudioSessionIdV21(context)
                 tail.setAudioSessionId(session)
-                var enhancer: LoudnessEnhancer? = null
                 val level = {
-                    val mb = tail.currentMediaItem?.let(::loudnessMbFor)
-                    if (mb != null) {
-                        val e = enhancer ?: runCatching { LoudnessEnhancer(session) }.getOrNull()?.also { enhancer = it }
-                        e?.let { runCatching { it.setTargetGain(mb); it.enabled = true } }
-                    } else {
-                        enhancer?.let { runCatching { it.enabled = false } }
-                    }
-                    Unit
+                    tailDsp.normalizeDb = tail.currentMediaItem?.let(::loudnessGainDbFor) ?: 0f
                 }
                 val effects = AppSettings.playback.value.systemEffects && effectSession != C.AUDIO_SESSION_ID_UNSET
                 if (effects) sendBroadcast(
@@ -685,7 +677,7 @@ class PlaybackService : MediaLibraryService() {
                     tail.release()
                     tailDsp.bassGain = 1f
                     tailDsp.restGain = 1f
-                    runCatching { enhancer?.release() }
+                    tailDsp.normalizeDb = 0f
 
                     if (effects) sendBroadcast(
                         Intent(AudioEffect.ACTION_CLOSE_AUDIO_EFFECT_CONTROL_SESSION)
@@ -733,7 +725,7 @@ class PlaybackService : MediaLibraryService() {
             busy = { swapRamping || swappingTo != null },
             silentMs = { dsp.meterRate.takeIf { it > 0 }?.let { rate -> dsp.silentFrames * 1000 / rate } ?: 0L },
             heardSilentMs = { dsp.heardSilentMs },
-            levelled = { a, b -> loudnessMbFor(a) != null && loudnessMbFor(b) != null },
+            levelled = { a, b -> loudnessGainDbFor(a) != null && loudnessGainDbFor(b) != null },
             durationOf = { it.toSong().durationMillis() },
             beforeMix = {
                 if (upgradeJob?.isActive == true && !swapRamping && swappingTo == null) {
@@ -1319,8 +1311,9 @@ class PlaybackService : MediaLibraryService() {
         finishListen()
         // The listen just finished, and anything else not yet saved, before the process goes.
         com.wave.data.Core.flush()
-        loudnessEnhancer?.release()
-        loudnessEnhancer = null
+        dsp.normalizeDb = 0f
+        bridgeDsp.normalizeDb = 0f
+        tailDsp.normalizeDb = 0f
         audioManager?.unregisterAudioDeviceCallback(deviceCallback)
         audioManager?.unregisterAudioPlaybackCallback(otherAudioCallback)
         resumeCheck?.cancel()
@@ -1738,8 +1731,6 @@ class PlaybackService : MediaLibraryService() {
         }
 
         override fun onAudioSessionIdChanged(audioSessionId: Int) {
-            loudnessEnhancer?.release()
-            loudnessEnhancer = null
             openEffectSession(audioSessionId)
             applyLoudness()
         }
@@ -1976,16 +1967,11 @@ class PlaybackService : MediaLibraryService() {
     private var mixAnalyzer: com.wave.playback.mix.MixAnalyzer? = null
     private var transportFades: TransportFades? = null
 
-    private var loudnessEnhancer: LoudnessEnhancer? = null
-    private var loudnessSession = C.AUDIO_SESSION_ID_UNSET
-
     /**
-     * Loudness normalization the way YouTube does it: one fixed gain per
-     * track, from YouTube's own measurement of that track ([StreamResolver.loudnessDbFor]),
-     * applied with the platform's LoudnessEnhancer. Loud masters come down to
-     * the reference and quiet ones come up a little (at most +3 dB), with no
-     * pumping and nothing touching the peaks in between. Without a figure, or
-     * with the setting off, the gain is zero and the effect is off.
+     * Loudness normalization the way YouTube does it: one fixed linear gain per
+     * track, from YouTube's own measurement ([StreamResolver.loudnessDbFor]),
+     * applied in float precision inside [DspAudioProcessor] so there is zero
+     * Android HAL multiband compressor pumping or transient dulling.
      */
     /**
      * Tells the system a music session is open, so the phone's own sound
@@ -2021,15 +2007,13 @@ class PlaybackService : MediaLibraryService() {
     }
 
     private var loudnessRetry: Job? = null
-    /** The loudness gain on the playing song, for a crossfade tail playing it out. */
-    private var appliedLoudnessMb: Int? = null
 
     /**
-     * The loudness gain, in millibels, normalization gives [item] when it plays, or null
-     * when it gets none (normalization off, bit-perfect, a lossless file, or YouTube's
-     * figure for it not known yet). The same reckoning as [applyLoudness].
+     * The fixed linear loudness gain, in dB, normalization gives [item] when it plays,
+     * or null when it gets none (normalization off, bit-perfect, a lossless file, or
+     * YouTube's figure for it not known yet). The same reckoning as [applyLoudness].
      */
-    private fun loudnessMbFor(item: MediaItem): Int? {
+    private fun loudnessGainDbFor(item: MediaItem): Float? {
         val pb = AppSettings.playback.value
         if (!pb.loudnessNormalization || BitPerfectUsb.active) return null
         val lossless = item.localConfiguration?.uri?.let(::selectedUri)?.let(::externalStreamKeyOf) != null
@@ -2037,14 +2021,14 @@ class PlaybackService : MediaLibraryService() {
         val id = item.mediaId
         val db = StreamResolver.loudnessDbFor(id) ?: Downloads.loudnessFor(id) ?: return null
         val speakerHold = !pb.normalizeOnSpeaker && onPhoneSpeaker()
-        return (loudnessGainDb(db, pb.volumeLevel, speakerHold) * 100).roundToInt().coerceIn(MIN_LOUDNESS_GAIN_MB, MAX_LOUDNESS_GAIN_MB)
+        return loudnessGainDb(db, pb.volumeLevel, speakerHold).toFloat()
+            .coerceIn(MIN_LOUDNESS_GAIN_MB / 100f, MAX_LOUDNESS_GAIN_MB / 100f)
     }
 
     private fun applyLoudness() {
         val player = mediaSession?.player as? ExoPlayer ?: return
         val session = player.audioSessionId
-        if (session == C.AUDIO_SESSION_ID_UNSET) return
-        openEffectSession(session)
+        if (session != C.AUDIO_SESSION_ID_UNSET) openEffectSession(session)
         val id = player.currentMediaItem?.mediaId
         val rawUri = player.currentMediaItem?.localConfiguration?.uri
         val pendingSelection = rawUri?.let(::startupToken)?.let { startupSelections[it]?.selected == null } == true
@@ -2067,30 +2051,15 @@ class PlaybackService : MediaLibraryService() {
         val speakerHold = pb.loudnessNormalization && !pb.normalizeOnSpeaker && onPhoneSpeaker()
         NerdStats.onLoudnessOffOnSpeaker(speakerHold)
         val on = pb.loudnessNormalization && db != null && !BitPerfectUsb.active
-        val enhancer = loudnessEnhancer?.takeIf { loudnessSession == session }
-            ?: runCatching { LoudnessEnhancer(session) }
-                .onFailure { Log.w(TAG, "LoudnessEnhancer unavailable", it) }
-                .getOrNull()
-                ?.also {
-                    loudnessEnhancer?.release()
-                    loudnessEnhancer = it
-                    loudnessSession = session
-                }
-            ?: return
-        runCatching {
-            if (on) {
-                val gainMb = (loudnessGainDb(db!!, pb.volumeLevel, speakerHold) * 100).roundToInt().coerceIn(MIN_LOUDNESS_GAIN_MB, MAX_LOUDNESS_GAIN_MB)
-                enhancer.setTargetGain(gainMb)
-                enhancer.enabled = true
-                appliedLoudnessMb = gainMb
-                NerdStats.onLoudnessGain(gainMb / 100f)
-            } else {
-                enhancer.setTargetGain(0)
-                enhancer.enabled = false
-                appliedLoudnessMb = null
-                NerdStats.onLoudnessGain(null)
-            }
-        }.onFailure { Log.w(TAG, "Couldn't apply loudness gain", it) }
+        val gainDb = if (on) {
+            loudnessGainDb(db!!, pb.volumeLevel, speakerHold).toFloat()
+                .coerceIn(MIN_LOUDNESS_GAIN_MB / 100f, MAX_LOUDNESS_GAIN_MB / 100f)
+        } else {
+            0f
+        }
+        dsp.normalizeDb = gainDb
+        bridgeDsp.normalizeDb = gainDb
+        NerdStats.onLoudnessGain(if (on) gainDb else null)
     }
 
     private val artistCredits = LinkedHashMap<String, com.wave.data.model.Song>()

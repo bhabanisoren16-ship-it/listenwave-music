@@ -19,6 +19,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.jsonObject
@@ -1318,6 +1319,8 @@ object StreamResolver {
         override val signatureCipher: String?,
         override val kbps: Int,
         override val mimeType: String,
+        val isDrc: Boolean = false,
+        val isOriginal: Boolean = true,
     ) : Format {
         /**
          * YouTube's Opus is always carried in WebM and its AAC always in MP4 —
@@ -1678,11 +1681,17 @@ object StreamResolver {
             ?.map { it.jsonObject }
             ?.filter { it.str("mimeType")?.startsWith("audio/") == true }
             ?.map {
+                val xtags = it.str("xtags").orEmpty().lowercase(Locale.ROOT)
+                val track = it["audioTrack"]?.jsonObject
+                val trackId = track?.str("id").orEmpty().lowercase(Locale.ROOT)
+                val autoDubbed = track?.get("isAutoDubbed")?.jsonPrimitive?.booleanOrNull == true
                 Audio(
                     url = it.str("url"),
                     signatureCipher = it.str("signatureCipher") ?: it.str("cipher"),
                     kbps = ((it.str("bitrate")?.toLongOrNull() ?: 0L) / 1000).toInt(),
                     mimeType = it.str("mimeType").orEmpty(),
+                    isDrc = "drc=1" in xtags || "drc" in trackId,
+                    isOriginal = !autoDubbed,
                 )
             }
             ?.filter { it.url != null || it.signatureCipher != null }
@@ -1778,13 +1787,15 @@ object StreamResolver {
      */
     private fun rankByQuality(candidates: List<Audio>, maxKbps: Int): List<Audio> {
         val order = compareByDescending<Audio> { it.url != null }
+        val clarityOrder = compareByDescending<Audio> { it.isOriginal }.thenBy { it.isDrc }
         val (withinBudget, overBudget) = candidates.partition { it.kbps <= maxKbps }
         // Ranked by how good it sounds, not by the raw bitrate: Opus is the
         // better codec, and YouTube's Opus is variable-rate, so its figure
         // often reads a little under AAC 140's while sounding clearly better.
         // AAC 256 (Premium's 141) still outranks Opus 160.
-        val ranked = withinBudget.sortedWith(compareByDescending<Audio> { it.qualityScore }.then(order)) +
-                overBudget.sortedWith(compareBy<Audio> { it.kbps }.then(order))
+        // Prefer uncompressed original audio over YouTube DRC or auto-dubbed tracks.
+        val ranked = withinBudget.sortedWith(clarityOrder.thenByDescending { it.qualityScore }.then(order)) +
+                overBudget.sortedWith(clarityOrder.thenBy { it.kbps }.then(order))
         return if (signatureSolverBroken) ranked.sortedWith(order) else ranked
     }
 
