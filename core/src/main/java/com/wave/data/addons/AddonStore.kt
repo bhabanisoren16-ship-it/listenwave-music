@@ -44,7 +44,7 @@ object AddonStore {
             (0 until a.length()).map { i -> val e = a.getJSONObject(i)
                 AudioAddon(e.getString("key"), AddonProtocol.normalize(e.getString("base")), AddonProtocol.manifest(e.getJSONObject("manifest").toString()), e.optBoolean("enabled", true), e.optBoolean("admin", false), e.optBoolean("ownerOff", false)) }
         }.getOrDefault(emptyList())
-        val kept = saved.filterNot { it.admin || RetiredSources.matches(it) }
+        val kept = saved.filterNot(RetiredSources::matches)
         state.value = kept
         if (kept.size != saved.size) runCatching { save(kept, bump = false) }
         // Retire obsolete verification credentials without touching saved music.
