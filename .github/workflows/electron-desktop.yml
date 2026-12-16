@@ -75,6 +75,7 @@ jobs:
             web/desktop/release/*.AppImage
             web/desktop/release/*.deb
           if-no-files-found: error
+          retention-days: 1
 
   publish:
     needs: build
