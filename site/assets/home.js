@@ -100,8 +100,8 @@
      GitHub's API is asked as well for download counts, when its hourly limit allows. */
   const LATEST_PAGE = "https://github.com/bhabanisoren16-ship-it/add-free-music/releases/latest";
   const RELEASES_PAGE = "https://github.com/bhabanisoren16-ship-it/add-free-music/releases";
-  const DEFAULT_APK_NAME = "Wave-v1.2.6-Android-All-Devices-universal.apk";
-  const DEFAULT_APK_URL = "https://github.com/bhabanisoren16-ship-it/add-free-music/releases/download/v1.2.6/" + DEFAULT_APK_NAME;
+  const DEFAULT_APK_NAME = "Wave-v1.2.7-Android-All-Devices-universal.apk";
+  const DEFAULT_APK_URL = "https://github.com/bhabanisoren16-ship-it/add-free-music/releases/download/v1.2.7/" + DEFAULT_APK_NAME;
   const safeUrl = (raw) => {
     try {
       const u = new URL(String(raw));

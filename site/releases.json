@@ -1,5 +1,124 @@
 [
   {
+    "tag_name": "v1.2.7",
+    "name": "Wave v1.2.7",
+    "published_at": "2026-12-16T16:55:43Z",
+    "prerelease": false,
+    "body": "**Full Changelog**: https://github.com/bhabanisoren16-ship-it/add-free-music/compare/v1.2.6...v1.2.7",
+    "assets": [
+      {
+        "name": "SHA256SUMS.txt",
+        "size": 659,
+        "browser_download_url": "https://github.com/bhabanisoren16-ship-it/add-free-music/releases/download/v1.2.7/SHA256SUMS.txt"
+      },
+      {
+        "name": "Wave-v1.2.7-Android-All-Devices-universal.apk",
+        "size": 84608648,
+        "browser_download_url": "https://github.com/bhabanisoren16-ship-it/add-free-music/releases/download/v1.2.7/Wave-v1.2.7-Android-All-Devices-universal.apk"
+      },
+      {
+        "name": "Wave-v1.2.7-Android-Emulator-Chromebook-x86_64.apk",
+        "size": 41304151,
+        "browser_download_url": "https://github.com/bhabanisoren16-ship-it/add-free-music/releases/download/v1.2.7/Wave-v1.2.7-Android-Emulator-Chromebook-x86_64.apk"
+      },
+      {
+        "name": "Wave-v1.2.7-Android-Phone-32bit-armeabi-v7a.apk",
+        "size": 34183610,
+        "browser_download_url": "https://github.com/bhabanisoren16-ship-it/add-free-music/releases/download/v1.2.7/Wave-v1.2.7-Android-Phone-32bit-armeabi-v7a.apk"
+      },
+      {
+        "name": "Wave-v1.2.7-Android-Phone-64bit-arm64-v8a.apk",
+        "size": 38333324,
+        "browser_download_url": "https://github.com/bhabanisoren16-ship-it/add-free-music/releases/download/v1.2.7/Wave-v1.2.7-Android-Phone-64bit-arm64-v8a.apk"
+      },
+      {
+        "name": "Wave-v1.2.7-Android-TV-Google-TV.apk",
+        "size": 18954443,
+        "browser_download_url": "https://github.com/bhabanisoren16-ship-it/add-free-music/releases/download/v1.2.7/Wave-v1.2.7-Android-TV-Google-TV.apk"
+      },
+      {
+        "name": "Wave-v1.2.7-Desktop-SHA256SUMS.txt",
+        "size": 791,
+        "browser_download_url": "https://github.com/bhabanisoren16-ship-it/add-free-music/releases/download/v1.2.7/Wave-v1.2.7-Desktop-SHA256SUMS.txt"
+      },
+      {
+        "name": "Wave-v1.2.7-Linux-All-Distros-64bit-x86_64.AppImage",
+        "size": 193382904,
+        "browser_download_url": "https://github.com/bhabanisoren16-ship-it/add-free-music/releases/download/v1.2.7/Wave-v1.2.7-Linux-All-Distros-64bit-x86_64.AppImage"
+      },
+      {
+        "name": "Wave-v1.2.7-Linux-All-Distros-64bit-x86_64.AppImage.sha256",
+        "size": 118,
+        "browser_download_url": "https://github.com/bhabanisoren16-ship-it/add-free-music/releases/download/v1.2.7/Wave-v1.2.7-Linux-All-Distros-64bit-x86_64.AppImage.sha256"
+      },
+      {
+        "name": "Wave-v1.2.7-Linux-Fedora-RHEL-64bit-x86_64.rpm",
+        "size": 180387423,
+        "browser_download_url": "https://github.com/bhabanisoren16-ship-it/add-free-music/releases/download/v1.2.7/Wave-v1.2.7-Linux-Fedora-RHEL-64bit-x86_64.rpm"
+      },
+      {
+        "name": "Wave-v1.2.7-Linux-Fedora-RHEL-64bit-x86_64.rpm.sha256",
+        "size": 113,
+        "browser_download_url": "https://github.com/bhabanisoren16-ship-it/add-free-music/releases/download/v1.2.7/Wave-v1.2.7-Linux-Fedora-RHEL-64bit-x86_64.rpm.sha256"
+      },
+      {
+        "name": "Wave-v1.2.7-Linux-Ubuntu-Debian-64bit-amd64.deb",
+        "size": 180301592,
+        "browser_download_url": "https://github.com/bhabanisoren16-ship-it/add-free-music/releases/download/v1.2.7/Wave-v1.2.7-Linux-Ubuntu-Debian-64bit-amd64.deb"
+      },
+      {
+        "name": "Wave-v1.2.7-Linux-Ubuntu-Debian-64bit-amd64.deb.sha256",
+        "size": 114,
+        "browser_download_url": "https://github.com/bhabanisoren16-ship-it/add-free-music/releases/download/v1.2.7/Wave-v1.2.7-Linux-Ubuntu-Debian-64bit-amd64.deb.sha256"
+      },
+      {
+        "name": "Wave-v1.2.7-macOS-Apple-Silicon-M1-M2-M3-M4-arm64.dmg",
+        "size": 204138601,
+        "browser_download_url": "https://github.com/bhabanisoren16-ship-it/add-free-music/releases/download/v1.2.7/Wave-v1.2.7-macOS-Apple-Silicon-M1-M2-M3-M4-arm64.dmg"
+      },
+      {
+        "name": "Wave-v1.2.7-macOS-Apple-Silicon-M1-M2-M3-M4-arm64.dmg.sha256",
+        "size": 120,
+        "browser_download_url": "https://github.com/bhabanisoren16-ship-it/add-free-music/releases/download/v1.2.7/Wave-v1.2.7-macOS-Apple-Silicon-M1-M2-M3-M4-arm64.dmg.sha256"
+      },
+      {
+        "name": "Wave-v1.2.7-Wear-OS-Smartwatch.apk",
+        "size": 28764828,
+        "browser_download_url": "https://github.com/bhabanisoren16-ship-it/add-free-music/releases/download/v1.2.7/Wave-v1.2.7-Wear-OS-Smartwatch.apk"
+      },
+      {
+        "name": "Wave-v1.2.7-Windows-PC-64bit-Installer-setup.exe",
+        "size": 196969984,
+        "browser_download_url": "https://github.com/bhabanisoren16-ship-it/add-free-music/releases/download/v1.2.7/Wave-v1.2.7-Windows-PC-64bit-Installer-setup.exe"
+      },
+      {
+        "name": "Wave-v1.2.7-Windows-PC-64bit-Installer-setup.exe.sha256",
+        "size": 115,
+        "browser_download_url": "https://github.com/bhabanisoren16-ship-it/add-free-music/releases/download/v1.2.7/Wave-v1.2.7-Windows-PC-64bit-Installer-setup.exe.sha256"
+      },
+      {
+        "name": "Wave-v1.2.7-Windows-PC-64bit-MSI.msi",
+        "size": 196387192,
+        "browser_download_url": "https://github.com/bhabanisoren16-ship-it/add-free-music/releases/download/v1.2.7/Wave-v1.2.7-Windows-PC-64bit-MSI.msi"
+      },
+      {
+        "name": "Wave-v1.2.7-Windows-PC-64bit-MSI.msi.sha256",
+        "size": 103,
+        "browser_download_url": "https://github.com/bhabanisoren16-ship-it/add-free-music/releases/download/v1.2.7/Wave-v1.2.7-Windows-PC-64bit-MSI.msi.sha256"
+      },
+      {
+        "name": "Wave-v1.2.7-Windows-PC-64bit-Portable.zip",
+        "size": 195815911,
+        "browser_download_url": "https://github.com/bhabanisoren16-ship-it/add-free-music/releases/download/v1.2.7/Wave-v1.2.7-Windows-PC-64bit-Portable.zip"
+      },
+      {
+        "name": "Wave-v1.2.7-Windows-PC-64bit-Portable.zip.sha256",
+        "size": 108,
+        "browser_download_url": "https://github.com/bhabanisoren16-ship-it/add-free-music/releases/download/v1.2.7/Wave-v1.2.7-Windows-PC-64bit-Portable.zip.sha256"
+      }
+    ]
+  },
+  {
     "tag_name": "v1.2.6",
     "name": "Wave v1.2.6",
     "published_at": "2026-12-16T15:12:31Z",
