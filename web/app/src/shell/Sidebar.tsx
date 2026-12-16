@@ -1,6 +1,6 @@
 import { ArrowUpRight, ListMusic, PanelLeftClose, PanelLeftOpen, Settings } from 'lucide-react';
 import { useCollectionContextMenu } from '@/components/music/CollectionMenu';
-import { useEffect, useLayoutEffect, useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import { MdOutlineExtension } from 'react-icons/md';
 import { SiSpotify, SiTelegram } from 'react-icons/si';
 import { PrefetchLink, PrefetchNavLink } from '@/components/PrefetchLink';

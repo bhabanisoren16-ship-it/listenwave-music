@@ -29,8 +29,6 @@ import androidx.compose.foundation.gestures.snapping.SnapPosition
 import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyHorizontalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.layout.Spacer
@@ -78,7 +76,6 @@ import com.wave.ui.browse.SongActions
 import com.wave.ui.components.SongRowPlaceholder
 import com.wave.ui.components.Artwork
 import com.wave.ui.components.ErrorState
-import com.wave.ui.components.GlassIconButton
 import com.wave.ui.components.ItemCard
 import com.wave.ui.components.SectionHeader
 import com.wave.ui.components.Shelf

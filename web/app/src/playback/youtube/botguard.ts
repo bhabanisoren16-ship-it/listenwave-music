@@ -11,7 +11,7 @@
 // WebView on youtube.com.
 
 import type { BotGuardClient } from 'bgutils-js/botguard';
-import type { IBotguardClientSideBgChallenge, WebPoSignalOutput } from 'bgutils-js/shared-types';
+import type { WebPoSignalOutput } from 'bgutils-js/shared-types';
 import type { WebPoMinter } from 'bgutils-js/webpo';
 import { getBridge } from '@/extension/bridge';
 import { timed, trackLog } from '../trackLog';
@@ -27,7 +27,6 @@ const DEFAULT_TTL_MS = 60 * 60_000;
 
 class BotguardService {
   private client?: BotGuardClient;
-  private challenge?: IBotguardClientSideBgChallenge;
   private minter?: WebPoMinter;
   private expiresAt = 0;
   private initializing: Promise<void> | null = null;
@@ -63,7 +62,6 @@ class BotguardService {
     });
     const challenge = parseChallengeData(await challengeResponse.json());
     if (!challenge) throw new Error('BotGuard returned no challenge');
-    this.challenge = challenge;
 
     const interpreter = challenge.interpreterJavascript?.privateDoNotAccessOrElseSafeScriptWrappedValue;
     if (!interpreter) throw new Error(`No BotGuard interpreter (hash ${challenge.interpreterHash})`);
@@ -135,7 +133,6 @@ class BotguardService {
     this.client?.shutdown();
     this.client = undefined;
     this.minter = undefined;
-    this.challenge = undefined;
   }
 }
 

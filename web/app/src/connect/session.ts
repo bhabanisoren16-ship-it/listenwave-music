@@ -124,12 +124,6 @@ const PING_RETRY_MS = 2_000;
 const YIELD_MS = 1_500;
 /** A handover's target taking the music this long before it was sent still counts as taking it. */
 const TOOK_SLACK_MS = 2_000;
-/** Entry [at] of [q] when it's still [track]; otherwise the first that is. */
-function indexAt(q: CTrack[], at: number, track: CTrack): number | null {
-  if (q[at]?.id === track.id) return at;
-  const i = q.findIndex((t) => t.id === track.id);
-  return i >= 0 ? i : null;
-}
 /**
  * Pressed here for a device a moment ago: play/pause, shuffle, smart shuffle,
  * repeat, autoplay and its Up Next as changed here until [until]; a place in a

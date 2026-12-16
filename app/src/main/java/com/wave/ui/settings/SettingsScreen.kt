@@ -33,15 +33,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import com.wave.data.settings.bitPerfectMode
 import androidx.compose.material3.FilterChip
 import com.wave.ui.theme.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Slider
 import com.wave.ui.theme.Text
 import androidx.compose.material3.TextField
@@ -49,7 +46,6 @@ import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -78,7 +74,6 @@ import com.wave.data.LogExport
 import com.wave.data.UpdateCheck
 import com.wave.data.Updater
 import com.wave.data.account.AccountStore
-import com.wave.data.download.DownloadState
 import com.wave.data.download.Downloads
 import com.wave.data.download.downloadedPlayback
 import com.wave.data.download.withDownloadedPlayback
@@ -107,7 +102,6 @@ import com.wave.data.settings.VolumeLevel
 import com.wave.data.sponsorblock.SponsorBlock
 import com.wave.playback.AudioCache
 import com.wave.playback.BitPerfectUsb
-import com.wave.ui.components.AppSwitch
 import com.wave.ui.components.Artwork
 import com.wave.ui.components.ChoiceSheet
 import com.wave.ui.components.FloatingDialog
