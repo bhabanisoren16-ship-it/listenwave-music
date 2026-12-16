@@ -100,8 +100,8 @@
      GitHub's API is asked as well for download counts, when its hourly limit allows. */
   const LATEST_PAGE = "https://github.com/bhabanisoren16-ship-it/add-free-music/releases/latest";
   const RELEASES_PAGE = "https://github.com/bhabanisoren16-ship-it/add-free-music/releases";
-  const DEFAULT_APK_NAME = "Wave-v1.2.3-Android-All-Devices-universal.apk";
-  const DEFAULT_APK_URL = "https://github.com/bhabanisoren16-ship-it/add-free-music/releases/download/v1.2.3/" + DEFAULT_APK_NAME;
+  const DEFAULT_APK_NAME = "Wave-v1.2.6-Android-All-Devices-universal.apk";
+  const DEFAULT_APK_URL = "https://github.com/bhabanisoren16-ship-it/add-free-music/releases/download/v1.2.6/" + DEFAULT_APK_NAME;
   const safeUrl = (raw) => {
     try {
       const u = new URL(String(raw));
@@ -210,7 +210,6 @@
     const desktop = {
       windows: current(/-Windows-PC-64bit-Installer-setup\.exe$/i) || current(/-win-x64\.exe$/i) || current(/-win\.exe$/i),
       mac: current(/-macOS-Apple-Silicon-.*\.dmg$/i) || current(/-mac-arm64\.dmg$/i) || current(/\.dmg$/i),
-      linux: current(/-Linux-All-Distros-.*\.AppImage$/i) || current(/-linux-x86_64\.AppImage$/i) || current(/\.AppImage$/i),
     };
     document.querySelectorAll("[data-desktop]").forEach((link) => {
       const a = desktop[link.dataset.desktop];

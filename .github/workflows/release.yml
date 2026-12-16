@@ -270,4 +270,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.prepare.outputs.tag }}
         # Undraft only after both test and build succeed.
-        run: gh release edit "$TAG" --draft=false --latest
+        run: gh release edit "$TAG" --draft=false --latest --repo "${{ github.repository }}"
