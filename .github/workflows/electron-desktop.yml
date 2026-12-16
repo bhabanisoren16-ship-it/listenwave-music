@@ -25,6 +25,8 @@ concurrency:
 
 jobs:
   build:
+    permissions:
+      contents: write
     strategy:
       fail-fast: false
       matrix:
@@ -66,16 +68,21 @@ jobs:
           LASTFM_API_SECRET: ${{ secrets.LASTFM_API_SECRET }}
           # Unsigned builds: no signing identity is looked for.
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
-      - uses: actions/upload-artifact@v7
-        with:
-          name: wave-desktop-${{ matrix.name }}
-          path: |
-            web/desktop/release/*.exe
-            web/desktop/release/*.dmg
-            web/desktop/release/*.AppImage
-            web/desktop/release/*.deb
-          if-no-files-found: error
-          retention-days: 1
+      - name: Verify built installers
+        shell: bash
+        run: ls -lh web/desktop/release/
+      - name: Upload installers to release
+        if: inputs.tag != ''
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          files=(web/desktop/release/*.exe web/desktop/release/*.dmg web/desktop/release/*.AppImage web/desktop/release/*.deb)
+          test ${#files[@]} -gt 0
+          gh release upload "$TAG" "${files[@]}" --clobber --repo "$GITHUB_REPOSITORY"
 
   publish:
     needs: build
@@ -90,11 +97,14 @@ jobs:
         with:
           ref: ${{ inputs.tag }}
           path: repo
-      - uses: actions/download-artifact@v8
-        with:
-          pattern: wave-desktop-*
-          path: installers
-          merge-multiple: true
+      - name: Download release installers for checksums
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          mkdir installers
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir installers --pattern '*.exe' --pattern '*.dmg' --pattern '*.AppImage' --pattern '*.deb'
       - name: Checksums
         env:
           TAG: ${{ inputs.tag }}

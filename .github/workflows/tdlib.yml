@@ -62,11 +62,3 @@ jobs:
             test -s "third_party/tdlib/out/jniLibs/$abi/libtdjsonjava.so" || { echo "TDLib missing for $abi"; exit 1; }
           done
           cat third_party/tdlib/out/BUILD-INFO third_party/tdlib/out/SHA256SUMS
-
-      - uses: actions/upload-artifact@v7
-        with:
-          name: tdlib-android
-          path: third_party/tdlib/out
-          include-hidden-files: true
-          if-no-files-found: error
-          retention-days: 1

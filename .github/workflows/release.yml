@@ -53,7 +53,7 @@ jobs:
             tag="v$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts | head -n 1)"
           fi
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
-          if [ "${{ inputs.verify_only }}" != "true" ] && gh release view "$tag" > /dev/null 2>&1; then
+          if [ "${{ inputs.verify_only }}" != "true" ] && [ "$(gh release view "$tag" --json isDraft -q .isDraft 2>/dev/null || echo true)" = "false" ]; then
             echo "$tag is already released."
             echo "skip=true" >> "$GITHUB_OUTPUT"
           else
@@ -73,10 +73,20 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       # TDLib, built from pinned sources and cached (tdlib.yml); the phone module needs it to configure.
-      - uses: actions/download-artifact@v8
+      - name: TDLib cache key
+        id: tdlib-key
+        run: echo "key=tdlib-android-$(third_party/tdlib/build-android.sh --key)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v6
         with:
-          name: tdlib-android
           path: third_party/tdlib/out
+          key: ${{ steps.tdlib-key.outputs.key }}
+
+      - name: Verify TDLib libraries
+        run: |
+          for abi in arm64-v8a armeabi-v7a x86_64; do
+            test -s "third_party/tdlib/out/jniLibs/$abi/libtdjsonjava.so" || { echo "TDLib missing for $abi"; exit 1; }
+          done
 
       - uses: actions/setup-java@v6
         with:
@@ -119,6 +129,7 @@ jobs:
 
       - name: Upload failed test reports
         if: failure()
+        continue-on-error: true
         uses: actions/upload-artifact@v7
         with:
           name: test-failure-reports
@@ -136,10 +147,20 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       # TDLib, built from pinned sources and cached (tdlib.yml); the phone APK won't build without it.
-      - uses: actions/download-artifact@v8
+      - name: TDLib cache key
+        id: tdlib-key
+        run: echo "key=tdlib-android-$(third_party/tdlib/build-android.sh --key)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v6
         with:
-          name: tdlib-android
           path: third_party/tdlib/out
+          key: ${{ steps.tdlib-key.outputs.key }}
+
+      - name: Verify TDLib libraries
+        run: |
+          for abi in arm64-v8a armeabi-v7a x86_64; do
+            test -s "third_party/tdlib/out/jniLibs/$abi/libtdjsonjava.so" || { echo "TDLib missing for $abi"; exit 1; }
+          done
 
       - uses: actions/setup-java@v6
         with:
@@ -219,14 +240,20 @@ jobs:
           cp "$wear_apk" "dist/Wave-${TAG}-Wear-OS-Smartwatch.apk"
           (cd dist && sha256sum *.apk > SHA256SUMS.txt)
 
-      - name: Upload release APKs
+      - name: Upload APKs to draft release
         if: ${{ !inputs.verify_only }}
-        uses: actions/upload-artifact@v7
-        with:
-          name: release-apks-${{ github.run_id }}
-          path: dist/*
-          if-no-files-found: error
-          retention-days: 1
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.prepare.outputs.tag }}
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" dist/* --clobber
+          elif [ -f "docs/releases/${TAG#v}.md" ]; then
+            gh release create "$TAG" dist/* --draft --target "$GITHUB_SHA" --title "Wave $TAG" --notes-file "docs/releases/${TAG#v}.md"
+          else
+            gh release create "$TAG" dist/* --draft --target "$GITHUB_SHA" --title "Wave $TAG" --generate-notes
+          fi
 
       - name: Remove signing material
         if: always()
@@ -236,21 +263,11 @@ jobs:
     needs: [prepare, test, build]
     if: ${{ needs.prepare.outputs.skip != 'true' && !inputs.verify_only }}
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/download-artifact@v8
-        with:
-          name: release-apks-${{ github.run_id }}
-          path: dist
-      - name: GitHub release
+      - name: Publish GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.prepare.outputs.tag }}
-        # From main this also creates the tag, on the commit that was built.
-        run: |
-          if [ -f "docs/releases/${TAG#v}.md" ]; then
-            gh release create "$TAG" dist/* --target "$GITHUB_SHA" --title "Wave $TAG" --notes-file "docs/releases/${TAG#v}.md"
-          else
-            gh release create "$TAG" dist/* --target "$GITHUB_SHA" --title "Wave $TAG" --generate-notes
-          fi
+        # Undraft only after both test and build succeed.
+        run: gh release edit "$TAG" --draft=false --latest
