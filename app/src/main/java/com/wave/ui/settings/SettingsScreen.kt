@@ -83,9 +83,7 @@ import com.wave.data.download.Downloads
 import com.wave.data.download.downloadedPlayback
 import com.wave.data.download.withDownloadedPlayback
 import com.wave.data.history.History
-import com.wave.data.lastfm.LastFm
 import com.wave.data.library.LibraryStore
-import com.wave.data.listenbrainz.ListenBrainz
 import com.wave.data.local.LocalMusic
 import com.wave.data.releases.NewReleases
 import com.wave.data.settings.AppSettings
@@ -107,7 +105,6 @@ import com.wave.data.settings.SEED_COLORS
 import com.wave.data.settings.ThemeMode
 import com.wave.data.settings.VolumeLevel
 import com.wave.data.sponsorblock.SponsorBlock
-import com.wave.data.subsonic.Subsonic
 import com.wave.playback.AudioCache
 import com.wave.playback.BitPerfectUsb
 import com.wave.ui.components.AppSwitch
@@ -160,11 +157,11 @@ fun SettingsScreen(
     onOpenDownloads: () -> Unit = {},
     onOpenSpotify: () -> Unit = {},
     onOpenDevices: () -> Unit = {},
-    onOpenDiscord: () -> Unit = {},
+    @Suppress("UNUSED_PARAMETER") onOpenDiscord: () -> Unit = {},
     /** Your devices (Connect): the phone, computers and watches that see and control each other. */
     onOpenConnect: () -> Unit = {},
     /** Telegram as a music source: signing in, its chats and its cache. */
-    onOpenTelegram: () -> Unit = {},
+    @Suppress("UNUSED_PARAMETER") onOpenTelegram: () -> Unit = {},
     /** A page to open on (its key, "account" for Account & integrations); the main list when null. */
     startPage: String? = null,
 ) {
@@ -178,7 +175,7 @@ fun SettingsScreen(
     val signedIn by AccountStore.signedIn.collectAsState()
     val account by AccountStore.account.collectAsState()
     val updatePending = com.wave.ui.components.updatePending()
-    val sections = settingsSections(onOpenEqualizer, onOpenReplay, onOpenWrapped, onSignIn, onOpenDownloads, onOpenSpotify, onOpenDevices, onOpenDiscord, onOpenConnect, onOpenTelegram, onOpenAmazonImport = { amazonImportHelp = true })
+    val sections = settingsSections(onOpenEqualizer, onOpenReplay, onOpenWrapped, onSignIn, onOpenDownloads, onOpenSpotify, onOpenDevices, onOpenConnect, onOpenAmazonImport = { amazonImportHelp = true })
     val placed = remember(sections) { place(sections) }
     var sourcesOpen by rememberSaveable { mutableStateOf(false) }
     if (sourcesOpen) AudioAddonsSheet { sourcesOpen = false }
@@ -515,18 +512,12 @@ private fun settingsSections(
     onOpenDownloads: () -> Unit,
     onOpenSpotify: () -> Unit,
     onOpenDevices: () -> Unit,
-    onOpenDiscord: () -> Unit,
     onOpenConnect: () -> Unit,
-    onOpenTelegram: () -> Unit,
     onOpenAmazonImport: () -> Unit,
 ): List<Section> {
     // Read so a configuration pushed from the dashboard redraws the links below.
     com.wave.data.config.RemoteConfig.state.collectAsState().value
     val links = com.wave.data.config.RemoteConfig.current
-    val discord by com.wave.data.discord.DiscordRpc.account.collectAsState()
-    val discordOn by com.wave.data.discord.DiscordRpc.enabled.collectAsState()
-    val discordStatus by com.wave.data.discord.DiscordRpc.status.collectAsState()
-    val discordProblem by com.wave.data.discord.DiscordRpc.problem.collectAsState()
     val signedIn by AccountStore.signedIn.collectAsState()
     val account by AccountStore.account.collectAsState()
     val accounts by AccountStore.accounts.collectAsState()
@@ -535,9 +526,6 @@ private fun settingsSections(
     var downloadedPlaybackDialog by remember { mutableStateOf(false) }
     var lyricsSourcesDialog by remember { mutableStateOf(false) }
     var bitPerfectSheet by remember { mutableStateOf(false) }
-    var lastFmDialog by remember { mutableStateOf(false) }
-    var serverDialog by remember { mutableStateOf(false) }
-    var listenBrainzDialog by remember { mutableStateOf(false) }
     var sponsorBlockDialog by remember { mutableStateOf(false) }
     var update by remember { mutableStateOf<UpdateCheck.Release?>(null) }
     var showWhatsNew by remember { mutableStateOf(false) }
@@ -558,11 +546,6 @@ private fun settingsSections(
     var hiddenDialog by remember { mutableStateOf(false) }
     val hidden by LibraryStore.hidden.collectAsState()
     val followedArtists by NewReleases.followed.collectAsState()
-    val listenBrainz by ListenBrainz.account.collectAsState()
-    val listensWaiting by ListenBrainz.queued.collectAsState()
-    val musicServer by Subsonic.server.collectAsState()
-    val telegram by com.wave.data.telegram.Telegram.state.collectAsState()
-    val telegramLibrary by com.wave.data.telegram.Telegram.library.collectAsState()
     var lyricsAnimationDialog by remember { mutableStateOf(false) }
     var dockMotionDialog by remember { mutableStateOf(false) }
     var dockLensDialog by remember { mutableStateOf(false) }
@@ -576,8 +559,6 @@ private fun settingsSections(
     var pageTransitionDialog by remember { mutableStateOf(false) }
     var coverChangeDialog by remember { mutableStateOf(false) }
     var controlStyleDialog by remember { mutableStateOf(false) }
-    val lastFm by LastFm.account.collectAsState()
-    val scrobblesWaiting by LastFm.queued.collectAsState()
     val lyricsSettings by AppSettings.lyrics.collectAsState()
     var confirmSignOut by remember { mutableStateOf(false) }
     var listenAsOpen by remember { mutableStateOf(false) }
@@ -679,9 +660,6 @@ private fun settingsSections(
         )
     }
     if (lyricsSourcesDialog) LyricsSourcesDialog(onDismiss = { lyricsSourcesDialog = false })
-    if (lastFmDialog) LastFmDialog(onDismiss = { lastFmDialog = false })
-    if (serverDialog) ServerDialog(onDismiss = { serverDialog = false })
-    if (listenBrainzDialog) ListenBrainzDialog(onDismiss = { listenBrainzDialog = false })
     if (sponsorBlockDialog) SponsorBlockDialog(onDismiss = { sponsorBlockDialog = false })
     update?.let { UpdateDialog(it, onDismiss = { update = null }) }
     if (showWhatsNew) com.wave.ui.components.WhatsNewSheet(
@@ -2218,111 +2196,6 @@ private fun settingsSections(
                 },
                 Entry("Clear listening history", "delete history") {
                     NavRow("Clear listening history", { History.clear(); com.wave.data.history.ListenedCollections.clear(); message = "Listening history cleared." }, summary = "Removes Recents and Replay data", icon = ImageVector.vectorResource(AppIcons.DeleteSweep))
-                },
-            ),
-        ),
-        Section(
-            "Your music server",
-            listOfNotNull(
-                Entry("Music server", "subsonic navidrome gonic airsonic jellyfin flac lossless server sign out disconnect") {
-                    val connected = musicServer
-                    ServiceRow(
-                        ServiceKind.Server, "Music server",
-                        connectedAs = connected?.let { com.wave.i18n.Tr.f("{0} on {1}", it.user, it.url.substringAfter("://")) },
-                        detail = if (connected == null) "Stream your own FLAC and hi-res files from any Subsonic server" else "Streams stored files as they are",
-                        onClick = { serverDialog = true },
-                        actions = listOf(
-                            ServiceAction("Sign in again") { serverDialog = true },
-                            ServiceAction("Disconnect", danger = true) { Subsonic.disconnect() },
-                        ),
-                        chevron = false,
-                    )
-                },
-            ),
-        ),
-        Section(
-            "Telegram",
-            listOfNotNull(
-                Entry("Telegram", "telegram chats saved messages music source flac mp3 cloud library cache sign out disconnect") {
-                    val ready = telegram as? com.wave.data.telegram.TelegramState.Ready
-                    ServiceRow(
-                        ServiceKind.Telegram, "Telegram",
-                        connectedAs = ready?.let { com.wave.i18n.Tr.f("Connected as {0}", it.name.ifBlank { com.wave.i18n.Tr.t("you") }) },
-                        detail = when {
-                            telegram == com.wave.data.telegram.TelegramState.Unavailable -> "Not available on this device"
-                            ready == null -> "Play the music in your chats, such as Saved Messages, streamed as it plays"
-                            telegramLibrary.sources.isEmpty() -> "Pick the chats to play music from"
-                            else -> com.wave.i18n.Tr.f("{0} songs from {1} chats", telegramLibrary.tracks.size, telegramLibrary.sources.size)
-                        },
-                        onClick = onOpenTelegram,
-                        enabled = telegram != com.wave.data.telegram.TelegramState.Unavailable,
-                        actions = listOf(
-                            ServiceAction("Chats and cache", onClick = onOpenTelegram),
-                            ServiceAction("Sync now") { com.wave.data.telegram.Telegram.syncInBackground() },
-                        ),
-                    )
-                },
-            ),
-        ),
-        Section(
-            "Discord",
-            listOfNotNull(
-                Entry("Show on Discord", "discord rich presence status listening activity profile sign out disconnect") {
-                    val who = discord
-                    ServiceRow(
-                        ServiceKind.Discord, "Discord",
-                        connectedAs = who?.let { com.wave.i18n.Tr.f("Connected as {0}", it.name) },
-                        detail = when {
-                            who == null -> "Show the song you play on your Discord profile"
-                            !discordOn -> "Off: nothing shows on your profile"
-                            discordProblem != null -> discordProblem!!
-                            discordStatus == com.wave.data.discord.DiscordRpc.Status.Ready -> "Showing what you play on your profile"
-                            else -> "Shows what you play on your profile while music plays"
-                        },
-                        onClick = { if (who == null) onOpenDiscord() else com.wave.data.discord.DiscordRpc.setEnabled(!discordOn) },
-                        actions = listOf(ServiceAction("Disconnect", danger = true) { com.wave.data.discord.DiscordRpc.signOut() }),
-                        trailing = if (who != null) { { AppSwitch(discordOn, { v -> com.wave.data.discord.DiscordRpc.setEnabled(v) }) } } else null,
-                    )
-                },
-            ),
-        ),
-        Section(
-            "Last.fm (optional)",
-            listOfNotNull(
-                Entry("Last.fm scrobbling", "scrobble lastfm audioscrobbler history sign out disconnect") {
-                    val who = lastFm
-                    ServiceRow(
-                        ServiceKind.LastFm, "Last.fm",
-                        connectedAs = who?.let { com.wave.i18n.Tr.f("Scrobbling as {0}", it.user) },
-                        detail = when {
-                            who == null -> "Scrobble what you play with your own Last.fm API account"
-                            scrobblesWaiting > 0 -> com.wave.i18n.Tr.f("{0} scrobbles waiting to send", scrobblesWaiting)
-                            else -> "Songs count after half their length or 4 minutes"
-                        },
-                        onClick = { if (who == null) lastFmDialog = true },
-                        actions = listOf(ServiceAction("Disconnect", danger = true) { LastFm.signOut() }),
-                        chevron = false,
-                    )
-                },
-            ),
-        ),
-        Section(
-            "ListenBrainz (optional)",
-            listOfNotNull(
-                Entry("ListenBrainz", "listenbrainz scrobble history recommendations metabrainz sign out disconnect") {
-                    val who = listenBrainz
-                    ServiceRow(
-                        ServiceKind.ListenBrainz, "ListenBrainz",
-                        connectedAs = who?.let { com.wave.i18n.Tr.f("Sending listens as {0}", it.user) },
-                        detail = when {
-                            who == null -> "Free, open listening history, and recommendations on Home"
-                            listensWaiting > 0 -> com.wave.i18n.Tr.f("{0} listens waiting to send", listensWaiting)
-                            else -> "Recommendations from your listens show on Home"
-                        },
-                        onClick = { if (who == null) listenBrainzDialog = true },
-                        actions = listOf(ServiceAction("Disconnect", danger = true) { ListenBrainz.signOut() }),
-                        chevron = false,
-                    )
                 },
             ),
         ),
