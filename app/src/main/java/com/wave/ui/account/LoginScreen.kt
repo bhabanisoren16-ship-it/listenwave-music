@@ -141,8 +141,7 @@ fun LoginScreen(onDone: () -> Unit) {
                     }
                     webViewClient = object : WebViewClient() {
                         override fun shouldOverrideUrlLoading(view: WebView, request: android.webkit.WebResourceRequest): Boolean {
-                            val scheme = request.url.scheme?.lowercase()
-                            return scheme != "https" && scheme != "http"
+                            return request.url.scheme?.lowercase() != "https"
                         }
 
                         override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) {

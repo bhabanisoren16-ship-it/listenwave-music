@@ -326,6 +326,11 @@ if (!app.requestSingleInstanceLock()) {
       event.preventDefault();
       openOutside(url);
     });
+    contents.on('will-redirect', (event, url) => {
+      if (isAppUrl(url)) return;
+      event.preventDefault();
+      openOutside(url);
+    });
     contents.on('will-attach-webview', (event) => event.preventDefault());
 
     // The title bar the page draws: its buttons, and the state they show (dimmed while the
@@ -386,6 +391,7 @@ if (!app.requestSingleInstanceLock()) {
   app.on('activate', showWindow);
   // No web contents may make another window or load another site.
   app.on('web-contents-created', (_event, contents) => {
+    contents.on('will-attach-webview', (event) => event.preventDefault());
     contents.setWindowOpenHandler(({ url }) => {
       openOutside(url);
       return { action: 'deny' };

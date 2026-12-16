@@ -4,6 +4,7 @@ import * as core from '../../../extension/lib/spotifyCore.ts';
 import { fetchWithDeadline } from '../../../extension/lib/http.ts';
 import { chromeAgent } from './proxy.ts';
 import { JsonStore } from './store.ts';
+import { isAllowedSpotifyNavigation, isSessionValue, isSpotifyCookie } from './spotifyPolicy.ts';
 import type { Vault } from './vault.ts';
 
 /**
@@ -17,10 +18,6 @@ import type { Vault } from './vault.ts';
 const SESSION_KEY = 'spotify.session';
 const WEB_PLAYER = 'https://open.spotify.com';
 const SIGN_IN = 'https://accounts.spotify.com/login?continue=https%3A%2F%2Fopen.spotify.com%2F';
-/** The cookie's value as Spotify sets it: a long URL-safe token. */
-const SESSION_VALUE = /^[A-Za-z0-9_\-]{20,1024}$/;
-
-export const isSessionValue = (value: string): boolean => SESSION_VALUE.test(value);
 
 function platform(): 'windows' | 'macos' | 'linux' {
   return process.platform === 'win32' ? 'windows' : process.platform === 'darwin' ? 'macos' : 'linux';
@@ -76,6 +73,14 @@ export class SpotifySession {
     ses.setPermissionRequestHandler((_contents, _permission, callback) => callback(false));
     ses.setPermissionCheckHandler(() => false);
     ses.on('will-download', (event) => event.preventDefault());
+    ses.webRequest.onBeforeRequest((details, callback) => {
+      try {
+        const { protocol } = new URL(details.url);
+        callback({ cancel: protocol !== 'https:' && protocol !== 'about:' && protocol !== 'blob:' && protocol !== 'data:' });
+      } catch {
+        callback({ cancel: true });
+      }
+    });
     const win = new BrowserWindow({
       width: 480,
       height: 720,
@@ -87,22 +92,17 @@ export class SpotifySession {
     this.window = win;
     const contents = win.webContents;
     // Only Spotify's own pages, and Google's, Apple's and Facebook's for the sign-in buttons.
-    const allowed = (url: string) => {
-      try {
-        const { protocol, hostname } = new URL(url);
-        return protocol === 'https:' && /(^|\.)(spotify\.com|google\.com|apple\.com|facebook\.com)$/.test(hostname);
-      } catch {
-        return false;
-      }
-    };
     const guard = (target: Electron.WebContents) => {
       target.on('will-navigate', (event, url) => {
-        if (!allowed(url)) event.preventDefault();
+        if (!isAllowedSpotifyNavigation(url)) event.preventDefault();
+      });
+      target.on('will-redirect', (event, url) => {
+        if (!isAllowedSpotifyNavigation(url)) event.preventDefault();
       });
       // A "Continue with Google" or Apple button opens its page as a pop-up that reports back
       // to the sign-in page: it opens over this window, on the same throwaway session.
       target.setWindowOpenHandler(({ url }) =>
-        allowed(url)
+        isAllowedSpotifyNavigation(url)
           ? {
               action: 'allow',
               overrideBrowserWindowOptions: {
@@ -127,7 +127,7 @@ export class SpotifySession {
       await this.announce();
     };
     const onCookie = (_event: unknown, cookie: Electron.Cookie, _cause: string, removed: boolean) => {
-      if (!removed && cookie.name === 'sp_dc' && (cookie.domain ?? '').endsWith('spotify.com')) void take(cookie.value);
+      if (!removed && isSpotifyCookie(cookie)) void take(cookie.value);
     };
     ses.cookies.on('changed', onCookie);
     win.on('closed', () => {

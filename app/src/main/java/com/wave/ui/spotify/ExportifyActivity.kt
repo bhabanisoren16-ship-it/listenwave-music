@@ -174,9 +174,8 @@ class ExportifyActivity : ComponentActivity() {
 
     private inner class Client : WebViewClient() {
         override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
-            // Exportify and Spotify's login stay in here; app links (intent://, spotify:) go nowhere.
-            val scheme = request.url.scheme?.lowercase()
-            return scheme != "https" && scheme != "http"
+            // Exportify and Spotify's login stay in here over HTTPS only; app links (intent://, spotify:, http:) go nowhere.
+            return request.url.scheme?.lowercase() != "https"
         }
 
         override fun onPageStarted(view: WebView, url: String?, favicon: android.graphics.Bitmap?) {

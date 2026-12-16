@@ -178,8 +178,7 @@ private fun DiscordWebPageView(
                 }
                 webViewClient = object : WebViewClient() {
                     override fun shouldOverrideUrlLoading(view: WebView, request: android.webkit.WebResourceRequest): Boolean {
-                        val scheme = request.url.scheme?.lowercase()
-                        return scheme != "https" && scheme != "http"
+                        return request.url.scheme?.lowercase() != "https"
                     }
                     override fun onReceivedError(view: WebView, request: android.webkit.WebResourceRequest, error: android.webkit.WebResourceError) {
                         if (request.isForMainFrame && !gone.get()) {
@@ -517,8 +516,7 @@ private fun CaptchaView(asked: DiscordLogin.Step.Captcha, modifier: Modifier, on
                     override fun shouldOverrideUrlLoading(view: WebView, request: android.webkit.WebResourceRequest): Boolean {
                         // The puzzle's own frames load as they like; a link it opens in the page (its terms) goes outside.
                         if (!request.isForMainFrame) return false
-                        val scheme = request.url.scheme?.lowercase()
-                        if (scheme == "https" || scheme == "http") {
+                        if (request.url.scheme?.lowercase() == "https") {
                             runCatching { context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, request.url)) }
                         }
                         return true

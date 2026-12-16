@@ -1,0 +1,2 @@
+- Disabled Android Auto Backup and strict-isolated WebView file/content/mixed-content access.
+- Enforced HTTPS-only WebView navigation and hardened Electron desktop redirect, cookie, and webview guards.
