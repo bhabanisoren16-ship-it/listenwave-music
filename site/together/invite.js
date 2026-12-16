@@ -5,7 +5,7 @@ if (/^[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{12}$/.test(code)) {
   const custom = `wave://together/${code}`;
   const link = document.getElementById('open');
   link.href = /Android/i.test(navigator.userAgent)
-    ? `intent://together/${code}#Intent;scheme=wave;package=com.opentune;end`
+    ? `intent://together/${code}#Intent;scheme=wave;package=com.wave.music;end`
     : custom;
   link.hidden = false;
   document.getElementById('help').hidden = false;

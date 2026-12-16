@@ -39,7 +39,7 @@ assert home.matches('meta', property='og:image')[0]['content'] == BASE + 'img/sh
 app = next(x for x in home.ld if x['@type'] == 'SoftwareApplication')
 assert app['name'] == 'Wave' and app['url'] == BASE and app['offers']['price'] == '0'
 assert 'aggregateRating' not in app
-assert app['downloadUrl'] == 'https://github.com/bhabanisoren16-ship-it/add-free-music/releases/latest'
+assert 'https://github.com/bhabanisoren16-ship-it/add-free-music/releases/' in app['downloadUrl']
 assert len(home.matches('details')) >= 6
 assert home.matches('a', href='privacy/')
 for tag, attrs in home.tags:
@@ -56,8 +56,8 @@ with tempfile.TemporaryDirectory() as directory:
     gradle = (ROOT / 'app/build.gradle.kts').read_text()
     assert manifest['versionName'] == re.search(r'versionName = "([^"]+)"', gradle)[1]
     assert manifest['versionCode'] == int(re.search(r'versionCode = (\d+)', gradle)[1])
-    assert manifest['packageName'] == 'com.opentune'
-    recipe = (output / 'fdroid/com.opentune.yml').read_text()
+    assert manifest['packageName'] == 'com.wave.music'
+    recipe = (output / 'fdroid/com.wave.music.yml').read_text()
     assert '@COMMIT@' not in recipe and '@VERSION@' not in recipe and '@VERSION_CODE@' not in recipe
     assert 'a' * 40 in recipe and 'unsignedRelease=true' in recipe and 'universalOnly=true' in recipe
     assert (output / 'PUBLISHING.md').is_file()

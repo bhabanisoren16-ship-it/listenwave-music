@@ -24,7 +24,7 @@ android {
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "com.opentune.tv"
+        applicationId = "com.wave.music.tv"
         // Android 8.0, the same floor as :core.
         minSdk = 26
         targetSdk = 36
@@ -81,6 +81,8 @@ kotlin {
         jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
     }
 }
+
+base.archivesName.set("Wave-TV-v$appVersionName")
 
 dependencies {
     implementation(project(":core"))

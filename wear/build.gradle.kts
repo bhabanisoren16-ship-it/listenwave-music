@@ -25,9 +25,8 @@ android {
     compileSdk = 37
 
     defaultConfig {
-        // The phone app's id, as Wear OS's data layer needs: it only links a phone and a watch app
-        // that share their package name and signing key (both are signed with the same key).
-        applicationId = "com.opentune"
+        // Matches the phone app's distinct Wave id so Wear OS's data layer links the two.
+        applicationId = "com.wave.music"
         // Wear OS 3 and later.
         minSdk = 30
         targetSdk = 36
@@ -84,6 +83,8 @@ kotlin {
         jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
     }
 }
+
+base.archivesName.set("Wave-Wear-v$appVersionName")
 
 dependencies {
     implementation(project(":core"))

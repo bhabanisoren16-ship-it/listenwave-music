@@ -400,15 +400,15 @@ compose.desktop {
             modules("java.instrument", "java.management", "java.net.http", "java.scripting", "java.sql", "jdk.crypto.ec", "jdk.dynalink", "jdk.httpserver", "jdk.jfr", "jdk.security.auth", "jdk.unsupported")
             macOS {
                 iconFile.set(project.file("packaging/icons/AppIcon.icns"))
-                bundleID = "com.opentune.desktop"
-                // wave:// and opentune:// links open in the app; macOS hands them over as Apple Events (DeepLinks).
+                bundleID = "com.wave.desktop"
+                // wave:// links open in the app; macOS hands them over as Apple Events (DeepLinks).
                 infoPlist {
                     extraKeysRawXml = """
                         <key>CFBundleURLTypes</key>
                         <array>
                             <dict>
                                 <key>CFBundleURLName</key>
-                                <string>com.opentune.desktop</string>
+                                <string>com.wave.desktop</string>
                                 <key>CFBundleURLSchemes</key>
                                 <array><string>wave</string><string>opentune</string></array>
                             </dict>
@@ -423,8 +423,7 @@ compose.desktop {
             }
             linux {
                 iconFile.set(project.file("packaging/icons/AppIcon.png"))
-                // The deb and rpm keep the old package name, so they upgrade an OpenTune install in place.
-                packageName = "opentune"
+                packageName = "wave"
                 debMaintainer = "bhabanisoren16-ship-it@users.noreply.github.com"
                 rpmLicenseType = "GPL-3.0"
             }

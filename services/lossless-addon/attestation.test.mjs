@@ -18,14 +18,15 @@ const seq = (...n) => tlv(48, concat(n)), set = (...n) => tlv(49, concat(n)), oc
 const tagged = (tag, value) => tlv(tag < 31 ? [160 + tag] : [191, 128 + (tag >> 7), tag & 127], value);
 const challenge = randomBytes(32).toString('base64url'), signer = 'ab'.repeat(32);
 const quiet = { log: () => {} }, DAY = 86400000;
-function description({ security = 1, locked = true, boot = 0, packageName = 'com.opentune', digest = signer, c = challenge, origin = 0 } = {}) {
+function description({ security = 1, locked = true, boot = 0, packageName = 'com.wave.music', digest = signer, c = challenge, origin = 0 } = {}) {
   return seq(int(100), en(security), int(100), en(security), octet(Buffer.from(c, 'base64url')), octet(Buffer.alloc(0)),
     seq(tagged(709, octet(seq(set(seq(octet(bytes(packageName)), int(44))), set(octet(Buffer.from(digest, 'hex'))))))),
     seq(tagged(1, set(int(2))), tagged(702, int(origin)), tagged(704, seq(octet(Buffer.alloc(32)), tlv(1, Buffer.from([locked ? 255 : 0])), en(boot), octet(Buffer.alloc(32))))));
 }
 test('description requires exact app/signer, fresh challenge, hardware key and locked verified boot', () => {
   validateDescription(description(), challenge, [signer]);
-  for (const change of [{ security: 0 }, { locked: false }, { boot: 1 }, { boot: 2 }, { packageName: 'com.fake.opentune' }, { digest: 'cd'.repeat(32) }, { origin: 2 }, { c: randomBytes(32).toString('base64url') }]) {
+  validateDescription(description({ packageName: 'com.opentune' }), challenge, [signer]);
+  for (const change of [{ security: 0 }, { locked: false }, { boot: 1 }, { boot: 2 }, { packageName: 'com.fake.wave' }, { packageName: 'com.neptune' }, { digest: 'cd'.repeat(32) }, { origin: 2 }, { c: randomBytes(32).toString('base64url') }]) {
     assert.throws(() => validateDescription(description(change), challenge, [signer]));
   }
   assert.throws(() => validateDescription(description(), challenge, []));

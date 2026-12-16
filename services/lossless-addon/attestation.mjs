@@ -69,7 +69,7 @@ export function validateDescription(bytes, challenge, signerDigests) {
   const packages = typed(app[0], 17).children, signers = typed(app[1], 17).children;
   if (packages.length !== 1 || signers.length !== 1) fail();
   const pkg = typed(packages[0], 16).children;
-  if (pkg.length !== 2 || typed(pkg[0], 4).value.toString('utf8') !== 'com.opentune') fail('APP_ID_MISMATCH');
+  if (pkg.length !== 2 || !['com.wave.music', 'com.opentune'].includes(typed(pkg[0], 4).value.toString('utf8'))) fail('APP_ID_MISMATCH');
   integer(pkg[1]);
   if (!signerDigests.includes(hex(typed(signers[0], 4).value))) fail('APP_SIGNER_MISMATCH');
 }

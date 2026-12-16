@@ -17,11 +17,11 @@ android {
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "com.opentune"
+        applicationId = "com.wave.music"
         minSdk = 26
         targetSdk = 36
-        versionCode = 50
-        versionName = "1.2.2"
+        versionCode = 51
+        versionName = "1.2.3"
         // This version's store changelog, shown as What's new when a release
         // goes out before the app's own notes for it are written.
         val changelog = rootProject.file("fastlane/metadata/android/en-US/changelogs/$versionCode.txt")
@@ -109,6 +109,8 @@ kotlin {
         jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
     }
 }
+
+base.archivesName.set("Wave-v${android.defaultConfig.versionName}")
 
 dependencies {
     // ---- Compose (Material 3) ----

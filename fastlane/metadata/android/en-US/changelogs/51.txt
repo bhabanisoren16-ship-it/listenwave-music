@@ -1,0 +1,3 @@
+• Distinct Wave Android package ID (com.wave.music) and Wave APK naming so Wave installs cleanly on its own
+• Studio Clarity mastering audio curve and pure float linear loudness normalization enabled by default across Android and Web
+• Cleaner un-compressed YouTube stream selection and direct universal APK download
