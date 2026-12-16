@@ -1,5 +1,153 @@
 [
   {
+    "tag_name": "v1.2.3",
+    "name": "Wave v1.2.3",
+    "published_at": "2026-12-16T09:40:35Z",
+    "html_url": "https://github.com/bhabanisoren16-ship-it/add-free-music/releases/tag/v1.2.3",
+    "draft": false,
+    "prerelease": false,
+    "body": "## What's Changed\n* Bump ws from 8.22.0 to 8.23.2 in /web by @dependabot[bot] in https://github.com/bhabanisoren16-ship-it/add-free-music/pull/1\n* Bump react-router from 8.4.0 to 8.5.1 in /web by @dependabot[bot] in https://github.com/bhabanisoren16-ship-it/add-free-music/pull/2\n* Bump happy-dom from 21.0.1 to 21.0.4 in /web by @dependabot[bot] in https://github.com/bhabanisoren16-ship-it/add-free-music/pull/3\n* Bump css-what from 8.0.0 to 8.1.0 in /web by @dependabot[bot] in https://github.com/bhabanisoren16-ship-it/add-free-music/pull/4\n\n## New Contributors\n* @dependabot[bot] made their first contribution in https://github.com/bhabanisoren16-ship-it/add-free-music/pull/1\n\n**Full Changelog**: https://github.com/bhabanisoren16-ship-it/add-free-music/compare/v1.2.2...v1.2.3",
+    "assets": [
+      {
+        "name": "SHA256SUMS.txt",
+        "browser_download_url": "https://github.com/bhabanisoren16-ship-it/add-free-music/releases/download/v1.2.3/SHA256SUMS.txt",
+        "size": 659,
+        "download_count": 0
+      },
+      {
+        "name": "Wave-v1.2.3-Android-All-Devices-universal.apk",
+        "browser_download_url": "https://github.com/bhabanisoren16-ship-it/add-free-music/releases/download/v1.2.3/Wave-v1.2.3-Android-All-Devices-universal.apk",
+        "size": 84626136,
+        "download_count": 0
+      },
+      {
+        "name": "Wave-v1.2.3-Android-Emulator-Chromebook-x86_64.apk",
+        "browser_download_url": "https://github.com/bhabanisoren16-ship-it/add-free-music/releases/download/v1.2.3/Wave-v1.2.3-Android-Emulator-Chromebook-x86_64.apk",
+        "size": 41321639,
+        "download_count": 0
+      },
+      {
+        "name": "Wave-v1.2.3-Android-Phone-32bit-armeabi-v7a.apk",
+        "browser_download_url": "https://github.com/bhabanisoren16-ship-it/add-free-music/releases/download/v1.2.3/Wave-v1.2.3-Android-Phone-32bit-armeabi-v7a.apk",
+        "size": 34201098,
+        "download_count": 0
+      },
+      {
+        "name": "Wave-v1.2.3-Android-Phone-64bit-arm64-v8a.apk",
+        "browser_download_url": "https://github.com/bhabanisoren16-ship-it/add-free-music/releases/download/v1.2.3/Wave-v1.2.3-Android-Phone-64bit-arm64-v8a.apk",
+        "size": 38350812,
+        "download_count": 0
+      },
+      {
+        "name": "Wave-v1.2.3-Android-TV-Google-TV.apk",
+        "browser_download_url": "https://github.com/bhabanisoren16-ship-it/add-free-music/releases/download/v1.2.3/Wave-v1.2.3-Android-TV-Google-TV.apk",
+        "size": 18954443,
+        "download_count": 0
+      },
+      {
+        "name": "Wave-v1.2.3-Desktop-SHA256SUMS.txt",
+        "browser_download_url": "https://github.com/bhabanisoren16-ship-it/add-free-music/releases/download/v1.2.3/Wave-v1.2.3-Desktop-SHA256SUMS.txt",
+        "size": 791,
+        "download_count": 0
+      },
+      {
+        "name": "Wave-v1.2.3-Linux-All-Distros-64bit-x86_64.AppImage",
+        "browser_download_url": "https://github.com/bhabanisoren16-ship-it/add-free-music/releases/download/v1.2.3/Wave-v1.2.3-Linux-All-Distros-64bit-x86_64.AppImage",
+        "size": 193382904,
+        "download_count": 0
+      },
+      {
+        "name": "Wave-v1.2.3-Linux-All-Distros-64bit-x86_64.AppImage.sha256",
+        "browser_download_url": "https://github.com/bhabanisoren16-ship-it/add-free-music/releases/download/v1.2.3/Wave-v1.2.3-Linux-All-Distros-64bit-x86_64.AppImage.sha256",
+        "size": 118,
+        "download_count": 0
+      },
+      {
+        "name": "Wave-v1.2.3-Linux-Fedora-RHEL-64bit-x86_64.rpm",
+        "browser_download_url": "https://github.com/bhabanisoren16-ship-it/add-free-music/releases/download/v1.2.3/Wave-v1.2.3-Linux-Fedora-RHEL-64bit-x86_64.rpm",
+        "size": 180387376,
+        "download_count": 0
+      },
+      {
+        "name": "Wave-v1.2.3-Linux-Fedora-RHEL-64bit-x86_64.rpm.sha256",
+        "browser_download_url": "https://github.com/bhabanisoren16-ship-it/add-free-music/releases/download/v1.2.3/Wave-v1.2.3-Linux-Fedora-RHEL-64bit-x86_64.rpm.sha256",
+        "size": 113,
+        "download_count": 0
+      },
+      {
+        "name": "Wave-v1.2.3-Linux-Ubuntu-Debian-64bit-amd64.deb",
+        "browser_download_url": "https://github.com/bhabanisoren16-ship-it/add-free-music/releases/download/v1.2.3/Wave-v1.2.3-Linux-Ubuntu-Debian-64bit-amd64.deb",
+        "size": 180301484,
+        "download_count": 0
+      },
+      {
+        "name": "Wave-v1.2.3-Linux-Ubuntu-Debian-64bit-amd64.deb.sha256",
+        "browser_download_url": "https://github.com/bhabanisoren16-ship-it/add-free-music/releases/download/v1.2.3/Wave-v1.2.3-Linux-Ubuntu-Debian-64bit-amd64.deb.sha256",
+        "size": 114,
+        "download_count": 0
+      },
+      {
+        "name": "Wave-v1.2.3-macOS-Apple-Silicon-M1-M2-M3-M4-arm64.dmg",
+        "browser_download_url": "https://github.com/bhabanisoren16-ship-it/add-free-music/releases/download/v1.2.3/Wave-v1.2.3-macOS-Apple-Silicon-M1-M2-M3-M4-arm64.dmg",
+        "size": 204155615,
+        "download_count": 0
+      },
+      {
+        "name": "Wave-v1.2.3-macOS-Apple-Silicon-M1-M2-M3-M4-arm64.dmg.sha256",
+        "browser_download_url": "https://github.com/bhabanisoren16-ship-it/add-free-music/releases/download/v1.2.3/Wave-v1.2.3-macOS-Apple-Silicon-M1-M2-M3-M4-arm64.dmg.sha256",
+        "size": 120,
+        "download_count": 0
+      },
+      {
+        "name": "Wave-v1.2.3-Wear-OS-Smartwatch.apk",
+        "browser_download_url": "https://github.com/bhabanisoren16-ship-it/add-free-music/releases/download/v1.2.3/Wave-v1.2.3-Wear-OS-Smartwatch.apk",
+        "size": 28781212,
+        "download_count": 0
+      },
+      {
+        "name": "Wave-v1.2.3-Windows-PC-64bit-Installer-setup.exe",
+        "browser_download_url": "https://github.com/bhabanisoren16-ship-it/add-free-music/releases/download/v1.2.3/Wave-v1.2.3-Windows-PC-64bit-Installer-setup.exe",
+        "size": 196969984,
+        "download_count": 0
+      },
+      {
+        "name": "Wave-v1.2.3-Windows-PC-64bit-Installer-setup.exe.sha256",
+        "browser_download_url": "https://github.com/bhabanisoren16-ship-it/add-free-music/releases/download/v1.2.3/Wave-v1.2.3-Windows-PC-64bit-Installer-setup.exe.sha256",
+        "size": 115,
+        "download_count": 0
+      },
+      {
+        "name": "Wave-v1.2.3-Windows-PC-64bit-MSI.msi",
+        "browser_download_url": "https://github.com/bhabanisoren16-ship-it/add-free-music/releases/download/v1.2.3/Wave-v1.2.3-Windows-PC-64bit-MSI.msi",
+        "size": 196387192,
+        "download_count": 0
+      },
+      {
+        "name": "Wave-v1.2.3-Windows-PC-64bit-MSI.msi.sha256",
+        "browser_download_url": "https://github.com/bhabanisoren16-ship-it/add-free-music/releases/download/v1.2.3/Wave-v1.2.3-Windows-PC-64bit-MSI.msi.sha256",
+        "size": 103,
+        "download_count": 0
+      },
+      {
+        "name": "Wave-v1.2.3-Windows-PC-64bit-Portable.zip",
+        "browser_download_url": "https://github.com/bhabanisoren16-ship-it/add-free-music/releases/download/v1.2.3/Wave-v1.2.3-Windows-PC-64bit-Portable.zip",
+        "size": 195815922,
+        "download_count": 0
+      },
+      {
+        "name": "Wave-v1.2.3-Windows-PC-64bit-Portable.zip.sha256",
+        "browser_download_url": "https://github.com/bhabanisoren16-ship-it/add-free-music/releases/download/v1.2.3/Wave-v1.2.3-Windows-PC-64bit-Portable.zip.sha256",
+        "size": 108,
+        "download_count": 0
+      }
+    ],
+    "highlights": [
+      "Distinct Wave Android package ID (com.wave.music) and Wave APK naming so Wave installs cleanly on its own",
+      "Studio Clarity mastering audio curve and pure float linear loudness normalization enabled by default across Android and Web",
+      "Cleaner un-compressed YouTube stream selection and direct universal APK download"
+    ]
+  },
+  {
     "tag_name": "v1.2.2",
     "name": "Wave v1.2.2",
     "published_at": "2026-12-13T19:00:49Z",
@@ -18,7 +166,7 @@
         "name": "Wave-v1.2.2-Android-All-Devices-universal.apk",
         "browser_download_url": "https://github.com/bhabanisoren16-ship-it/add-free-music/releases/download/v1.2.2/Wave-v1.2.2-Android-All-Devices-universal.apk",
         "size": 84623512,
-        "download_count": 2
+        "download_count": 4
       },
       {
         "name": "Wave-v1.2.2-Android-Emulator-Chromebook-x86_64.apk",
