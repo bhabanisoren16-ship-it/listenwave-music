@@ -368,7 +368,8 @@ fun SettingsScreen(
 /** What the Audio sources row says: how many lossless sources are on, or that there are none yet. */
 @Composable
 private fun audioSourcesSummary(): String {
-    val addons by com.wave.data.addons.AddonStore.addons.collectAsState()
+    val allAddons by com.wave.data.addons.AddonStore.addons.collectAsState()
+    val addons = remember(allAddons) { allAddons.filterNot { it.admin } }
     val on = addons.count { it.enabled && !it.ownerOff }
     return when {
         addons.isEmpty() -> com.wave.i18n.Tr.t("Add lossless sources and choose their order")

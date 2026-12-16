@@ -14,6 +14,7 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.test.core.app.ApplicationProvider
 import com.wave.data.addons.AddonManifest
 import com.wave.data.addons.AddonStore
+import com.wave.data.addons.AudioAddon
 import com.wave.data.library.LibraryStore
 import com.wave.data.settings.AppSettings
 import com.wave.data.settings.ThemeMode
@@ -114,6 +115,24 @@ class AccountPageTest {
         compose.onNodeWithText("Move down").performClick()
         compose.waitForIdle()
         assertEquals(listOf("Second Source", "First Source"), AddonStore.addons.value.map { it.manifest.name })
+    }
+
+    @Test fun adminAndEmptyLosslessListStayHidden() {
+        AppSettings.init(context)
+        AddonStore.init(context)
+        try {
+            AddonStore.syncCommunity(listOf(AudioAddon("admin:x", "https://example.com", AddonManifest("admin:x", "Opentune Bridge", "1"), admin = true)))
+            compose.setContent {
+                WaveTheme(ThemeSettings().copy(mode = ThemeMode.DARK, dynamicColor = false)) {
+                    AudioAddonsPage(onDismiss = {}, onAdd = {}, notice = null, onNotice = {})
+                }
+            }
+            compose.onAllNodesWithText("Lossless, in order").assertCountEquals(0)
+            compose.onAllNodesWithText("Admin").assertCountEquals(0)
+            compose.onAllNodesWithText("Opentune Bridge").assertCountEquals(0)
+        } finally {
+            AddonStore.syncCommunity(emptyList())
+        }
     }
 
     @Test fun aTallerRowCanStillBeDraggedToTheTop() {

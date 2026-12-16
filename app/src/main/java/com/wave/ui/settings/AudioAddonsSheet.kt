@@ -118,7 +118,8 @@ private enum class Tone { Good, Waiting, Off, Bad }
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun AudioAddonsPage(onDismiss: () -> Unit, onAdd: () -> Unit, notice: String?, onNotice: (String?) -> Unit) {
-    val addons by AddonStore.addons.collectAsState()
+    val allAddons by AddonStore.addons.collectAsState()
+    val addons = remember(allAddons) { allAddons.filterNot { it.admin } }
     val playback by AppSettings.playback.collectAsState()
     val ui by AppSettings.ui.collectAsState()
     val rowHeights = remember { mutableStateMapOf<String, Int>() }
@@ -156,17 +157,10 @@ internal fun AudioAddonsPage(onDismiss: () -> Unit, onAdd: () -> Unit, notice: S
                 }
             }
 
-            com.wave.ui.components.GroupLabel("Lossless, in order")
-            com.wave.ui.components.GroupCard {
-                if (addons.isEmpty()) {
-                    Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 28.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Icon(ImageVector.vectorResource(AppIcons.Extension), null, tint = c.onSurfaceVariant, modifier = Modifier.size(32.dp))
-                        Spacer(Modifier.height(10.dp))
-                        Text("No lossless sources yet", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                        Text("Add one with its URL. Until then, songs play from the sources below.", style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 4.dp))
-                    }
-                }
-                val cardShape = AppShapes.large
+            if (addons.isNotEmpty()) {
+                com.wave.ui.components.GroupLabel("Lossless, in order")
+                com.wave.ui.components.GroupCard {
+                    val cardShape = AppShapes.large
                 addons.forEachIndexed { index, addon ->
                     key(addon.key) {
                         val top = addons.take(index).sumOf { rowHeights[it.key] ?: 100 }.toFloat()
@@ -305,12 +299,13 @@ internal fun AudioAddonsPage(onDismiss: () -> Unit, onAdd: () -> Unit, notice: S
                         }
                     }
                 }
+                }
+                Text(
+                    "Drag to change the order, or tap a source for more. If one has no match or can't be reached, the next is tried.",
+                    style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant,
+                    modifier = Modifier.padding(start = 28.dp, end = 28.dp, top = 10.dp),
+                )
             }
-            Text(
-                "Drag to change the order, or tap a source for more. If one has no match or can't be reached, the next is tried.",
-                style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant,
-                modifier = Modifier.padding(start = 28.dp, end = 28.dp, top = 10.dp),
-            )
 
             com.wave.ui.components.GroupLabel("Always available")
             com.wave.ui.components.GroupCard {

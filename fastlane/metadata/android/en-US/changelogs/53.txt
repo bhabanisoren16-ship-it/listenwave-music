@@ -1,0 +1,3 @@
+• Removed pre-bundled Opentune admin lossless sources and empty Lossless, in order section from Audio sources
+• Removed Speed dial from Home screen and connected-services clutter from Account settings
+• Improved release workflow reliability and build speed
