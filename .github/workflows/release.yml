@@ -69,7 +69,7 @@ jobs:
     needs: [prepare, tdlib]
     if: ${{ needs.prepare.outputs.skip != 'true' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@v7
       # TDLib, built from pinned sources and cached (tdlib.yml); the phone module needs it to configure.
@@ -107,7 +107,7 @@ jobs:
           DISCORD_APP_ID: ${{ vars.DISCORD_APP_ID || secrets.DISCORD_APP_ID }}
         run: |
           set -o pipefail
-          cmd=('./gradlew' '--no-daemon' '-Dorg.gradle.jvmargs=-Xmx4g -Dfile.encoding=UTF-8 -Djava.net.preferIPv4Stack=true -Dhttp.keepAlive=false' 'testDebugUnitTest' ':shared:jvmTest' ':desktop:test')
+          cmd=('./gradlew' '--no-daemon' '--max-workers=2' '-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8 -Djava.net.preferIPv4Stack=true -Dhttp.keepAlive=false' '-Dkotlin.daemon.jvmargs=-Xmx2g -XX:MaxMetaspaceSize=512m' 'testDebugUnitTest' ':shared:jvmTest' ':desktop:test')
           if ! "${cmd[@]}" 2>&1 | tee "$RUNNER_TEMP/test.log"; then
             if grep -qE 'MavenArtifactFetcher|HttpURLConnection' "$RUNNER_TEMP/test.log"; then
               echo "::warning::Transient Robolectric Maven download error; retrying unit tests once."
@@ -132,7 +132,7 @@ jobs:
     needs: [prepare, tdlib]
     if: ${{ needs.prepare.outputs.skip != 'true' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@v7
       # TDLib, built from pinned sources and cached (tdlib.yml); the phone APK won't build without it.
@@ -179,7 +179,9 @@ jobs:
           OPENTUNE_KEYSTORE_PASSWORD: ${{ secrets.WAVE_KEYSTORE_PASSWORD || secrets.OPENTUNE_KEYSTORE_PASSWORD }}
           OPENTUNE_KEY_ALIAS: ${{ secrets.WAVE_KEY_ALIAS || secrets.OPENTUNE_KEY_ALIAS }}
           OPENTUNE_KEY_PASSWORD: ${{ secrets.WAVE_KEY_PASSWORD || secrets.OPENTUNE_KEY_PASSWORD }}
-        run: ./gradlew --no-daemon -Dorg.gradle.jvmargs="-Xmx6g -Dfile.encoding=UTF-8 -Djava.net.preferIPv4Stack=true" assembleRelease
+        run: |
+          ./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8 -Djava.net.preferIPv4Stack=true" -Dkotlin.daemon.jvmargs="-Xmx2g -XX:MaxMetaspaceSize=512m" :app:assembleRelease
+          ./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8 -Djava.net.preferIPv4Stack=true" -Dkotlin.daemon.jvmargs="-Xmx2g -XX:MaxMetaspaceSize=512m" :tv:assembleRelease :wear:assembleRelease
 
       - name: Verify APK signing and version
         env:
