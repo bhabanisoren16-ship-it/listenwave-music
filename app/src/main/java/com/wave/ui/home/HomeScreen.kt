@@ -114,7 +114,7 @@ fun HomeScreen(
     /** The full player is open over the page, so nothing on it needs to move. */
     covered: Boolean = false,
     /** Opens every Speed dial pick on a page of its own. */
-    onOpenSpeedDial: () -> Unit = {},
+    @Suppress("UNUSED_PARAMETER") onOpenSpeedDial: () -> Unit = {},
 ) {
     val platform = "android"
     val runtime by com.wave.data.config.RemoteConfig.state.collectAsState()
@@ -190,16 +190,6 @@ fun HomeScreen(
         val all = arrangeHomeShelves(withoutPodcasts(first + more, !podcastsOn))
         all.copy(quickPicks = arrangeHomeShelves(withoutPodcasts(first, !podcastsOn)).quickPicks ?: all.quickPicks)
     }
-    // YouTube Music's own Speed dial when it sends one (signed in), else the songs
-    // played most on this phone, with what's hidden or filtered left out.
-    val collectionPlays by com.wave.data.history.ListenedCollections.plays.collectAsState()
-    val localDial = rememberHomeDerived("speedDial", records, collectionPlays, hidden, hideExplicit, initial = emptyList()) {
-        val picks = com.wave.data.history.SpeedDial.fromHistory(records, collections = collectionPlays)
-        hidden.shelves(ContentFilter.shelves(listOf(HomeShelf(com.wave.data.history.SpeedDial.TITLE, picks)), hideExplicit))
-            .firstOrNull()?.items.orEmpty()
-    }
-    val speedDial = com.wave.data.history.SpeedDial.personalized(localDial, feed.speedDial?.items.orEmpty())
-    androidx.compose.runtime.SideEffect { SpeedDialItems.items = speedDial }
     // With little history, mixes from the followed artists fill in (see HomeSeed);
     // what the user hid stays out of both.
     val seedsAll by MusicRepository.seeds.collectAsState()
@@ -447,14 +437,8 @@ fun HomeScreen(
             // One card at a time above the music, so it starts on the first screen: the festival
             // corner first, then the dashboard's banners (Discord's last), once the corner is known empty.
             item(key = "festival") { FestivalCard(festival) }
-            // Home's top stays put: Speed dial, the daylist, Quick picks. Under it, the rows made
+            // Home's top stays put: the daylist, Quick picks. Under it, the rows made
             // for you and YouTube Music's shelves in an order of their own (see HomeLayout).
-            if ("speed-dial" in on && ui.speedDial && speedDial.size >= SPEED_DIAL_MIN) item(key = "speed-dial") {
-                SpeedDialSection(speedDial,
-                    strapline = feed.speedDial?.subtitle?.takeIf { it.isNotBlank() } ?: account?.name?.substringBefore(' ').orEmpty(),
-                    avatarUrl = account?.thumbnailUrl, onItemClick = onItemClick, onOpenAll = onOpenSpeedDial,
-                    title = runtime.title("speed-dial", "Speed dial"))
-            }
             if ("mixes" in on && ui.homeDaylist && daylist != null) item(key = "daylist") {
                 DaylistHero(daylist) {
                     com.wave.data.reco.HomeEngagement.record("daylist")
@@ -612,9 +596,6 @@ private fun HomeShelf.isQuickPicks(): Boolean =
 
 /** Home uses a single paged track list followed by collection and track cards. */
 internal data class HomeSections(val quickPicks: HomeShelf?, val cards: List<HomeShelf>, val speedDial: HomeShelf? = null)
-
-/** Fewer picks than this and Speed dial isn't shown: there's too little to go on yet. */
-private const val SPEED_DIAL_MIN = 3
 
 /**
  * One track list, then collections and varied card shelves. Keep every recommendation.

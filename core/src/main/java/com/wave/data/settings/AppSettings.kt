@@ -691,7 +691,7 @@ data class InterfaceSettings(
     val statsForNerds: Boolean = false,
     val recentsAsGrid: Boolean = false,
     /** Speed dial at the top of Home: the most-played songs, albums and artists. */
-    val speedDial: Boolean = true,
+    val speedDial: Boolean = false,
     /** Listening streaks and small milestones under Home's greeting. */
     val homeStreaks: Boolean = true,
     /** The daylist card near the top of Home. */

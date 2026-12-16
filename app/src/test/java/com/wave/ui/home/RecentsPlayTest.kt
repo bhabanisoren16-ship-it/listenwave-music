@@ -4,8 +4,10 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.darkColorScheme
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -71,6 +73,7 @@ class RecentsPlayTest {
             MaterialTheme(darkColorScheme()) { Surface { HomeScreen(PaddingValues(), actions, {}, {}, {}) } }
         }
         compose.waitForIdle()
+        compose.onAllNodesWithText("Speed dial").assertCountEquals(0)
         compose.onNodeWithContentDescription("Recently played").performClick()
         compose.waitUntil(5_000) { compose.onAllNodes(hasText("Heard 2")).fetchSemanticsNodes().isNotEmpty() }
         // The row in Recents (Speed dial, made from the same listens, shows the song too).

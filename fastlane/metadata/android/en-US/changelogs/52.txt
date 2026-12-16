@@ -1,0 +1,3 @@
+• Removed Connected services clutter (Discord, Last.fm, ListenBrainz, Music server, and Telegram) from Account settings
+• Removed Speed dial section from the Home screen for a cleaner layout
+• Improved release build workflow reliability and updated dependencies
