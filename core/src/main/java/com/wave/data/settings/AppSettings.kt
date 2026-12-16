@@ -698,8 +698,8 @@ data class InterfaceSettings(
     val homeDaylist: Boolean = true,
     /** The Podcasts tab in the dock and podcast rows on Home; off, both are left out. */
     val podcasts: Boolean = true,
-    /** The Radio tab in the dock (the account's mixes and live stations); off, the dock is a tab shorter. */
-    val radioTab: Boolean = true,
+    /** The Radio tab in the dock; off, the Radio section stays hidden. */
+    val radioTab: Boolean = false,
     /** The full-screen video fills the screen instead of fitting inside it; the fit/fill button and a two-finger pinch set it, and it is kept between sessions. */
     val videoCrop: Boolean = false,
     /** The fitted full-screen video's colours glow into the black around it, YouTube's ambient mode; the button beside fit/fill sets it. */

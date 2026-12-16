@@ -1820,10 +1820,6 @@ private fun settingsSections(
                     ToggleRow("Podcasts", ui.podcasts, { v -> AppSettings.updateUi { it.copy(podcasts = v) } },
                         summary = "The Podcasts tab and podcast rows on Home", icon = ImageVector.vectorResource(AppIcons.Podcasts))
                 },
-                Entry("Radio tab", "radio tab dock mixes supermix stations hide navigation") {
-                    ToggleRow("Radio tab", ui.radioTab, { v -> AppSettings.updateUi { it.copy(radioTab = v) } },
-                        summary = "Your mixes and live stations, in the dock", icon = ImageVector.vectorResource(AppIcons.Radio))
-                },
                 Entry("Wide-screen layout", "tablet foldable large screen landscape rail side navigation dock columns") {
                     ToggleRow(
                         "Wide-screen layout",

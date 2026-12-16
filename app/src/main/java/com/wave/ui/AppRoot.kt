@@ -157,13 +157,12 @@ fun AppRoot(vm: PlayerViewModel) {
     // grows out of it (see CoverMorph). Whether this page did is settled as it
     // opens, before its transition is picked.
     com.wave.ui.components.FollowCoverPages(nav, com.wave.ui.components.CoverMorph.allowed(chromeUi), COVER_ROUTES)
-    // One dock in every layout: Home, Radio, Podcasts and Library, with Search beside it. Explore
-    // has no tab: it fills the Search page until a search starts. Radio and Podcasts can each be
-    // turned off in Settings › Appearance, to keep the dock short (Podcasts: issue 65).
-    val radioTab = chromeUi.radioTab
+    // One dock in every layout: Home, Podcasts and Library, with Search beside it. Explore
+    // has no tab: it fills the Search page until a search starts. Podcasts can be
+    // turned off in Settings, to keep the dock short (Podcasts: issue 65).
     val podcastsTab = chromeUi.podcasts
-    val dockTabs = remember(radioTab, podcastsTab) {
-        Tab.entries.filter { it != Tab.EXPLORE && (it != Tab.RADIO || radioTab) && (it != Tab.PODCASTS || podcastsTab) }
+    val dockTabs = remember(podcastsTab) {
+        Tab.entries.filter { it != Tab.EXPLORE && it != Tab.RADIO && (it != Tab.PODCASTS || podcastsTab) }
     }
     val chromeTabs = dockTabs.map { ChromeTab(it.label, ImageVector.vectorResource(it.iconRes), ImageVector.vectorResource(it.selectedIconRes)) }
     // A page opened from inside the player (the artist, from a tap on their
@@ -267,18 +266,11 @@ fun AppRoot(vm: PlayerViewModel) {
     val entry by nav.currentBackStackEntryAsState()
     val route = entry?.destination?.route
     var tab by rememberSaveable { mutableStateOf(Tab.HOME) }
-    // Explore had a tab once: a tab kept from then is Home's now, and Explore is on the Search page.
+    // Explore and Radio tabs were retired from the dock: any kept route returns to Home.
     LaunchedEffect(Unit) {
-        if (tab == Tab.EXPLORE) {
+        if (tab == Tab.EXPLORE || tab == Tab.RADIO) {
             tab = Tab.HOME
-            if (route == Tab.EXPLORE.route) nav.popBackStack(Tab.HOME.route, inclusive = false)
-        }
-    }
-    // Radio turned off while on its tab: back to Home.
-    LaunchedEffect(radioTab) {
-        if (!radioTab && tab == Tab.RADIO) {
-            tab = Tab.HOME
-            if (route == Tab.RADIO.route) nav.popBackStack(Tab.HOME.route, inclusive = false)
+            if (route == Tab.EXPLORE.route || route == Tab.RADIO.route) nav.popBackStack(Tab.HOME.route, inclusive = false)
         }
     }
     // Podcasts turned off while on their tab: back to Home.

@@ -1,0 +1,2 @@
+- Removed the Radio tab, Library Radio shortcut, and Radio tab setting.
+- Removed unused TypeScript locals, orphaned backup XMLs, dead settings dialogs, and unused Kotlin imports.
