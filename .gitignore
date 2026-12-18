@@ -38,6 +38,7 @@ website-reports/
 /web/app/public/downloads/
 /web/extension/public/icon/
 /web/fixtures/
+/site/player/
 
 # Design-check hook cache
 .impeccable/

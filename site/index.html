@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Wave: a free, open-source music player</title>
-<meta name="description" content="Wave is a free, ad-free music player for Android, TV and desktop, with synced lyrics, offline downloads, live radio, podcasts and listening together.">
+<meta name="description" content="Wave is a free, ad-free music player for Android, TV, desktop and the web, with synced lyrics, offline downloads, live radio, podcasts and listening together.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Wave: free, open-source music">
 <meta property="og:description" content="Every song. No ads. No account. Synced lyrics, live radio, podcasts and listening together.">
@@ -44,7 +44,7 @@
   "@id": "https://add-free-music.vercel.app/#app",
   "name": "Wave",
   "url": "https://add-free-music.vercel.app/",
-  "description": "A free, ad-free music player for Android phones and TVs, Windows and macOS, with synced lyrics, offline downloads, live radio, podcasts and listening together.",
+  "description": "A free, ad-free music player for Android phones and TVs, Windows, macOS and the browser, with synced lyrics, offline downloads, live radio, podcasts and listening together.",
   "applicationCategory": "MultimediaApplication",
   "operatingSystem": "Android 8.0 or later",
   "isAccessibleForFree": true,
@@ -68,6 +68,7 @@
 <a class="skip" href="#main">Skip to content</a>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-down" viewBox="0 0 24 24"><path fill="currentColor" d="M11.625 15.513q-.175-.063-.325-.213l-3.6-3.6q-.3-.3-.288-.7t.288-.7q.3-.3.713-.312t.712.287L11 12.15V5q0-.425.288-.712T12 4t.713.288T13 5v7.15l1.875-1.875q.3-.3.713-.288t.712.313q.275.3.288.7t-.288.7l-3.6 3.6q-.15.15-.325.213t-.375.062t-.375-.062M6 20q-.825 0-1.412-.587T4 18v-2q0-.425.288-.712T5 15t.713.288T6 16v2h12v-2q0-.425.288-.712T19 15t.713.288T20 16v2q0 .825-.587 1.413T18 20z"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M8 17.175V6.825q0-.425.3-.713t.7-.287q.125 0 .263.037t.262.113l8.15 5.175q.225.15.338.375t.112.475t-.112.475t-.338.375l-8.15 5.175q-.125.075-.262.113T9 18.175q-.4 0-.7-.288t-.3-.712"/></symbol>
   <symbol id="i-gh" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.1-1.46-1.1-1.46-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.08.63-1.33-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.93.36.31.68.92.68 1.86v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></symbol>
   <symbol id="i-prev" viewBox="0 0 24 24"><path fill="currentColor" d="m19.95 16.975l-6.2-4.15q-.225-.15-.337-.362T13.3 12t.113-.462t.337-.363l6.2-4.15q.125-.1.275-.125t.275-.025q.4 0 .7.275t.3.725v8.25q0 .45-.3.725t-.7.275q-.125 0-.275-.025t-.275-.125m-10 0l-6.2-4.15q-.225-.15-.337-.362T3.3 12t.113-.462t.337-.363l6.2-4.15q.125-.1.275-.125t.275-.025q.4 0 .7.275t.3.725v8.25q0 .45-.3.725t-.7.275q-.125 0-.275-.025t-.275-.125"/></symbol>
   <symbol id="i-next" viewBox="0 0 24 24"><path fill="currentColor" d="M2.5 16.125v-8.25q0-.45.3-.725t.7-.275q.125 0 .275.025t.275.125l6.2 4.15q.225.15.338.363T10.7 12t-.112.463t-.338.362l-6.2 4.15q-.125.1-.275.125t-.275.025q-.4 0-.7-.275t-.3-.725m10 0v-8.25q0-.45.3-.725t.7-.275q.125 0 .275.025t.275.125l6.2 4.15q.225.15.338.363T20.7 12t-.112.463t-.338.362l-6.2 4.15q-.125.1-.275.125t-.275.025q-.4 0-.7-.275t-.3-.725"/></symbol>
@@ -81,6 +82,7 @@
       <ul class="nav-links">
         <li class="opt"><a href="#features">Features</a></li>
         <li><a href="#download">Download</a></li>
+        <li class="opt"><a href="player/">Web player</a></li>
         <li class="opt"><a href="#faq">FAQ</a></li>
         <li><a href="login/" data-auth-nav data-account-href="account/">Sign in</a></li>
       </ul>
@@ -100,6 +102,7 @@
         <p class="lede">Wave plays the whole YouTube Music catalogue with synced lyrics, offline downloads, live radio and podcasts. No account, no subscription.</p>
         <div class="btn-row">
           <a class="btn btn-primary" href="https://github.com/bhabanisoren16-ship-it/add-free-music/releases/download/v1.2.7/Wave-v1.2.7-Android-All-Devices-universal.apk" download="Wave-v1.2.7-Android-All-Devices-universal.apk" data-latest-apk><svg aria-hidden="true"><use href="#i-down"/></svg>Download for Android <span class="sub" id="dl-size">84.6 MB</span></a>
+          <a class="btn" href="player/"><svg aria-hidden="true"><use href="#i-play"/></svg>Listen in your browser</a>
         </div>
         <p class="hero-meta">Android 8.0 or newer</p>
       </div>
@@ -140,6 +143,7 @@
       <li><b>Android</b> phones</li>
       <li><b>Android TV</b></li>
       <li><b>Windows</b> · <b>macOS</b></li>
+      <li><b>Web player</b></li>
       <li><b>iPhone</b> early build</li>
     </ul>
   </div>
@@ -281,6 +285,11 @@
           <p class="note">Not yet signed by Apple or Microsoft, so the first launch shows a warning. On a Mac, right-click the app and choose Open.</p>
         </li>
         <li>
+          <h3>In your browser</h3>
+          <p>Chrome, Edge, Brave or Firefox, with a small extension that plays the music.</p>
+          <div class="btn-row"><a class="btn btn-sm" href="player/"><svg aria-hidden="true"><use href="#i-play"/></svg>Open the web player</a></div>
+        </li>
+        <li>
           <h3>iPhone and iPad <span class="muted">· early</span></h3>
           <p>Installs through SideStore or AltStore with your own Apple ID. iOS 16 or newer.</p>
           <div class="btn-row">
@@ -322,7 +331,7 @@
         <details><summary>Can I listen offline?</summary><p>Yes. Download songs, albums or whole playlists from their menus, and play the music files already on your phone.</p></details>
         <details><summary>Which Android phones are supported?</summary><p>Android 8.0 or newer. The download button gets the universal APK, which runs on any processor; arm64 builds for newer phones are on <a href="https://github.com/bhabanisoren16-ship-it/add-free-music/releases/latest">GitHub</a>.</p></details>
         <details><summary>Is it on the Play Store?</summary><p>No. Official builds come only from Wave's <a href="https://github.com/bhabanisoren16-ship-it/add-free-music/releases">GitHub Releases</a>, each with checksums. Apps such as Obtainium can follow that page and keep it updated.</p></details>
-        <details><summary>Can I use it on a computer or a TV?</summary><p>Yes. There's a desktop app for Windows and macOS, and the Android app switches to a TV layout on Android TV and Google TV.</p></details>
+        <details><summary>Can I use it on a computer or a TV?</summary><p>Yes. There's a desktop app for Windows and macOS, a <a href="player/">web player</a> for Chrome, Edge, Brave and Firefox, and the Android app switches to a TV layout on Android TV and Google TV.</p></details>
         <details><summary>What does Wave collect?</summary><p>Usage counting sends a random installation ID, the app version and daily play totals, never song titles or your name. You can turn it off in Settings › About. The <a href="privacy/">privacy page</a> has the details.</p></details>
       </div>
     </div>
@@ -334,6 +343,7 @@
       <p>Free, open source, and yours to keep.</p>
       <div class="btn-row">
         <a class="btn btn-primary" href="https://github.com/bhabanisoren16-ship-it/add-free-music/releases/download/v1.2.7/Wave-v1.2.7-Android-All-Devices-universal.apk" download="Wave-v1.2.7-Android-All-Devices-universal.apk" data-latest-apk><svg aria-hidden="true"><use href="#i-down"/></svg>Download for Android</a>
+        <a class="btn" href="player/"><svg aria-hidden="true"><use href="#i-play"/></svg>Open the web player</a>
       </div>
     </div>
   </section>
@@ -344,9 +354,9 @@
     <div class="footer-grid">
       <div>
         <a class="brand" href="./"><img src="img/wave-logo.svg" alt="" width="32" height="32">Wave</a>
-        <p style="margin-top:12px;max-width:34ch">A free, open-source music player for Android, TV and desktop.</p>
+        <p style="margin-top:12px;max-width:34ch">A free, open-source music player for Android, TV, desktop and the web.</p>
       </div>
-      <div><h3>App</h3><ul><li><a href="#features">Features</a></li><li><a href="#download">Download</a></li><li><a href="#whats-new">What's new</a></li><li><a href="account/">Account dashboard</a></li></ul></div>
+      <div><h3>App</h3><ul><li><a href="#features">Features</a></li><li><a href="#download">Download</a></li><li><a href="player/">Web player</a></li><li><a href="#whats-new">What's new</a></li><li><a href="account/">Account dashboard</a></li></ul></div>
       <div><h3>Project</h3><ul><li><a href="https://github.com/bhabanisoren16-ship-it/add-free-music">Source code</a></li><li><a href="addons/">Audio add-ons</a></li><li><a href="https://www.gnu.org/licenses/gpl-3.0.html">GPL-3.0 licence</a></li><li><a href="privacy/">Privacy</a></li></ul></div>
       <div><h3>Help</h3><ul><li><a href="#faq">FAQ</a></li><li><a href="https://discord.gg/aqGA9ekG2H">Discord</a></li><li><a href="https://github.com/bhabanisoren16-ship-it/add-free-music/issues/new">Report a problem</a></li></ul></div>
     </div>
