@@ -136,11 +136,15 @@ class TelegramSession(
                 name = runCatching { c.me().name }.getOrNull() ?: name
                 runCatching { c.stayOffline() }
                 _problem.value = null
+                _busy.value = false
                 _state.value = TelegramState.Ready(name.orEmpty())
                 onReady(c)
             }
             TgAuth.Closed -> closed(c)
-            else -> _state.value = TelegramAuth.stateOf(auth, name)
+            else -> {
+                _busy.value = false
+                _state.value = TelegramAuth.stateOf(auth, name)
+            }
         }
     }
 
@@ -149,6 +153,7 @@ class TelegramSession(
         if (c !== client) return
         client = null
         watching?.cancel()
+        _busy.value = false
         val wasLeaving = leaving
         // Only a session that was signed in starts over by itself; a TDLib that closes on its own
         // before that would close again, so it stops here instead of going round.
@@ -189,20 +194,22 @@ class TelegramSession(
     fun resendCode() = step { it.resendCode() }
     fun useQrCode() = step { it.requestQrCode() }
 
+    private val activeStep = java.util.concurrent.atomic.AtomicLong()
+
     /** Runs one sign-in step, busy meanwhile, saying what went wrong. */
     private fun step(block: suspend (TelegramClient) -> Unit) {
         val c = client ?: return
-        if (_busy.value) return
-        _busy.value = true
+        if (!_busy.compareAndSet(false, true)) return
+        val stepId = activeStep.incrementAndGet()
         _problem.value = null
         scope.launch {
             try {
                 block(c)
+                if (activeStep.get() == stepId) _busy.value = false
             } catch (e: Exception) {
+                if (activeStep.get() == stepId) _busy.value = false
                 if (e is kotlinx.coroutines.CancellationException) throw e
                 fail(e)
-            } finally {
-                _busy.value = false
             }
         }
     }
