@@ -203,9 +203,10 @@ data class DspParams(
                     add(equalizer.trebleDb)
                 }
                 add((bassBoost / 1000.0 * MAX_BASS_BOOST_DB).toFloat())
-                // Clarity's biggest lift, less what the soft limiter can absorb
+                // Clarity's biggest lift, less what the limiter can absorb
                 // without being heard, so it doesn't just make everything quieter.
                 if (clarity) add(CLARITY_HEADROOM_DB)
+                if (spatial) add(SPATIAL_HEADROOM_DB)
             }
             val headroom = boosts.maxOrNull()?.coerceAtLeast(0f) ?: 0f
             // AutoEq's preamp already makes room for its own boosts.
@@ -219,6 +220,7 @@ data class DspParams(
         /** √2: neighbouring 2/3-octave bands overlap at about -3 dB. */
         const val BAND_Q = 1.4142
         const val CLARITY_HEADROOM_DB = 1.1f
+        const val SPATIAL_HEADROOM_DB = 2.0f
         const val MAX_BASS_BOOST_DB = 12.0
     }
 }
@@ -285,6 +287,9 @@ class DspAudioProcessor : BaseAudioProcessor() {
     private var filters: Array<Array<Biquad>> = emptyArray()
     private var frame = FloatArray(0)
     private var space: Space3D? = null
+    // Smooth stereo-linked envelope gain for peak limiting without harmonic waveshaping.
+    private var limiterGain = 1f
+    private var releaseCoeff = 0.999f
     // Noise-shaping error carried between samples, one per channel, so reducing
     // the processed float signal to 16-bit scatters its error above hearing
     // instead of truncating. Seeded nonzero for the dither generator.
@@ -305,6 +310,8 @@ class DspAudioProcessor : BaseAudioProcessor() {
         isFloat = enc == C.ENCODING_PCM_FLOAT
         frame = FloatArray(channels)
         ns = FloatArray(channels)
+        limiterGain = 1f
+        releaseCoeff = if (sampleRate > 0) kotlin.math.exp(-1.0 / (LIMITER_RELEASE_SEC * sampleRate)).toFloat() else 0.999f
         bass = if (sampleRate > 0 && channels > 0) BassSwap(sampleRate, channels) else null
         space = if (sampleRate > 0) Space3D(sampleRate) else null
         applied = null
@@ -347,22 +354,26 @@ class DspAudioProcessor : BaseAudioProcessor() {
             val totalGain = gain * normGain
             val unity = gain >= 0.999f && !normActive
             val limitNorm = normGain > 1.001f
+            if (!limitNorm) limiterGain = 1f
             if (unity || channels == 0) {
                 out.put(inputBuffer)
             } else if (isFloat) {
                 // Pure float scaling for loudness normalization or the sleep timer's fade.
-                while (inputBuffer.remaining() >= 4) {
-                    val s = inputBuffer.getFloat() * totalGain
-                    out.putFloat(if (limitNorm) softLimit(s) else s)
+                val bytesPerFrame = channels * 4
+                val frames = size / bytesPerFrame
+                repeat(frames) {
+                    for (c in 0 until channels) frame[c] = inputBuffer.getFloat() * totalGain
+                    if (limitNorm) limitFrame()
+                    for (c in 0 until channels) out.putFloat(frame[c])
                 }
             } else {
-                var ch = 0
-                var d = nextTriangularDither()
-                while (inputBuffer.remaining() >= 2) {
-                    if (ch == 0) d = nextTriangularDither()
-                    val s = inputBuffer.getShort() / 32768f * totalGain
-                    out.putShort(toPcm16(if (limitNorm) softLimit(s) else s, ch, d))
-                    ch = if (ch + 1 >= channels) 0 else ch + 1
+                val bytesPerFrame = channels * 2
+                val frames = size / bytesPerFrame
+                repeat(frames) {
+                    val d = nextTriangularDither()
+                    for (c in 0 until channels) frame[c] = inputBuffer.getShort() / 32768f * totalGain
+                    if (limitNorm) limitFrame()
+                    for (c in 0 until channels) out.putShort(toPcm16(frame[c], c, d))
                 }
             }
             while (inputBuffer.hasRemaining()) out.put(inputBuffer.get())
@@ -441,7 +452,31 @@ class DspAudioProcessor : BaseAudioProcessor() {
             frame[0] *= leftGain
             frame[1] *= rightGain
         }
-        if (limit) for (c in 0 until channels) frame[c] = softLimit(frame[c])
+        if (limit) limitFrame() else limiterGain = 1f
+    }
+
+    /**
+     * Stereo-linked envelope peak limiter: keeps linear transparency below [KNEE]
+     * without flat-top waveform clipping, then ducks all channels together on peaks
+     * above [KNEE] with instant attack and smooth ~55 ms release.
+     */
+    private fun limitFrame() {
+        var peak = 0f
+        for (c in 0 until channels) {
+            val a = abs(frame[c])
+            if (a > peak) peak = a
+        }
+        val target = if (peak > KNEE) softLimit(peak) / peak else 1f
+        limiterGain = if (target < limiterGain) {
+            target
+        } else {
+            1f - releaseCoeff * (1f - limiterGain)
+        }
+        if (limiterGain < 0.9999f) {
+            for (c in 0 until channels) {
+                frame[c] = (frame[c] * limiterGain).coerceIn(-CEILING, CEILING)
+            }
+        }
     }
 
     // 8D audio: where the sound is on its circle, and the ears' short delay lines.
@@ -556,6 +591,7 @@ class DspAudioProcessor : BaseAudioProcessor() {
         silentFrames = 0
         silentFromUs = C.TIME_UNSET
         heardSilentMs = 0L
+        limiterGain = 1f
         filters.forEach { ch -> ch.forEach { it.reset() } }
         bass?.reset()
         space?.reset()
@@ -581,6 +617,7 @@ class DspAudioProcessor : BaseAudioProcessor() {
         @Volatile var masterGain = 1f
         const val SPATIAL_WIDTH = 1.6f
         private const val DELAY_SLOTS = 64
+        private const val LIMITER_RELEASE_SEC = 0.055
         private const val KNEE = 0.92f
         /** Never quite full scale, so the output can't clip after conversion. */
         const val CEILING = 0.985f

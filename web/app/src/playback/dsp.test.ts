@@ -117,4 +117,64 @@ describe('DeckDsp graph wiring', () => {
     expect(shaper.curve).not.toBeNull();
     expect(gains[0]!.gain.value).toBeCloseTo(dbToGain(3), 4);
   });
+
+  it('prefers native DynamicsCompressor peak limiter when supported and bypasses it when idle', () => {
+    const connections: Array<[unknown, unknown]> = [];
+    const makeGain = () => {
+      const node = {
+        gain: { value: 1, setTargetAtTime: vi.fn((v: number) => { node.gain.value = v; }) },
+        connect: vi.fn((dst: unknown) => connections.push([node, dst])),
+        disconnect: vi.fn(),
+      };
+      return node;
+    };
+    const gains: ReturnType<typeof makeGain>[] = [];
+    const filters: Array<{ type: string; frequency: { value: number }; Q: { value: number }; gain: { value: number }; connect: ReturnType<typeof vi.fn>; disconnect: ReturnType<typeof vi.fn> }> = [];
+    const compressor = {
+      threshold: { value: 0 },
+      knee: { value: 0 },
+      ratio: { value: 1 },
+      attack: { value: 0 },
+      release: { value: 0 },
+      connect: vi.fn((dst: unknown) => connections.push([compressor, dst])),
+      disconnect: vi.fn(),
+    };
+    const source = { connect: vi.fn((dst: unknown) => connections.push([source, dst])), disconnect: vi.fn() };
+    const ctx = {
+      state: 'running',
+      currentTime: 0,
+      destination: { kind: 'destination' },
+      resume: vi.fn().mockResolvedValue(undefined),
+      createMediaElementSource: vi.fn(() => source),
+      createGain: vi.fn(() => {
+        const node = makeGain();
+        gains.push(node);
+        return node;
+      }),
+      createBiquadFilter: vi.fn(() => {
+        const f = { type: 'peaking', frequency: { value: 0 }, Q: { value: 0 }, gain: { value: 0 }, connect: vi.fn(), disconnect: vi.fn() };
+        filters.push(f);
+        return f;
+      }),
+      createDynamicsCompressor: vi.fn(() => compressor),
+      createWaveShaper: vi.fn(),
+    };
+    (globalThis as Record<string, unknown>).AudioContext = function MockAudioContext() {
+      return ctx;
+    };
+
+    const dsp = new DeckDsp();
+    expect(dsp.attach({} as HTMLAudioElement)).toBe(true);
+    expect(ctx.createDynamicsCompressor).toHaveBeenCalledTimes(1);
+    expect(ctx.createWaveShaper).not.toHaveBeenCalled();
+    expect(compressor.threshold.value).toBe(-1.5);
+    expect(compressor.ratio.value).toBe(16);
+    expect(connections.some(([from, to]) => from === compressor && to === gains[1])).toBe(true);
+
+    // Turning Clarity off without positive boost disconnects compressor from signal path.
+    connections.length = 0;
+    dsp.apply({ clarity: false, loudnessDb: 5, normalize: true, outputLevel: 0.8 });
+    expect(connections.some(([from, to]) => from === gains[0] && to === gains[1])).toBe(true);
+    expect(connections.some(([from]) => from === compressor)).toBe(false);
+  });
 });

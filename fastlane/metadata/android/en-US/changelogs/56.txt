@@ -1,0 +1,2 @@
+- Replaced stateless waveform waveshaping with a stereo-linked envelope peak limiter and spatial headroom in Android 32-bit float DSP.
+- Upgraded Web Player and Electron DSP to use native DynamicsCompressor peak limiting and ranked 256 kbps AAC / clean non-DRC / original audio streams.

@@ -166,6 +166,31 @@ class DspAudioProcessorTest {
     }
 
     @Test
+    fun envelopeLimiterPreservesStereoImageAndReducesHarmonicClipping() {
+        // An asymmetric transient across stereo channels must attenuate L and R proportionally
+        // rather than independently distorting the hotter channel.
+        val p = configured(DspParams(EqualizerSettings(enabled = true, preampDb = 6f)))
+        val n = 400
+        val buf = ByteBuffer.allocateDirect(n * 4).order(ByteOrder.nativeOrder())
+        repeat(n) { i ->
+            val v = sin(2 * PI * 500 * i / 48_000).toFloat()
+            val l = (v * 0.7f * 32767).toInt().toShort()
+            val r = (v * 0.35f * 32767).toInt().toShort()
+            buf.putShort(l); buf.putShort(r)
+        }
+        buf.flip()
+        val out = run(p, buf)
+        // Skip first half-cycle attack transient; check L/R ratio remains ~2.0 once engaged.
+        for (i in 80 until n) {
+            val l = out.getShort(i * 4).toInt()
+            val r = out.getShort(i * 4 + 2).toInt()
+            if (abs(l) > 2_000) {
+                assertEquals(2.0, l.toDouble() / r.toDouble(), 0.08)
+            }
+        }
+    }
+
+    @Test
     fun cutsOnlyLeaveFullScalePeaksUntouched() {
         // A cut can't clip, so nothing should limit. A 1 kHz cut has unity gain
         // at DC, so near-full-scale DC must come out at the same level; with the

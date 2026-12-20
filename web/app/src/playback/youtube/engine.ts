@@ -9,6 +9,7 @@ import { timed, trackLog } from '../trackLog';
 import { botguard } from './botguard';
 import { ytAuthSnapshot } from '@/extension/useYtAuth';
 import { getInnertube, getSignedInnertube } from './innertube';
+import { formatAudioLabel, pickBestAudioTrack } from './audioRank';
 import {
   CLIENT_ATTEMPTS,
   usesWebPo,
@@ -542,23 +543,16 @@ export class YouTubeEngine {
     });
   }
 
-  /** Picks Opus 251 (else AAC 140): the preferred codec's highest bitrate, avoiding DRC renditions unless none exist. */
+  /** Picks the highest perceptual quality stream (e.g. 256 kbps AAC, else Opus 251, else AAC 140), avoiding DRC and dubbed tracks. */
   private selectAudio(player: shaka.Player): string {
     const all = player.getVariantTracks();
-    const clean = all.filter((t) => !/drc/i.test(t.originalAudioId ?? ''));
-    const tracks = clean.length ? clean : all;
-    for (const codec of this.preferredCodecs) {
-      const best = tracks
-        .filter((t) => t.audioCodec?.startsWith(codec))
-        .sort((a, b) => (b.audioBandwidth ?? b.bandwidth) - (a.audioBandwidth ?? a.bandwidth))[0];
-      if (best) {
-        if (!best.active) player.selectVariantTrack(best, true);
-        const itag = (best.originalAudioId ?? '').split('-')[0];
-        return `${itag} ${codec} ${Math.round((best.audioBandwidth ?? best.bandwidth) / 1000)}kbps`;
-      }
+    const best = pickBestAudioTrack(all, this.preferredCodecs);
+    if (best) {
+      if (!best.active) player.selectVariantTrack(best, true);
+      return formatAudioLabel(best);
     }
-    const active = player.getVariantTracks().find((t) => t.active);
-    return active ? `${active.originalAudioId} ${active.audioCodec}` : 'unknown';
+    const active = all.find((t) => t.active);
+    return formatAudioLabel(active);
   }
 
   /** Resolves once the element has data to play, or rejects after the timeout. */

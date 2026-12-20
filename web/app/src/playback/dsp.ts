@@ -2,7 +2,7 @@
  * Studio Web Audio DSP chain matching Wave Android's AudioDsp pipeline:
  * 32-bit float internal headroom, 5-stage mastering Clarity EQ curve,
  * linear bidirectional loudness normalization (-15..+3 dB), and a
- * 2x-oversampled transparent soft-knee limiter (only active when boosts apply).
+ * transparent envelope DynamicsCompressor peak limiter (bypassed when no boosts apply).
  */
 
 export const CLARITY_HEADROOM_DB = 1.1;
@@ -104,9 +104,10 @@ export class DeckDsp {
   private source: MediaElementAudioSourceNode | null = null;
   private preamp: GainNode | null = null;
   private filters: BiquadFilterNode[] = [];
-  private limiter: WaveShaperNode | null = null;
+  private compressor: DynamicsCompressorNode | null = null;
+  private shaper: WaveShaperNode | null = null;
   private output: GainNode | null = null;
-  private clarityWired: boolean | null = null;
+  private routingKey: string | null = null;
   private lastState: DspState = { clarity: true, loudnessDb: null, normalize: true, outputLevel: 1 };
 
   isAttached(): boolean {
@@ -128,17 +129,29 @@ export class DeckDsp {
         f.gain.value = band.gain;
         return f;
       });
-      const limiter = ctx.createWaveShaper();
-      limiter.oversample = '2x';
+      let compressor: DynamicsCompressorNode | null = null;
+      let shaper: WaveShaperNode | null = null;
+      if (typeof ctx.createDynamicsCompressor === 'function') {
+        compressor = ctx.createDynamicsCompressor();
+        compressor.threshold.value = -1.5;
+        compressor.knee.value = 3;
+        compressor.ratio.value = 16;
+        compressor.attack.value = 0.002;
+        compressor.release.value = 0.06;
+      } else {
+        shaper = ctx.createWaveShaper();
+        shaper.oversample = '2x';
+      }
       const output = ctx.createGain();
 
       this.ctx = ctx;
       this.source = source;
       this.preamp = preamp;
       this.filters = filters;
-      this.limiter = limiter;
+      this.compressor = compressor;
+      this.shaper = shaper;
       this.output = output;
-      this.rewire(this.lastState.clarity);
+      this.rewire(this.lastState.clarity, true);
       this.apply(this.lastState);
       return true;
     } catch {
@@ -152,13 +165,15 @@ export class DeckDsp {
     }
   }
 
-  private rewire(clarity: boolean): void {
-    if (this.clarityWired === clarity || !this.ctx || !this.source || !this.preamp || !this.limiter || !this.output) return;
-    this.clarityWired = clarity;
+  private rewire(clarity: boolean, limit: boolean): void {
+    const key = `${clarity ? 1 : 0}:${limit ? 1 : 0}`;
+    if (this.routingKey === key || !this.ctx || !this.source || !this.preamp || !this.output) return;
+    this.routingKey = key;
     this.source.disconnect();
     this.preamp.disconnect();
     for (const f of this.filters) f.disconnect();
-    this.limiter.disconnect();
+    this.compressor?.disconnect();
+    this.shaper?.disconnect();
     this.output.disconnect();
 
     this.source.connect(this.preamp);
@@ -169,21 +184,27 @@ export class DeckDsp {
         tail = f;
       }
     }
-    tail.connect(this.limiter);
-    this.limiter.connect(this.output);
+    const limiter: AudioNode | null = limit ? (this.compressor ?? this.shaper) : null;
+    if (limiter) {
+      tail.connect(limiter);
+      tail = limiter;
+    }
+    tail.connect(this.output);
     this.output.connect(this.ctx.destination);
   }
 
   apply(state: DspState): void {
     this.lastState = state;
-    if (!this.ctx || !this.preamp || !this.limiter || !this.output) return;
-    this.rewire(state.clarity);
+    if (!this.ctx || !this.preamp || !this.output) return;
     const normGain = webNormalizationGain(state.loudnessDb, state.normalize);
     const headroomGain = state.clarity ? dbToGain(-CLARITY_HEADROOM_DB) : 1;
-    setSmoothGain(this.preamp, this.ctx, normGain * headroomGain);
     const canBoost = state.clarity || normGain > 1.001;
-    const wantedCurve = canBoost ? softLimiterCurve() : null;
-    if (this.limiter.curve !== wantedCurve) this.limiter.curve = wantedCurve;
+    this.rewire(state.clarity, canBoost);
+    setSmoothGain(this.preamp, this.ctx, normGain * headroomGain);
+    if (this.shaper) {
+      const wantedCurve = canBoost ? softLimiterCurve() : null;
+      if (this.shaper.curve !== wantedCurve) this.shaper.curve = wantedCurve;
+    }
     setSmoothGain(this.output, this.ctx, state.outputLevel);
   }
 }
