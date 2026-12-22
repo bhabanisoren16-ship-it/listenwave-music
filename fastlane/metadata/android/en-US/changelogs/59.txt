@@ -1,1 +1,2 @@
-Dynamic Island controls on both iOS and Android: full transport/like/seek/playback-state sync for Apple Dynamic Island and Android system media capsules, plus an interactive Dynamic Island overlay pill setting on Android.
+- Automatic Dynamic Island playback controls on iOS and Android without manual setup.
+- New in-app App updates screen (Settings › Updates) with live release checks, changelogs, and one-tap APK installs.

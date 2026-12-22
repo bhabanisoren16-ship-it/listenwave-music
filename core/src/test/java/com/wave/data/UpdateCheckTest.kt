@@ -71,5 +71,24 @@ class UpdateCheckTest {
         assertEquals("Wave-v1.2.0-Android-All-Devices-universal.apk", UpdateCheck.fromPage("https://github.com/bhabanisoren16-ship-it/add-free-music/releases/tag/v1.2.0", listOf("riscv64"))!!.apk?.name)
         // No release yet: the page stays on the release list.
         assertNull(UpdateCheck.fromPage("https://github.com/bhabanisoren16-ship-it/add-free-music/releases", listOf("arm64-v8a")))
+        // New repository location derives matching download base too.
+        val moved = UpdateCheck.fromPage("https://github.com/bhabanisoren16-ship-it/listenwave-music/releases/tag/v1.2.10", listOf("arm64-v8a"))!!
+        assertEquals("https://github.com/bhabanisoren16-ship-it/listenwave-music/releases/download/v1.2.10/Wave-v1.2.10-Android-Phone-64bit-arm64-v8a.apk", moved.apk?.url)
+    }
+
+    @Test fun picksNewestNonPrereleaseAndroidFromSiteFeed() {
+        val feed = Json.parseToJsonElement(
+            """
+            [
+              {"tag_name":"ios","prerelease":true,"assets":[{"name":"Wave-iOS.ipa","browser_download_url":"https://x/Wave-iOS.ipa","size":1286565}]},
+              {"tag_name":"v1.2.10","prerelease":false,"html_url":"https://github.com/bhabanisoren16-ship-it/listenwave-music/releases/tag/v1.2.10","highlights":["Clearer audio"],"assets":[{"name":"Wave-v1.2.10-Android-Phone-64bit-arm64-v8a.apk","browser_download_url":"https://x/10.apk","size":38333472}]},
+              {"tag_name":"v1.2.9","prerelease":false,"html_url":"https://github.com/bhabanisoren16-ship-it/listenwave-music/releases/tag/v1.2.9","assets":[{"name":"Wave-v1.2.9-Android-Phone-64bit-arm64-v8a.apk","browser_download_url":"https://x/9.apk","size":38333472}]}
+            ]
+            """,
+        ) as kotlinx.serialization.json.JsonArray
+        val picked = UpdateCheck.newestFromFeed(feed, listOf("arm64-v8a"))!!
+        assertEquals("1.2.10", picked.version)
+        assertEquals("• Clearer audio", picked.notes)
+        assertEquals("Wave-v1.2.10-Android-Phone-64bit-arm64-v8a.apk", picked.apk?.name)
     }
 }

@@ -110,7 +110,12 @@ internal fun rememberUpdateInstall(found: UpdateCheck.Release): UpdateInstall {
  * when the release has no APK to offer.
  */
 @Composable
-fun UpdateDialog(found: UpdateCheck.Release, onDismiss: () -> Unit, onNotNow: (UpdateCheck.Release) -> Unit = { onDismiss() }) {
+fun UpdateDialog(
+    found: UpdateCheck.Release,
+    onDismiss: () -> Unit,
+    onNotNow: (UpdateCheck.Release) -> Unit = { onDismiss() },
+    onOpenUpdateScreen: (() -> Unit)? = null,
+) {
     val context = LocalContext.current
     val install = rememberUpdateInstall(found)
     val release = install.release
@@ -133,6 +138,11 @@ fun UpdateDialog(found: UpdateCheck.Release, onDismiss: () -> Unit, onNotNow: (U
                     } else start()
                 }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
                     Text(if (progress != null) "Downloading…" else if (apk == null) "Open release page" else "Update Wave")
+                }
+                if (progress == null && onOpenUpdateScreen != null) {
+                    TextButton(onClick = onOpenUpdateScreen, modifier = Modifier.fillMaxWidth()) {
+                        Text("Open update screen")
+                    }
                 }
                 TextButton(onClick = {
                     if (progress != null) install.cancel() else onNotNow(release)

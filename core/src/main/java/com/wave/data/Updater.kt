@@ -16,6 +16,9 @@ import java.io.IOException
 import java.security.MessageDigest
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withContext
 import okhttp3.Request
 
@@ -27,6 +30,20 @@ import okhttp3.Request
  */
 object Updater {
     private const val TAG = "Updater"
+
+    sealed interface InstallState {
+        data object Idle : InstallState
+        data object PendingConfirmation : InstallState
+        data object Succeeded : InstallState
+        data class Failed(val reason: String, val signatureConflict: Boolean = false) : InstallState
+    }
+
+    private val _installState = MutableStateFlow<InstallState>(InstallState.Idle)
+    val installState: StateFlow<InstallState> = _installState.asStateFlow()
+
+    fun resetInstallState() {
+        _installState.value = InstallState.Idle
+    }
 
     /** Whether Android lets the app install apps; if not, [allowInstallsIntent] opens the switch. */
     fun canInstall(context: Context) = context.packageManager.canRequestPackageInstalls()
@@ -146,6 +163,7 @@ object Updater {
 
     /** Starts installing [apk]; Android asks the user to confirm. */
     fun install(context: Context, apk: File) {
+        _installState.value = InstallState.Idle
         val installer = context.packageManager.packageInstaller
         val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL).apply {
             setAppPackageName(context.packageName)
@@ -178,14 +196,16 @@ object Updater {
         override fun onReceive(context: Context, intent: Intent) {
             when (val status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE)) {
                 PackageInstaller.STATUS_PENDING_USER_ACTION -> {
+                    _installState.value = InstallState.PendingConfirmation
                     IntentCompat.getParcelableExtra(intent, Intent.EXTRA_INTENT, Intent::class.java)
                         ?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                         ?.let(context::startActivity)
                 }
-                PackageInstaller.STATUS_SUCCESS -> Unit // the app restarts as the new version
+                PackageInstaller.STATUS_SUCCESS -> _installState.value = InstallState.Succeeded
                 else -> {
                     val message = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE)
                     Log.w(TAG, "Install failed: $status $message")
+                    val conflict = status == PackageInstaller.STATUS_FAILURE_CONFLICT || status == PackageInstaller.STATUS_FAILURE_INCOMPATIBLE
                     val text = when (status) {
                         PackageInstaller.STATUS_FAILURE_CONFLICT, PackageInstaller.STATUS_FAILURE_INCOMPATIBLE ->
                             "This update is signed differently from the installed app. Uninstall Wave, then install the update."
@@ -193,6 +213,7 @@ object Updater {
                         PackageInstaller.STATUS_FAILURE_STORAGE -> "Not enough space for the update"
                         else -> "Update failed${message?.let { ": $it" } ?: ""}"
                     }
+                    _installState.value = InstallState.Failed(text, signatureConflict = conflict)
                     Pills.error(text, context)
                 }
             }

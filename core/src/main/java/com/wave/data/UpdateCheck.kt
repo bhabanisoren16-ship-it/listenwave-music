@@ -29,6 +29,7 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.longOrNull
 import okhttp3.Request
@@ -43,12 +44,13 @@ import okhttp3.Request
  * such limit, and the APK's address is built from the release's file names.
  */
 object UpdateCheck {
-    private const val LATEST = "https://api.github.com/repos/bhabanisoren16-ship-it/add-free-music/releases/latest"
-    private const val LATEST_PAGE = "https://github.com/bhabanisoren16-ship-it/add-free-music/releases/latest"
-    private const val DOWNLOADS = "https://github.com/bhabanisoren16-ship-it/add-free-music/releases/download"
-    const val RELEASES_PAGE = "https://github.com/bhabanisoren16-ship-it/add-free-music/releases"
+    private const val SITE_LIST = "https://listenwave.vercel.app/releases.json"
+    private const val LATEST = "https://api.github.com/repos/bhabanisoren16-ship-it/listenwave-music/releases/latest"
+    private const val LATEST_PAGE = "https://github.com/bhabanisoren16-ship-it/listenwave-music/releases/latest"
+    private const val DOWNLOADS = "https://github.com/bhabanisoren16-ship-it/listenwave-music/releases/download"
+    const val RELEASES_PAGE = "https://github.com/bhabanisoren16-ship-it/listenwave-music/releases"
     /** How often the automatic check goes online, at most. */
-    private const val AUTO_EVERY_MS = 6L * 60 * 60 * 1000
+    private const val AUTO_EVERY_MS = 30L * 60 * 1000
     /**
      * How often it goes online while a found release is waiting: on a day
      * with several releases, the one offered should be the newest, not the
@@ -81,7 +83,15 @@ object UpdateCheck {
 
     suspend fun check(): Result = withContext(Dispatchers.IO) {
         val abis = Build.SUPPORTED_ABIS.toList()
-        val viaApi = runCatching {
+        val fromSite = runCatching {
+            Http.client.newCall(Request.Builder().url(SITE_LIST).build()).execute().use { r ->
+                if (!r.isSuccessful) return@use Result.Failed("Site answered ${r.code}")
+                val release = newestFromFeed(Json.parseToJsonElement(r.body?.string().orEmpty()).jsonArray, abis)
+                    ?: return@use Result.NoReleases
+                compare(release)
+            }
+        }.getOrElse { Result.Failed(it.message ?: "No connection") }
+        val fromApi = runCatching {
             Http.client.newCall(
                 Request.Builder().url(LATEST).header("Accept", "application/vnd.github+json").build(),
             ).execute().use { r ->
@@ -92,17 +102,58 @@ object UpdateCheck {
                 compare(release)
             }
         }.getOrElse { Result.Failed(it.message ?: "No connection") }
-        if (viaApi !is Result.Failed) return@withContext viaApi
-        // The API said no (usually its hourly limit); the release page's redirect has none.
-        Log.w(TAG, "Release API failed (${viaApi.reason}); reading the releases page")
-        runCatching {
-            Http.client.newCall(Request.Builder().url(LATEST_PAGE).build()).execute().use { r ->
-                if (!r.isSuccessful) return@use Result.Failed("GitHub answered ${r.code}")
-                val release = fromPage(r.request.url.toString(), abis) ?: return@use Result.NoReleases
-                compare(release)
-            }
-        }.getOrElse { viaApi }
+        val fromGitHub = if (fromApi !is Result.Failed) fromApi else {
+            // The API said no (usually its hourly limit); the release page's redirect has none.
+            Log.w(TAG, "Release API failed (${fromApi.reason}); reading the releases page")
+            runCatching {
+                Http.client.newCall(Request.Builder().url(LATEST_PAGE).build()).execute().use { r ->
+                    if (!r.isSuccessful) return@use Result.Failed("GitHub answered ${r.code}")
+                    val release = fromPage(r.request.url.toString(), abis) ?: return@use Result.NoReleases
+                    compare(release)
+                }
+            }.getOrElse { fromApi }
+        }
+        pickBestResult(fromSite, fromGitHub)
     }
+
+    internal fun pickBestResult(first: Result, second: Result): Result {
+        val candidates = listOf(first, second).filterIsInstance<Result.Newer>()
+        if (candidates.isNotEmpty()) {
+            return candidates.maxWithOrNull { a, b ->
+                when {
+                    isNewer(a.release.version, b.release.version) -> 1
+                    isNewer(b.release.version, a.release.version) -> -1
+                    // Prefer the copy that carries full notes and exact file byte size.
+                    a.release.notes.isNotBlank() && b.release.notes.isBlank() -> 1
+                    (a.release.apk?.bytes ?: 0L) > (b.release.apk?.bytes ?: 0L) -> 1
+                    else -> -1
+                }
+            }!!
+        }
+        return when {
+            first is Result.UpToDate || second is Result.UpToDate -> Result.UpToDate
+            first is Result.NoReleases || second is Result.NoReleases -> Result.NoReleases
+            else -> if (first is Result.Failed) first else second
+        }
+    }
+
+    internal fun newestFromFeed(array: JsonArray, abis: List<String>): Release? =
+        array.mapNotNull { it as? JsonObject }
+            .filter { r ->
+                val draft = (r["draft"] as? JsonPrimitive)?.contentOrNull?.toBooleanStrictOrNull() == true
+                val pre = (r["prerelease"] as? JsonPrimitive)?.contentOrNull?.toBooleanStrictOrNull() == true
+                !draft && !pre
+            }
+            .mapNotNull { obj ->
+                val rel = parse(obj, abis) ?: return@mapNotNull null
+                if (rel.apk == null || rel.version.firstOrNull()?.isDigit() != true) return@mapNotNull null
+                val highlights = (obj["highlights"] as? JsonArray)
+                    ?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }
+                    ?.takeIf { it.isNotEmpty() }
+                    ?.joinToString("\n") { "• $it" }
+                if (highlights != null && rel.notes.isBlank()) rel.copy(notes = highlights) else rel
+            }
+            .maxWithOrNull { a, b -> if (isNewer(a.version, b.version)) 1 else if (isNewer(b.version, a.version)) -1 else 0 }
 
     private fun compare(release: Release): Result =
         if (isNewer(release.version, BuildConfig.VERSION_NAME)) Result.Newer(release) else Result.UpToDate
@@ -114,12 +165,16 @@ object UpdateCheck {
      */
     val pending: StateFlow<Release?> = _pending.asStateFlow()
 
+    private val _lastCheckedAt = MutableStateFlow(0L)
+    val lastCheckedAt: StateFlow<Long> = _lastCheckedAt.asStateFlow()
+
     /** Reads the pending release a past check remembered, at start. */
     fun init(context: Context) {
         val prefs = context.getSharedPreferences("updates", Context.MODE_PRIVATE)
         val known = found(prefs)
         if (known != null && !isNewer(known.version, BuildConfig.VERSION_NAME)) prefs.edit { remove(K_FOUND) }
         _pending.value = known?.takeIf { isNewer(it.version, BuildConfig.VERSION_NAME) }
+        _lastCheckedAt.value = prefs.getLong("checkedAt", 0L)
         Updater.clearInstalled(context)
     }
 
@@ -138,7 +193,11 @@ object UpdateCheck {
     suspend fun checkNow(context: Context): Result {
         val result = check()
         val prefs = context.getSharedPreferences("updates", Context.MODE_PRIVATE)
-        if (result !is Result.Failed) prefs.edit { putLong("checkedAt", System.currentTimeMillis()) }
+        if (result !is Result.Failed) {
+            val now = System.currentTimeMillis()
+            prefs.edit { putLong("checkedAt", now) }
+            _lastCheckedAt.value = now
+        }
         when (result) {
             is Result.Newer -> remember(prefs, result.release)
             Result.UpToDate, Result.NoReleases -> forget(prefs)
@@ -153,7 +212,10 @@ object UpdateCheck {
      * names every release uses. Sizes and notes aren't known this way.
      */
     internal fun fromPage(finalUrl: String, abis: List<String>): Release? {
-        val version = TAG_IN_URL.find(finalUrl.substringBefore('?'))?.groupValues?.get(1) ?: return null
+        val clean = finalUrl.substringBefore('?')
+        val version = TAG_IN_URL.find(clean)?.groupValues?.get(1) ?: return null
+        val releasesRoot = clean.substringBefore("/tag/").takeIf { it.contains("/releases") } ?: RELEASES_PAGE
+        val repoRoot = releasesRoot.substringBefore("/releases")
         val abi = abis.firstOrNull { it in BUILT_FOR } ?: "universal"
         val name = when (abi) {
             "arm64-v8a" -> "Wave-v$version-Android-Phone-64bit-arm64-v8a.apk"
@@ -161,12 +223,13 @@ object UpdateCheck {
             "x86_64" -> "Wave-v$version-Android-Emulator-Chromebook-x86_64.apk"
             else -> "Wave-v$version-Android-All-Devices-universal.apk"
         }
+        val downloadsBase = if (repoRoot.startsWith("http")) "$repoRoot/releases/download" else DOWNLOADS
         return Release(
             version = version,
-            page = "$RELEASES_PAGE/tag/v$version",
+            page = "$releasesRoot/tag/v$version",
             notes = "",
-            apk = Asset(name, "$DOWNLOADS/v$version/$name", 0),
-            sums = Asset("SHA256SUMS.txt", "$DOWNLOADS/v$version/SHA256SUMS.txt", 0),
+            apk = Asset(name, "$downloadsBase/v$version/$name", 0),
+            sums = Asset("SHA256SUMS.txt", "$downloadsBase/v$version/SHA256SUMS.txt", 0),
         )
     }
 
@@ -182,7 +245,10 @@ object UpdateCheck {
         val every = if (found(prefs) != null) RECHECK_FOUND_MS else AUTO_EVERY_MS
         if (now - prefs.getLong("checkedAt", 0) >= every) {
             val result = check()
-            if (result !is Result.Failed) prefs.edit { putLong("checkedAt", now) }
+            if (result !is Result.Failed) {
+                prefs.edit { putLong("checkedAt", now) }
+                _lastCheckedAt.value = now
+            }
             when (result) {
                 is Result.Newer -> remember(prefs, result.release)
                 Result.UpToDate, Result.NoReleases -> forget(prefs)

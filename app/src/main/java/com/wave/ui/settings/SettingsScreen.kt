@@ -169,12 +169,15 @@ fun SettingsScreen(
     val signedIn by AccountStore.signedIn.collectAsState()
     val account by AccountStore.account.collectAsState()
     val updatePending = com.wave.ui.components.updatePending()
+    val pendingRelease by UpdateCheck.pending.collectAsState()
     val sections = settingsSections(onOpenEqualizer, onOpenReplay, onOpenWrapped, onSignIn, onOpenDownloads, onOpenSpotify, onOpenDevices, onOpenConnect, onOpenAmazonImport = { amazonImportHelp = true })
     val placed = remember(sections) { place(sections) }
     var sourcesOpen by rememberSaveable { mutableStateOf(false) }
     if (sourcesOpen) AudioAddonsSheet { sourcesOpen = false }
     val open = SETTINGS_CATEGORIES.firstOrNull { it.key == openKey }
-    androidx.activity.compose.BackHandler(enabled = open != null) { openKey = null }
+    androidx.activity.compose.BackHandler(enabled = open != null) {
+        if (startPage != null && openKey == startPage) onBack() else openKey = null
+    }
     val q = query.trim()
     val languageContext = LocalContext.current
     // Kept out here, so coming back from a page finds the main list where it was left.
@@ -209,6 +212,12 @@ fun SettingsScreen(
         },
         label = "settingsPage",
     ) { page ->
+        if (page?.key == "updates") {
+            AppUpdateScreen(
+                contentPadding = contentPadding,
+                onBack = { if (startPage == "updates") onBack() else openKey = null },
+            )
+        } else {
         LazyColumn(
             state = if (page == null) mainList else androidx.compose.foundation.lazy.rememberLazyListState(),
             contentPadding = contentPadding,
@@ -310,6 +319,23 @@ fun SettingsScreen(
                         }
                     }
                 } else {
+                    pendingRelease?.let { available ->
+                        item(key = "home:update-ready") {
+                            GroupLabel("Update ready")
+                        }
+                        item(key = "homecard:update-ready") {
+                            GroupCard {
+                                NavRow(
+                                    com.wave.i18n.Tr.f("Update to Wave {0}", available.version),
+                                    onClick = { openKey = "updates" },
+                                    summary = com.wave.i18n.Tr.f("Tap to view changes and install in app · you have {0}", BuildConfig.VERSION_NAME),
+                                    icon = ImageVector.vectorResource(AppIcons.SystemUpdate),
+                                    dot = true,
+                                    badge = available.version,
+                                )
+                            }
+                        }
+                    }
                     SETTINGS_HOME.forEach { (label, keys) ->
                         val cats = keys.mapNotNull { k -> SETTINGS_CATEGORIES.firstOrNull { it.key == k } }
                         item(key = "home:$label") { GroupLabel(label) }
@@ -355,6 +381,7 @@ fun SettingsScreen(
                     )
                 }
             }
+        }
         }
     }
 }

@@ -250,6 +250,7 @@ fun AppRoot(vm: PlayerViewModel) {
             r,
             onDismiss = { update = null },
             onNotNow = { shown -> com.wave.data.UpdateCheck.skip(appContext, shown.version); update = null },
+            onOpenUpdateScreen = { update = null; pages.open("updates") },
         )
     }
     // An AerTune add link (wave://add-source?url=...): the install sheet floats over
@@ -537,7 +538,7 @@ fun AppRoot(vm: PlayerViewModel) {
     // With the Dock slides away setting on, pages that are destinations
     // in themselves lose the dock and Search to the mini player.
     val dockAway = chromeUi.dockSlidesAway && (route == "liked" || route == "playlist/{id}" || route == "collection/{id}" ||
-            route == "artist/{id}" || route == "artist-items/{id}?params={params}&title={title}" || route == "settings?page={page}" || route == "history")
+            route == "artist/{id}" || route == "artist-items/{id}?params={params}&title={title}" || route == "settings?page={page}" || route == "updates" || route == "history")
     // The window's size class picks the chrome. A fold or unfold only changes
     // what's around the pages: the NavHost and the player keep their place in
     // the tree, so neither starts over (the activity handles the size change
@@ -878,6 +879,12 @@ fun AppRoot(vm: PlayerViewModel) {
                                 explore = {
                                     ExploreScreen(content, onMoodClick = openMood, onItemClick = openItem, showHeader = false)
                                 },
+                            )
+                        }
+                        page("updates") {
+                            com.wave.ui.settings.AppUpdateScreen(
+                                contentPadding = content,
+                                onBack = { nav.popBackStack() },
                             )
                         }
                         page("settings?page={page}", listOf(navArgument("page") { type = NavType.StringType; nullable = true; defaultValue = null })) { e ->
