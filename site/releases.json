@@ -1,5 +1,119 @@
 [
   {
+    "tag_name": "v1.2.9",
+    "name": "Wave v1.2.9",
+    "published_at": "2026-12-22T13:27:29Z",
+    "prerelease": false,
+    "body": "**Full Changelog**: https://github.com/bhabanisoren16-ship-it/listenwave-music/compare/v1.2.8...v1.2.9",
+    "assets": [
+      {
+        "name": "SHA256SUMS.txt",
+        "size": 659,
+        "browser_download_url": "https://github.com/bhabanisoren16-ship-it/listenwave-music/releases/download/v1.2.9/SHA256SUMS.txt"
+      },
+      {
+        "name": "Wave-v1.2.9-Android-All-Devices-universal.apk",
+        "size": 84608796,
+        "browser_download_url": "https://github.com/bhabanisoren16-ship-it/listenwave-music/releases/download/v1.2.9/Wave-v1.2.9-Android-All-Devices-universal.apk"
+      },
+      {
+        "name": "Wave-v1.2.9-Android-Emulator-Chromebook-x86_64.apk",
+        "size": 41304299,
+        "browser_download_url": "https://github.com/bhabanisoren16-ship-it/listenwave-music/releases/download/v1.2.9/Wave-v1.2.9-Android-Emulator-Chromebook-x86_64.apk"
+      },
+      {
+        "name": "Wave-v1.2.9-Android-Phone-32bit-armeabi-v7a.apk",
+        "size": 34183758,
+        "browser_download_url": "https://github.com/bhabanisoren16-ship-it/listenwave-music/releases/download/v1.2.9/Wave-v1.2.9-Android-Phone-32bit-armeabi-v7a.apk"
+      },
+      {
+        "name": "Wave-v1.2.9-Android-Phone-64bit-arm64-v8a.apk",
+        "size": 38333472,
+        "browser_download_url": "https://github.com/bhabanisoren16-ship-it/listenwave-music/releases/download/v1.2.9/Wave-v1.2.9-Android-Phone-64bit-arm64-v8a.apk"
+      },
+      {
+        "name": "Wave-v1.2.9-Android-TV-Google-TV.apk",
+        "size": 18954547,
+        "browser_download_url": "https://github.com/bhabanisoren16-ship-it/listenwave-music/releases/download/v1.2.9/Wave-v1.2.9-Android-TV-Google-TV.apk"
+      },
+      {
+        "name": "Wave-v1.2.9-Linux-All-Distros-64bit-x86_64.AppImage",
+        "size": 193382904,
+        "browser_download_url": "https://github.com/bhabanisoren16-ship-it/listenwave-music/releases/download/v1.2.9/Wave-v1.2.9-Linux-All-Distros-64bit-x86_64.AppImage"
+      },
+      {
+        "name": "Wave-v1.2.9-Linux-All-Distros-64bit-x86_64.AppImage.sha256",
+        "size": 118,
+        "browser_download_url": "https://github.com/bhabanisoren16-ship-it/listenwave-music/releases/download/v1.2.9/Wave-v1.2.9-Linux-All-Distros-64bit-x86_64.AppImage.sha256"
+      },
+      {
+        "name": "Wave-v1.2.9-Linux-Fedora-RHEL-64bit-x86_64.rpm",
+        "size": 180384629,
+        "browser_download_url": "https://github.com/bhabanisoren16-ship-it/listenwave-music/releases/download/v1.2.9/Wave-v1.2.9-Linux-Fedora-RHEL-64bit-x86_64.rpm"
+      },
+      {
+        "name": "Wave-v1.2.9-Linux-Fedora-RHEL-64bit-x86_64.rpm.sha256",
+        "size": 113,
+        "browser_download_url": "https://github.com/bhabanisoren16-ship-it/listenwave-music/releases/download/v1.2.9/Wave-v1.2.9-Linux-Fedora-RHEL-64bit-x86_64.rpm.sha256"
+      },
+      {
+        "name": "Wave-v1.2.9-Linux-Ubuntu-Debian-64bit-amd64.deb",
+        "size": 180308670,
+        "browser_download_url": "https://github.com/bhabanisoren16-ship-it/listenwave-music/releases/download/v1.2.9/Wave-v1.2.9-Linux-Ubuntu-Debian-64bit-amd64.deb"
+      },
+      {
+        "name": "Wave-v1.2.9-Linux-Ubuntu-Debian-64bit-amd64.deb.sha256",
+        "size": 114,
+        "browser_download_url": "https://github.com/bhabanisoren16-ship-it/listenwave-music/releases/download/v1.2.9/Wave-v1.2.9-Linux-Ubuntu-Debian-64bit-amd64.deb.sha256"
+      },
+      {
+        "name": "Wave-v1.2.9-macOS-Apple-Silicon-M1-M2-M3-M4-arm64.dmg",
+        "size": 204163410,
+        "browser_download_url": "https://github.com/bhabanisoren16-ship-it/listenwave-music/releases/download/v1.2.9/Wave-v1.2.9-macOS-Apple-Silicon-M1-M2-M3-M4-arm64.dmg"
+      },
+      {
+        "name": "Wave-v1.2.9-macOS-Apple-Silicon-M1-M2-M3-M4-arm64.dmg.sha256",
+        "size": 120,
+        "browser_download_url": "https://github.com/bhabanisoren16-ship-it/listenwave-music/releases/download/v1.2.9/Wave-v1.2.9-macOS-Apple-Silicon-M1-M2-M3-M4-arm64.dmg.sha256"
+      },
+      {
+        "name": "Wave-v1.2.9-Wear-OS-Smartwatch.apk",
+        "size": 28764932,
+        "browser_download_url": "https://github.com/bhabanisoren16-ship-it/listenwave-music/releases/download/v1.2.9/Wave-v1.2.9-Wear-OS-Smartwatch.apk"
+      },
+      {
+        "name": "Wave-v1.2.9-Windows-PC-64bit-Installer-setup.exe",
+        "size": 196969984,
+        "browser_download_url": "https://github.com/bhabanisoren16-ship-it/listenwave-music/releases/download/v1.2.9/Wave-v1.2.9-Windows-PC-64bit-Installer-setup.exe"
+      },
+      {
+        "name": "Wave-v1.2.9-Windows-PC-64bit-Installer-setup.exe.sha256",
+        "size": 115,
+        "browser_download_url": "https://github.com/bhabanisoren16-ship-it/listenwave-music/releases/download/v1.2.9/Wave-v1.2.9-Windows-PC-64bit-Installer-setup.exe.sha256"
+      },
+      {
+        "name": "Wave-v1.2.9-Windows-PC-64bit-MSI.msi",
+        "size": 196387192,
+        "browser_download_url": "https://github.com/bhabanisoren16-ship-it/listenwave-music/releases/download/v1.2.9/Wave-v1.2.9-Windows-PC-64bit-MSI.msi"
+      },
+      {
+        "name": "Wave-v1.2.9-Windows-PC-64bit-MSI.msi.sha256",
+        "size": 103,
+        "browser_download_url": "https://github.com/bhabanisoren16-ship-it/listenwave-music/releases/download/v1.2.9/Wave-v1.2.9-Windows-PC-64bit-MSI.msi.sha256"
+      },
+      {
+        "name": "Wave-v1.2.9-Windows-PC-64bit-Portable.zip",
+        "size": 195816018,
+        "browser_download_url": "https://github.com/bhabanisoren16-ship-it/listenwave-music/releases/download/v1.2.9/Wave-v1.2.9-Windows-PC-64bit-Portable.zip"
+      },
+      {
+        "name": "Wave-v1.2.9-Windows-PC-64bit-Portable.zip.sha256",
+        "size": 108,
+        "browser_download_url": "https://github.com/bhabanisoren16-ship-it/listenwave-music/releases/download/v1.2.9/Wave-v1.2.9-Windows-PC-64bit-Portable.zip.sha256"
+      }
+    ]
+  },
+  {
     "tag_name": "v1.2.8",
     "name": "Wave v1.2.8",
     "published_at": "2026-12-20T07:49:05Z",

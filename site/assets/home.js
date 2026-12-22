@@ -99,8 +99,8 @@
      the site deploys after every release, so it names the newest build without an edit.
      GitHub's API is asked as well for download counts, when its hourly limit allows. */
   const LATEST_PAGE = "https://github.com/bhabanisoren16-ship-it/add-free-music/releases/latest";
-  const DEFAULT_APK_NAME = "Wave-v1.2.8-Android-All-Devices-universal.apk";
-  const DEFAULT_APK_URL = "https://github.com/bhabanisoren16-ship-it/add-free-music/releases/download/v1.2.8/" + DEFAULT_APK_NAME;
+  const DEFAULT_APK_NAME = "Wave-v1.2.9-Android-All-Devices-universal.apk";
+  const DEFAULT_APK_URL = "https://github.com/bhabanisoren16-ship-it/add-free-music/releases/download/v1.2.9/" + DEFAULT_APK_NAME;
   const safeUrl = (raw) => {
     try {
       const u = new URL(String(raw));

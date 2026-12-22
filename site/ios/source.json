@@ -1,0 +1,36 @@
+{
+  "name": "Wave",
+  "identifier": "io.github.bhabanisoren16.wave",
+  "subtitle": "A free music player",
+  "sourceURL": "https://listenwave.vercel.app/ios/source.json",
+  "website": "https://listenwave.vercel.app/",
+  "iconURL": "https://listenwave.vercel.app/ios/icon.png",
+  "tintColor": "FF8A65",
+  "apps": [
+    {
+      "name": "Wave",
+      "bundleIdentifier": "com.wave.ios",
+      "developerName": "Wave",
+      "subtitle": "Every song. No ads. No account.",
+      "localizedDescription": "A free, open-source music player for the YouTube Music catalogue, with synced lyrics, radio once the queue runs out, background play, lock-screen controls and AirPlay. An early version of the Android app.",
+      "iconURL": "https://listenwave.vercel.app/ios/icon.png",
+      "tintColor": "FF8A65",
+      "category": "entertainment",
+      "versions": [
+        {
+          "version": "1.2.9",
+          "date": "2026-12-22T13:22:22Z",
+          "localizedDescription": "Unsigned build for SideStore, AltStore or Sideloadly, built from fea2114. In SideStore or AltStore, add the source https://listenwave.vercel.app/ios/source.json to install Wave and get its updates on the phone.",
+          "downloadURL": "https://github.com/bhabanisoren16-ship-it/listenwave-music/releases/download/ios/Wave-iOS.ipa",
+          "size": 1282282,
+          "minOSVersion": "16.0"
+        }
+      ],
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {}
+      }
+    }
+  ],
+  "news": []
+}
