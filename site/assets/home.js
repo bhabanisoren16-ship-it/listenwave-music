@@ -99,8 +99,8 @@
      the site deploys after every release, so it names the newest build without an edit.
      GitHub's API is asked as well for download counts, when its hourly limit allows. */
   const LATEST_PAGE = "https://github.com/bhabanisoren16-ship-it/add-free-music/releases/latest";
-  const DEFAULT_APK_NAME = "Wave-v1.2.9-Android-All-Devices-universal.apk";
-  const DEFAULT_APK_URL = "https://github.com/bhabanisoren16-ship-it/add-free-music/releases/download/v1.2.9/" + DEFAULT_APK_NAME;
+  const DEFAULT_APK_NAME = "Wave-v1.2.10-Android-All-Devices-universal.apk";
+  const DEFAULT_APK_URL = "https://github.com/bhabanisoren16-ship-it/add-free-music/releases/download/v1.2.10/" + DEFAULT_APK_NAME;
   const safeUrl = (raw) => {
     try {
       const u = new URL(String(raw));
@@ -150,14 +150,12 @@
       ver.appendChild(verB);
       if (dated) ver.appendChild(el("small", null, dated));
 
-      const notesBox = el("div", "notes");
-      notesBox.appendChild(el("h3", null, String(rel.name || rel.tag_name || "")));
+      let notesBox = null;
       if (notes.length) {
+        notesBox = el("div", "notes");
         const ul = el("ul");
         notes.forEach((n) => ul.appendChild(el("li", null, n)));
         notesBox.appendChild(ul);
-      } else {
-        notesBox.appendChild(el("p", "muted", "The full notes are on GitHub."));
       }
 
       const side = el("div", "side");
@@ -174,7 +172,9 @@
       }
       if (live && downloads) side.appendChild(el("span", "muted", downloads.toLocaleString("en-US") + " downloads"));
 
-      row.append(ver, notesBox, side);
+      row.append(ver);
+      if (notesBox) row.append(notesBox);
+      row.append(side);
       box.appendChild(row);
     });
 
