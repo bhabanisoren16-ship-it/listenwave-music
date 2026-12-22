@@ -74,7 +74,7 @@ final class HLSTests: XCTestCase {
          ]}}
         """#.utf8))!
         let picked = Innertube.bestAudioFormat(json.o("streamingData").a("adaptiveFormats") ?? [])
-        XCTAssertEqual(Optional(picked).s("url"), "https://rr1.googlevideo.com/clean")
+        XCTAssertEqual(picked.s("url"), "https://rr1.googlevideo.com/clean")
     }
 
     func testHLSBestAudioSkipsDrcGroups() {
