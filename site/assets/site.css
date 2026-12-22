@@ -525,8 +525,8 @@ figcaption b { display: block; font-size: var(--step-0); font-weight: 600; color
   .elsewhere .btn-row { justify-content: flex-start; margin-top: 8px; }
 }
 
-/* ---------- Latest release + open source ---------- */
-.duo { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); gap: 18px; }
+/* ---------- Latest release ---------- */
+.duo { display: grid; grid-template-columns: 1fr; gap: 18px; }
 .duo > * { min-width: 0; padding: clamp(26px, 4vw, 46px); }
 .duo h2 { font-size: var(--step-2); margin-bottom: 8px; }
 .duo .intro { color: var(--ink-3); margin-bottom: 22px; }
@@ -542,10 +542,6 @@ figcaption b { display: block; font-size: var(--step-0); font-weight: 600; color
 .rel .btn { min-height: 44px; padding: 8px 18px; font-size: 0.95rem; }
 .rel-foot { margin: 22px 0 0; color: var(--ink-3); font-size: var(--step--1); }
 .rel-foot a { color: var(--ink-2); }
-.open { --tint: rgb(123 92 255 / 0.34); }
-.open p { color: var(--ink-2); }
-.open .btn-row { margin-top: 24px; gap: 8px; }
-@media (max-width: 900px) { .duo { grid-template-columns: 1fr; } }
 
 /* ---------- FAQ: questions as rows ---------- */
 .faq { max-width: 880px; }

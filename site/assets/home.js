@@ -270,14 +270,6 @@
       relSrc.append(allLink, ".");
     });
 
-  getJson("https://api.github.com/repos/bhabanisoren16-ship-it/add-free-music")
-    .then((repo) => {
-      if (!(repo.stargazers_count > 0)) return;
-      const s = $("stars");
-      s.textContent = "★ " + repo.stargazers_count.toLocaleString("en-US");
-      s.hidden = false;
-    }).catch(() => {});
-
   // ios/source.json is written at deploy time once an iPhone build exists.
   getJson("ios/source.json", { cache: "no-cache" }).then((src) => {
     const v = src && src.apps && src.apps[0] && src.apps[0].versions && src.apps[0].versions[0];
