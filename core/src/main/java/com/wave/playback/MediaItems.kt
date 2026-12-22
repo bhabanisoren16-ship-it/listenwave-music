@@ -13,6 +13,7 @@ import com.wave.data.model.QueueTier
 import com.wave.data.model.NOTIFICATION_ART_PX
 import com.wave.data.model.Song
 import com.wave.data.model.artworkAt
+import com.wave.data.model.durationMillis
 import com.wave.data.subsonic.Subsonic
 import com.wave.data.radio.Radio
 import androidx.media3.common.MimeTypes
