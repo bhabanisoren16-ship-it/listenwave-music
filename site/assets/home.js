@@ -182,10 +182,7 @@
     const rel = list[0];
     const apk = apkOf(rel);
     const url = safeUrl(apk && apk.browser_download_url);
-    const relUrl = safeUrl(rel.html_url);
-    const notes = notesOf(rel);
     if (rel.tag_name) $("ver-badge").textContent = rel.tag_name;
-    if (notes.length) $("ver-note").textContent = notes[0];
     // Download buttons point straight at the newest universal APK; fallback stays a direct APK URL.
     const apkHref = url || DEFAULT_APK_URL;
     const apkName = (apk && apk.name) || DEFAULT_APK_NAME;
