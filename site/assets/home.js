@@ -99,7 +99,6 @@
      the site deploys after every release, so it names the newest build without an edit.
      GitHub's API is asked as well for download counts, when its hourly limit allows. */
   const LATEST_PAGE = "https://github.com/bhabanisoren16-ship-it/add-free-music/releases/latest";
-  const RELEASES_PAGE = "https://github.com/bhabanisoren16-ship-it/add-free-music/releases";
   const DEFAULT_APK_NAME = "Wave-v1.2.8-Android-All-Devices-universal.apk";
   const DEFAULT_APK_URL = "https://github.com/bhabanisoren16-ship-it/add-free-music/releases/download/v1.2.8/" + DEFAULT_APK_NAME;
   const safeUrl = (raw) => {
@@ -219,11 +218,6 @@
       if (a && a.size && !sub) link.append(" ", el("span", "sub", mb(a.size)));
     });
     $("rel-intro").textContent = "The newest of " + list.length + (list.length === 1 ? " published build" : " published builds") + ", straight from GitHub Releases.";
-    const relSrc = $("rel-source");
-    relSrc.textContent = (live ? "Read live from GitHub. " : "As of this site's last update, which follows every release. ");
-    const allLink = el("a", null, "See every release on GitHub");
-    allLink.href = RELEASES_PAGE;
-    relSrc.appendChild(allLink);
     return apkHref;
   }
 
@@ -257,15 +251,7 @@
         maybeAutoDownload(apkHref);
       }
     })
-    .catch(() => { maybeAutoDownload(DEFAULT_APK_URL); })
-    .then(() => {
-      if (shown) return;
-      const relSrc = $("rel-source");
-      relSrc.textContent = "No published release yet. ";
-      const allLink = el("a", null, "Check releases on GitHub");
-      allLink.href = RELEASES_PAGE;
-      relSrc.append(allLink, ".");
-    });
+    .catch(() => { maybeAutoDownload(DEFAULT_APK_URL); });
 
   // ios/source.json is written at deploy time once an iPhone build exists.
   getJson("ios/source.json", { cache: "no-cache" }).then((src) => {
