@@ -99,6 +99,7 @@ jobs:
           echo "file=ios/$file" >> "$GITHUB_OUTPUT"
 
       - uses: actions/upload-artifact@v4
+        continue-on-error: true
         with:
           name: Wave-iOS-unsigned
           path: ${{ steps.ipa.outputs.file }}
