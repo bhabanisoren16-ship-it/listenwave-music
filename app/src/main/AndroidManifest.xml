@@ -126,6 +126,7 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="listenwave.vercel.app" android:pathPrefix="/pair/" />
                 <data android:scheme="https" android:host="add-free-music.vercel.app" android:pathPrefix="/pair/" />
             </intent-filter>
             <!-- A watch's pairing code: wave://watch/#<one-use key>. -->
@@ -169,6 +170,7 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="listenwave.vercel.app" android:pathPrefix="/together/" />
                 <data android:scheme="https" android:host="add-free-music.vercel.app" android:pathPrefix="/together/" />
             </intent-filter>
             <!-- "Play … on Wave" from the Assistant. -->

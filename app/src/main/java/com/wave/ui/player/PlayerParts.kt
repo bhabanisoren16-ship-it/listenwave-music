@@ -1659,6 +1659,9 @@ fun MiniPlayer(
                     MiniDragCommand.Dismiss -> {
                         offsetY.animateTo(480f, tween(160))
                         onDismiss()
+                        // If the mini player remains mounted (e.g. remote playback pause), bring it back in place.
+                        kotlinx.coroutines.delay(250)
+                        offsetY.snapTo(0f)
                     }
                 }
             }

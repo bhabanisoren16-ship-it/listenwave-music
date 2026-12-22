@@ -27,7 +27,7 @@ data class AppConfig(
     val banners: List<RemoteBanner> = emptyList(), val playlists: List<RemotePlaylist> = emptyList(),
     val sources: List<RemoteSource>? = null,
     val github: String = "https://github.com/bhabanisoren16-ship-it/add-free-music", val discord: String = "https://discord.gg/aqGA9ekG2H",
-    val web: String = "https://add-free-music.vercel.app/player/", val tv: String = "https://add-free-music.vercel.app/",
+    val web: String = "https://listenwave.vercel.app/player/", val tv: String = "https://listenwave.vercel.app/",
     val timeoutMs: Long = 8000, val retries: Int = 2, val communityPrompts: Boolean = false,
     /** The optional links the dashboard set (website, privacy, donate and social accounts), by key; unset ones are absent. */
     val extra: Map<String, String> = emptyMap(),

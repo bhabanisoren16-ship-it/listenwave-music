@@ -210,6 +210,7 @@ class RemoteLinkTest {
     @Test fun eitherScannerKnowsTheOtherCode() {
         val signIn = com.wave.data.account.PairingOffer.create("192.168.1.20", 40000)
         assertEquals(ScannedCode.SIGN_IN, ScannedCode.of(signIn.link))
+        assertEquals(ScannedCode.SIGN_IN, ScannedCode.of("https://listenwave.vercel.app/pair/#abc"))
         assertEquals(ScannedCode.SIGN_IN, ScannedCode.of("https://add-free-music.vercel.app/pair/#abc"))
         assertEquals(ScannedCode.WEB_SIGN_IN, ScannedCode.of("wave://pair/web#abc"))
         assertEquals(ScannedCode.REMOTE, ScannedCode.of(host.createInvite().link))

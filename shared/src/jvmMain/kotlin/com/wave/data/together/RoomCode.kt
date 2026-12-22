@@ -35,7 +35,7 @@ class RoomCode private constructor(val raw: String) {
 
     /** A link that opens the room in Wave. */
     val appLink: String get() = "wave://together/$raw"
-    val link: String get() = "https://add-free-music.vercel.app/together/#code=$raw"
+    val link: String get() = "https://listenwave.vercel.app/together/#code=$raw"
 
     override fun equals(other: Any?) = other is RoomCode && other.raw == raw
     override fun hashCode() = raw.hashCode()
@@ -57,7 +57,7 @@ class RoomCode private constructor(val raw: String) {
             val uri = runCatching { java.net.URI(value) }.getOrNull()
             val candidate = when {
                 (uri?.scheme.equals("wave", ignoreCase = true) || uri?.scheme.equals("opentune", ignoreCase = true)) && uri?.host == "together" -> uri.path.trim('/')
-                uri?.scheme == "https" && uri.host == "add-free-music.vercel.app" && uri.path.trimEnd('/') == "/together" ->
+                uri?.scheme == "https" && (uri.host == "listenwave.vercel.app" || uri.host == "add-free-music.vercel.app") && uri.path.trimEnd('/') == "/together" ->
                     uri.fragment?.takeIf { it.startsWith("code=") }?.removePrefix("code=") ?: return null
                 uri?.scheme != null -> return null
                 else -> value

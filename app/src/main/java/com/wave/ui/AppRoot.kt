@@ -486,8 +486,7 @@ fun AppRoot(vm: PlayerViewModel) {
                 }
             }
             is LinkTarget.SpotifyImport -> nav.navigate("import?link=${Uri.encode(link.text)}")
-            is LinkTarget.Together -> { playerOpen = false; nav.navigate("together?code=${link.code}") }
-            is LinkTarget.Together -> { playerOpen = false; nav.navigate("together?code=${link.code}") }
+            is LinkTarget.Together -> { playerOpen = false; nav.navigate("together?code=${Uri.encode(link.code)}") }
             is LinkTarget.AddSource -> addSourceLink = link.url
             is LinkTarget.Connect -> { playerOpen = false; nav.navigate("connect?join=${Uri.encode(link.secret)}") }
             is LinkTarget.TvRemote -> { playerOpen = false; com.wave.ui.remote.RemoteCodes.pending.value = link.code; nav.navigate("tv-remote") { launchSingleTop = true } }
@@ -532,8 +531,8 @@ fun AppRoot(vm: PlayerViewModel) {
         }
         Links.consumed()
     }
-    // The Wrapped story fills the screen, like the login page.
-    val chromeRoute = route != "login" && route != "discord-login" && route != "wrapped"
+    // The Wrapped story fills the screen; sign-in runs in SignInActivity so chrome never flickers here.
+    val chromeRoute = route != "wrapped"
     val chromeVisible = chromeRoute && !playerCovers
     // With the Dock slides away setting on, pages that are destinations
     // in themselves lose the dock and Search to the mini player.
@@ -668,10 +667,20 @@ fun AppRoot(vm: PlayerViewModel) {
 
     LaunchedEffect(Unit) { com.wave.ui.components.Opening.played = true }
 
+    var lastSignInLaunchAt = remember { 0L }
+    val openSignIn: (Boolean) -> Unit = remember(appContext) {
+        { discord ->
+            val now = android.os.SystemClock.elapsedRealtime()
+            if (now - lastSignInLaunchAt >= 500L) {
+                lastSignInLaunchAt = now
+                appContext.startActivity(com.wave.ui.account.SignInActivity.intent(appContext, discord = discord))
+            }
+        }
+    }
     // Every page's account button opens the account menu, which leads here.
-    val accountMenu = remember(nav) {
+    val accountMenu = remember(nav, openSignIn) {
         com.wave.ui.components.AccountMenuNav(
-            addAccount = { pages.open("login") },
+            addAccount = { openSignIn(false) },
             manageAccounts = { pages.open("settings?page=account") },
             settings = { pages.open("settings") },
         )
@@ -824,7 +833,7 @@ fun AppRoot(vm: PlayerViewModel) {
                                 onItemClick = openItem,
                                 onOpenLiked = { pages.open("liked") },
                                 onOpenStations = { pages.open("radio") },
-                                onSignIn = { pages.open("login") },
+                                onSignIn = { openSignIn(false) },
                                 onOpenSettings = { pages.open("settings") },
                             )
                         }
@@ -879,18 +888,18 @@ fun AppRoot(vm: PlayerViewModel) {
                                 onOpenEqualizer = { pages.open("equalizer") },
                                 onOpenReplay = { pages.open("replay") },
                                 onOpenWrapped = { pages.open("wrapped") },
-                                onSignIn = { pages.open("login") },
+                                onSignIn = { openSignIn(false) },
                                 onOpenDownloads = { pages.open("downloads") },
                                 onOpenSpotify = { pages.open("import") },
                                 onOpenDevices = { pages.open("devices") },
-                                onOpenDiscord = { pages.open("discord-login") },
+                                onOpenDiscord = { openSignIn(true) },
                                 onOpenConnect = { pages.open("connect") },
                                 onOpenTelegram = { pages.open("telegram") },
                             )
                         }
                         page("discord-login") { entry ->
                             LaunchedEffect(entry.id) {
-                                appContext.startActivity(com.wave.ui.account.SignInActivity.intent(appContext, discord = true))
+                                openSignIn(true)
                                 if (nav.currentBackStackEntry == entry) nav.popBackStack()
                             }
                         }
@@ -898,7 +907,7 @@ fun AppRoot(vm: PlayerViewModel) {
                             com.wave.ui.settings.LinkDeviceScreen(
                                 content,
                                 onBack = { nav.popBackStack() },
-                                onSignIn = { pages.open("login") },
+                                onSignIn = { openSignIn(false) },
                                 onTogether = { pages.open("together") },
                                 onRemote = { pages.open("tv-remote") },
                                 onConnect = { pages.open("connect") },
@@ -915,7 +924,7 @@ fun AppRoot(vm: PlayerViewModel) {
                         }
                         page("login") { entry ->
                             LaunchedEffect(entry.id) {
-                                appContext.startActivity(com.wave.ui.account.SignInActivity.intent(appContext))
+                                openSignIn(false)
                                 if (nav.currentBackStackEntry == entry) nav.popBackStack()
                             }
                         }

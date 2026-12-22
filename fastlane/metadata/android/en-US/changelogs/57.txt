@@ -1,0 +1,3 @@
+- Fixed bottom dock, mini player, and status bar flicker when opening Sign-in and Discord Sign-in, and debounced duplicate launches.
+- Fixed mini player swipe-down dismiss getting stuck off-screen when playback remains active on a linked device.
+- Updated mobile deep links, update-lock manifest checks, usage config, pairing, and room invites from the retired add-free-music.vercel.app host to listenwave.vercel.app and removed duplicate Together link handling.

@@ -38,7 +38,8 @@ class ConnectGroup(val secret: ByteArray) {
 
     companion object {
         const val SIZE = 32
-        const val WEB_PLAYER = "https://add-free-music.vercel.app/player/"
+        const val WEB_PLAYER = "https://listenwave.vercel.app/player/"
+        private const val LEGACY_WEB_PLAYER = "https://add-free-music.vercel.app/player/"
         private val random = SecureRandom()
         private val ENCODED = Regex("[A-Za-z0-9_-]{43}")
         private val WEB_SECRET = Regex("[?&#](?:join|connect)=([A-Za-z0-9_-]{43})")
@@ -51,7 +52,7 @@ class ConnectGroup(val secret: ByteArray) {
             val raw = when {
                 value.startsWith("wave://connect/#") -> value.removePrefix("wave://connect/#")
                 value.startsWith("opentune://connect/#") -> value.removePrefix("opentune://connect/#")
-                value.startsWith(WEB_PLAYER) -> WEB_SECRET.find(value)?.groupValues?.get(1).orEmpty()
+                value.startsWith(WEB_PLAYER) || value.startsWith(LEGACY_WEB_PLAYER) -> WEB_SECRET.find(value)?.groupValues?.get(1).orEmpty()
                 "://" in value -> return null
                 else -> value
             }

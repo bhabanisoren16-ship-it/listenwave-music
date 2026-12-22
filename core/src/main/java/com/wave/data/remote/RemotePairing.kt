@@ -205,7 +205,7 @@ enum class ScannedCode {
             return when {
                 t.startsWith("wave://pair/web", ignoreCase = true) || t.startsWith("opentune://pair/web", ignoreCase = true) -> WEB_SIGN_IN
                 t.startsWith("wave://pair", ignoreCase = true) || t.startsWith("opentune://pair", ignoreCase = true) -> SIGN_IN
-                t.startsWith("https://add-free-music.vercel.app/pair/", ignoreCase = true) -> SIGN_IN
+                t.startsWith("https://listenwave.vercel.app/pair/", ignoreCase = true) || t.startsWith("https://add-free-music.vercel.app/pair/", ignoreCase = true) -> SIGN_IN
                 t.startsWith("wave://remote", ignoreCase = true) || t.startsWith("opentune://remote", ignoreCase = true) -> REMOTE
                 t.startsWith("wave://", ignoreCase = true) || t.startsWith("opentune://", ignoreCase = true) -> OTHER_WAVE
                 else -> NOT_WAVE
