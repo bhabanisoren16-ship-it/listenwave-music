@@ -38,4 +38,18 @@ class LosslessMediaItemsTest {
             jioSaavnQuality = true, qobuzRelayUrl = "https://relay.example")
         assertEquals(settings, Json.decodeFromString<PlaybackSettings>(Json.encodeToString(PlaybackSettings.serializer(), settings)))
     }
+
+    @Test fun mediaItemCarriesMusicTypeAndDurationForSystemCapsules() {
+        val song = com.wave.data.model.Song(
+            videoId = "abcdefghijk",
+            title = "Blinding Lights",
+            artist = "The Weeknd",
+            durationText = "3:20",
+        )
+        val meta = song.toMediaItem().mediaMetadata
+        assertEquals(androidx.media3.common.MediaMetadata.MEDIA_TYPE_MUSIC, meta.mediaType)
+        assertEquals(true, meta.isPlayable)
+        assertEquals(false, meta.isBrowsable)
+        assertEquals(200_000L, meta.durationMs)
+    }
 }

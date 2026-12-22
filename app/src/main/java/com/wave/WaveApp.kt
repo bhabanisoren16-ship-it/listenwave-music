@@ -52,12 +52,14 @@ class WaveApp : Application(), SingletonImageLoader.Factory {
         com.wave.data.AppHooks.onPlayerChanged = { context, player ->
             com.wave.widget.NowPlayingWidget.refresh(context, player)
             com.wave.lyrics.LyricsOutside.onPlayer(player)
+            com.wave.ui.island.DynamicIsland.onPlayer(player)
         }
         // The notification's covers through the app's image cache, shared with the player's.
         com.wave.playback.PlaybackHooks.sessionArtwork = { SessionArtwork(it) }
         com.wave.data.AppHooks.onPlayerStopped = { context ->
             com.wave.widget.NowPlayingWidget.stopped(context)
             com.wave.lyrics.LyricsOutside.onPlayer(null)
+            com.wave.ui.island.DynamicIsland.onPlayer(null)
         }
         java.util.Locale.setDefault(com.wave.ui.theme.AppLanguages.wrap(this).resources.configuration.locales[0])
         // The words on every screen, in the chosen language (the phone's own when none is chosen).
@@ -84,6 +86,7 @@ class WaveApp : Application(), SingletonImageLoader.Factory {
         // Lyrics on widgets and floating over other apps; each does nothing until turned on.
         com.wave.lyrics.FloatingLyrics.install(this)
         com.wave.lyrics.LyricsOutside.install(this, com.wave.widget.WidgetLyrics, com.wave.lyrics.FloatingLyrics)
+        com.wave.ui.island.DynamicIsland.install(this)
         // Spotify's personal song radio, when Spotify is connected; the cookie stays with the WebView.
         com.wave.data.spotify.SpotifyWebPlayer.account = {
             if (com.wave.ui.spotify.SpotifyConnection.connected.value) com.wave.ui.spotify.SpotifyConnection.cookie() else null

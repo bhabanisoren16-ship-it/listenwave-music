@@ -839,6 +839,8 @@ data class InterfaceSettings(
     val sidePlayer: Boolean = true,
     /** Your top songs play behind the Wrapped story; off is its mute button, kept for next time. */
     val wrappedMusic: Boolean = true,
+    /** Controllable Dynamic Island capsule over other apps while music plays. */
+    val dynamicIsland: Boolean = false,
 )
 
 /**

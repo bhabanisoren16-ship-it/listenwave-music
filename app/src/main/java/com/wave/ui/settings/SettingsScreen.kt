@@ -1872,6 +1872,25 @@ private fun settingsSections(
                         },
                     )
                 },
+                Entry("Dynamic Island", "dynamic island capsule pill mini player overlay notch cutout controls") {
+                    var allowed by remember { mutableStateOf(com.wave.ui.island.DynamicIsland.allowed(context)) }
+                    var asking by remember { mutableStateOf(false) }
+                    LifecycleResumeEffect(Unit) {
+                        allowed = com.wave.ui.island.DynamicIsland.allowed(context)
+                        onPauseOrDispose { }
+                    }
+                    if (asking) DynamicIslandDialog(onDismiss = { asking = false; allowed = com.wave.ui.island.DynamicIsland.allowed(context) })
+                    ToggleRow(
+                        "Dynamic Island",
+                        ui.dynamicIsland && allowed,
+                        { v ->
+                            if (v && !com.wave.ui.island.DynamicIsland.allowed(context)) asking = true
+                            else AppSettings.updateUi { it.copy(dynamicIsland = v) }
+                        },
+                        summary = "Interactive music pill at the top of the screen over other apps",
+                        icon = ImageVector.vectorResource(AppIcons.PictureInPicture),
+                    )
+                },
             ),
         ),
         Section(

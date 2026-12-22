@@ -1,0 +1,1 @@
+Dynamic Island controls on both iOS and Android: full transport/like/seek/playback-state sync for Apple Dynamic Island and Android system media capsules, plus an interactive Dynamic Island overlay pill setting on Android.

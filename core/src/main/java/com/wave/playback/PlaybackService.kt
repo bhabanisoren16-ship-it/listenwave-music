@@ -1161,7 +1161,7 @@ class PlaybackService : MediaLibraryService() {
             CommandButton.Builder(if (liked) CommandButton.ICON_HEART_FILLED else CommandButton.ICON_HEART_UNFILLED)
                 .setDisplayName(com.wave.i18n.Tr.t(if (liked) "Remove from Liked" else "Like"))
                 .setSessionCommand(LIKE_COMMAND)
-                .setSlots(CommandButton.SLOT_OVERFLOW)
+                .setSlots(CommandButton.SLOT_FORWARD_SECONDARY, CommandButton.SLOT_OVERFLOW)
                 .build(),
             CommandButton.Builder(if (shuffle) CommandButton.ICON_SHUFFLE_ON else CommandButton.ICON_SHUFFLE_OFF)
                 .setDisplayName(com.wave.i18n.Tr.t(if (shuffle) "Shuffle off" else "Shuffle on"))
@@ -1530,7 +1530,7 @@ class PlaybackService : MediaLibraryService() {
             CommandButton.Builder(if (liked) CommandButton.ICON_HEART_FILLED else CommandButton.ICON_HEART_UNFILLED)
                 .setDisplayName(com.wave.i18n.Tr.t(if (liked) "Remove from Liked" else "Like"))
                 .setSessionCommand(LIKE_COMMAND)
-                .setSlots(CommandButton.SLOT_OVERFLOW)
+                .setSlots(CommandButton.SLOT_FORWARD_SECONDARY, CommandButton.SLOT_OVERFLOW)
                 .build(),
             CommandButton.Builder(if (shuffle) CommandButton.ICON_SHUFFLE_ON else CommandButton.ICON_SHUFFLE_OFF)
                 .setDisplayName(com.wave.i18n.Tr.t(if (shuffle) "Shuffle off" else "Shuffle on"))

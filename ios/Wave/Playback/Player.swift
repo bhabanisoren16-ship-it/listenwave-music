@@ -120,6 +120,9 @@ final class Player: ObservableObject {
             self.isBuffering = status == .waitingToPlayAtSpecifiedRate
             self.updateNowPlaying()
         }.store(in: &cancellables)
+        library.$liked.receive(on: RunLoop.main).sink { [weak self] _ in
+            self?.updateNowPlaying()
+        }.store(in: &cancellables)
     }
 
     // MARK: Queue
@@ -204,16 +207,26 @@ final class Player: ObservableObject {
 
     // MARK: Transport
 
-    func toggle() {
-        if isPlaying { player.pause() } else {
-            // A timer that ran out while paused doesn't stop the music the moment it starts again.
-            if let sleepAt, sleepAt.timeIntervalSinceNow <= 0 { sleep(inMinutes: nil) }
-            try? AVAudioSession.sharedInstance().setActive(true)
-            if player.currentItem == nil || error != nil { retry() } else { player.play() }
+    func play() {
+        // A timer that ran out while paused doesn't stop the music the moment it starts again.
+        if let sleepAt, sleepAt.timeIntervalSinceNow <= 0 { sleep(inMinutes: nil) }
+        try? AVAudioSession.sharedInstance().setActive(true)
+        if player.currentItem == nil || error != nil {
+            retry()
+        } else {
+            player.play()
+            updateNowPlaying()
         }
     }
 
-    func pause() { player.pause() }
+    func toggle() {
+        if isPlaying { pause() } else { play() }
+    }
+
+    func pause() {
+        player.pause()
+        updateNowPlaying()
+    }
 
     /**
      * For the screenshot tests (launched with `-uiTestDemo`): a real song from a
@@ -432,7 +445,10 @@ final class Player: ObservableObject {
                 Task { @MainActor in
                     guard let self else { return }
                     if item.status == .failed { self.streamFailed(item, item.error) }
-                    if item.status == .readyToPlay, item.duration.isNumeric { self.duration = item.duration.seconds }
+                    if item.status == .readyToPlay, item.duration.isNumeric {
+                        self.duration = item.duration.seconds
+                        self.updateNowPlaying()
+                    }
                 }
             },
         ]
@@ -600,7 +616,7 @@ final class Player: ObservableObject {
 
     private func configureRemoteCommands() {
         let c = MPRemoteCommandCenter.shared()
-        c.playCommand.addTarget { [weak self] _ in MainActor.assumeIsolated { self?.toggle() }; return .success }
+        c.playCommand.addTarget { [weak self] _ in MainActor.assumeIsolated { self?.play() }; return .success }
         c.pauseCommand.addTarget { [weak self] _ in MainActor.assumeIsolated { self?.pause() }; return .success }
         c.togglePlayPauseCommand.addTarget { [weak self] _ in MainActor.assumeIsolated { self?.toggle() }; return .success }
         c.nextTrackCommand.addTarget { [weak self] _ in MainActor.assumeIsolated { self?.next() }; return .success }
@@ -610,34 +626,66 @@ final class Player: ObservableObject {
             MainActor.assumeIsolated { self?.seek(to: e.positionTime) }
             return .success
         }
+        c.likeCommand.addTarget { [weak self] _ in
+            MainActor.assumeIsolated {
+                guard let self, let song = self.current else { return }
+                self.library.toggleLike(song)
+                self.updateNowPlaying()
+            }
+            return .success
+        }
+        // Keep music transport controls (Prev / Play-Pause / Next) instead of interval jumps in Dynamic Island.
+        c.skipForwardCommand.isEnabled = false
+        c.skipBackwardCommand.isEnabled = false
+        updateRemoteCommandStates()
+    }
+
+    private func updateRemoteCommandStates() {
+        let c = MPRemoteCommandCenter.shared()
+        let hasSong = current != nil
+        let canAdvance = index + 1 < queue.count || (repeatMode == .all && !queue.isEmpty) || autoplay
+        c.playCommand.isEnabled = hasSong
+        c.pauseCommand.isEnabled = hasSong
+        c.togglePlayPauseCommand.isEnabled = hasSong
+        c.nextTrackCommand.isEnabled = hasSong && canAdvance
+        c.previousTrackCommand.isEnabled = hasSong
+        c.changePlaybackPositionCommand.isEnabled = hasSong && duration > 0
+        c.likeCommand.isEnabled = hasSong
+        c.likeCommand.isActive = current.map { library.isLiked($0) } ?? false
     }
 
     private func updateNowPlaying() {
+        updateRemoteCommandStates()
+        let center = MPNowPlayingInfoCenter.default()
         guard let song = current else {
-            MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
+            center.nowPlayingInfo = nil
+            center.playbackState = .stopped
             return
         }
+        center.playbackState = isPlaying ? .playing : .paused
         var info: [String: Any] = [
+            MPMediaItemPropertyMediaType: MPMediaType.music.rawValue,
             MPMediaItemPropertyTitle: song.title,
             MPMediaItemPropertyArtist: song.artist,
             MPMediaItemPropertyPlaybackDuration: duration,
             MPNowPlayingInfoPropertyElapsedPlaybackTime: position,
             MPNowPlayingInfoPropertyPlaybackRate: isPlaying ? Double(speed) : 0.0,
             MPNowPlayingInfoPropertyDefaultPlaybackRate: Double(speed),
+            MPNowPlayingInfoPropertyIsLiveStream: false,
         ]
         if let album = song.albumName { info[MPMediaItemPropertyAlbumTitle] = album }
-        let existing = MPNowPlayingInfoCenter.default().nowPlayingInfo
+        let existing = center.nowPlayingInfo
         if artworkFor == song.videoId, let art = existing?[MPMediaItemPropertyArtwork] { info[MPMediaItemPropertyArtwork] = art }
-        MPNowPlayingInfoCenter.default().nowPlayingInfo = info
+        center.nowPlayingInfo = info
         if artworkFor != song.videoId, let url = song.thumbnailUrl.artworkAt(Art.player) {
             artworkFor = song.videoId
             Task {
                 guard let (data, _) = try? await URLSession.shared.data(from: url), let image = UIImage(data: data) else { return }
                 await MainActor.run {
                     guard self.current?.videoId == song.videoId else { return }
-                    var now = MPNowPlayingInfoCenter.default().nowPlayingInfo ?? info
+                    var now = center.nowPlayingInfo ?? info
                     now[MPMediaItemPropertyArtwork] = MPMediaItemArtwork(boundsSize: image.size) { _ in image }
-                    MPNowPlayingInfoCenter.default().nowPlayingInfo = now
+                    center.nowPlayingInfo = now
                 }
             }
         }
