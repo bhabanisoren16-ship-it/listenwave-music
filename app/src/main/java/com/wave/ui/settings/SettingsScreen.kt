@@ -1882,14 +1882,25 @@ private fun settingsSections(
                     if (asking) DynamicIslandDialog(onDismiss = { asking = false; allowed = com.wave.ui.island.DynamicIsland.allowed(context) })
                     ToggleRow(
                         "Dynamic Island",
-                        ui.dynamicIsland && allowed,
-                        { v ->
-                            if (v && !com.wave.ui.island.DynamicIsland.allowed(context)) asking = true
-                            else AppSettings.updateUi { it.copy(dynamicIsland = v) }
+                        ui.dynamicIsland,
+                        { v -> AppSettings.updateUi { it.copy(dynamicIsland = v) } },
+                        summary = if (!ui.dynamicIsland) {
+                            "Controllable music pill at the top of the screen"
+                        } else if (allowed) {
+                            "Active automatically inside Wave and over other apps"
+                        } else {
+                            "Active inside Wave and system media capsules"
                         },
-                        summary = "Interactive music pill at the top of the screen over other apps",
                         icon = ImageVector.vectorResource(AppIcons.PictureInPicture),
                     )
+                    if (ui.dynamicIsland && !allowed) {
+                        NavRow(
+                            "Show Dynamic Island over other apps",
+                            { asking = true },
+                            summary = "Allow display over other apps to keep it visible outside Wave",
+                            icon = ImageVector.vectorResource(AppIcons.OpenInNew),
+                        )
+                    }
                 },
             ),
         ),

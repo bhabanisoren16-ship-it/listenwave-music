@@ -125,8 +125,9 @@ fun cacheKeyOf(uri: Uri): String? = videoIdOf(uri)?.let { id ->
 private const val QUALITY_PARAM = "q"
 private const val QUALITY_UPGRADED = "hq"
 
-fun Song.toMediaItem(): MediaItem =
-    MediaItem.Builder()
+fun Song.toMediaItem(): MediaItem {
+    val songDurationMs = durationMillis()?.takeIf { it > 0L }
+    return MediaItem.Builder()
         .setMediaId(videoId)
         .setUri(trackUri(videoId))
         .apply { if (Radio.isRadio(videoId) && Radio.station(videoId)?.hls == true) setMimeType(MimeTypes.APPLICATION_M3U8) }
@@ -137,7 +138,7 @@ fun Song.toMediaItem(): MediaItem =
                 .setMediaType(MediaMetadata.MEDIA_TYPE_MUSIC)
                 .setIsPlayable(true)
                 .setIsBrowsable(false)
-                .apply { durationMillis()?.takeIf { it > 0L }?.let(::setDurationMs) }
+                .apply { songDurationMs?.let(::setDurationMs) }
                 // A downloaded cover keeps the notification and lock screen right offline. A song from
                 // a list carries the list's small thumbnail (60 to 120 px): asked for at the size the
                 // media card draws, not stretched over it in blocks.
@@ -164,6 +165,7 @@ fun Song.toMediaItem(): MediaItem =
                 .build(),
         )
         .build()
+}
 
 fun MediaItem.toSong(): Song =
     Song(

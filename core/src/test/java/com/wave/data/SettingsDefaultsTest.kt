@@ -52,7 +52,7 @@ class SettingsDefaultsTest {
         assertEquals(GlassStyle.WEB, ui.glassStyle)
         assertEquals(GLASS_STYLE_VERSION, ui.glassStyleVersion)
         assertEquals(com.wave.data.settings.DockMotion.MINIMIZE, ui.dockMotion)
-        assertFalse(ui.dynamicIsland)
+        assertTrue(ui.dynamicIsland)
     }
 
     @Test fun liquidGlassIsTheNewDefaultBesideFrosted() {
