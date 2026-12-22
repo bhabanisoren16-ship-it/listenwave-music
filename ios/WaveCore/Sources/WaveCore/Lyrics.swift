@@ -130,7 +130,7 @@ public enum TrackNameCleaner {
  */
 public enum Lrclib {
     static let base = "https://lrclib.net/api"
-    static let userAgent = "Wave iOS (https://github.com/bhabanisoren16-ship-it/add-free-music)"
+    static let userAgent = "Wave iOS (https://github.com/bhabanisoren16-ship-it/listenwave-music)"
     static let toleranceS = 8.0
     static let closeS = 2.0
 

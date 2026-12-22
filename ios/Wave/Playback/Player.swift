@@ -208,6 +208,7 @@ final class Player: ObservableObject {
         if isPlaying { player.pause() } else {
             // A timer that ran out while paused doesn't stop the music the moment it starts again.
             if let sleepAt, sleepAt.timeIntervalSinceNow <= 0 { sleep(inMinutes: nil) }
+            try? AVAudioSession.sharedInstance().setActive(true)
             if player.currentItem == nil || error != nil { retry() } else { player.play() }
         }
     }
@@ -332,7 +333,7 @@ final class Player: ObservableObject {
                 if refused, UIApplication.shared.applicationState == .active { return }
                 // Skip what can't be played rather than stopping the music.
                 try? await Task.sleep(nanoseconds: 1_500_000_000)
-                if self.current?.videoId == song.videoId, self.index + 1 < self.queue.count { self.next() }
+                if self.current?.videoId == song.videoId, (self.index + 1 < self.queue.count || self.autoplay) { self.next() }
             }
         }
     }
@@ -375,7 +376,12 @@ final class Player: ObservableObject {
         observe(item)
         player.replaceCurrentItem(with: item)
         if let resumeAt { player.seek(to: CMTime(seconds: resumeAt, preferredTimescale: 600)) }
-        if playing { player.play() } else { isBuffering = false }
+        if playing {
+            try? AVAudioSession.sharedInstance().setActive(true)
+            player.play()
+        } else {
+            isBuffering = false
+        }
     }
 
     /** YouTube's loudness measure: loud masters come down, as on Android. */
@@ -579,7 +585,10 @@ final class Player: ObservableObject {
             guard let raw = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt, AVAudioSession.InterruptionType(rawValue: raw) == .ended,
                   let opts = note.userInfo?[AVAudioSessionInterruptionOptionKey] as? UInt,
                   AVAudioSession.InterruptionOptions(rawValue: opts).contains(.shouldResume) else { return }
-            MainActor.assumeIsolated { self?.player.play() }
+            MainActor.assumeIsolated {
+                try? AVAudioSession.sharedInstance().setActive(true)
+                self?.player.play()
+            }
         }
         // Headphones out: pause, as every music app does.
         NotificationCenter.default.addObserver(forName: AVAudioSession.routeChangeNotification, object: nil, queue: .main) { [weak self] note in

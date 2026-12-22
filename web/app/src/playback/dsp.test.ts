@@ -177,4 +177,48 @@ describe('DeckDsp graph wiring', () => {
     expect(connections.some(([from, to]) => from === gains[0] && to === gains[1])).toBe(true);
     expect(connections.some(([from]) => from === compressor)).toBe(false);
   });
+
+  it('resumes AudioContext from suspended and iOS Safari interrupted states', async () => {
+    const ctx = {
+      state: 'interrupted',
+      currentTime: 0,
+      destination: { kind: 'destination' },
+      resume: vi.fn().mockResolvedValue(undefined),
+      createMediaElementSource: vi.fn(() => ({ connect: vi.fn(), disconnect: vi.fn() })),
+      createGain: vi.fn(() => ({
+        gain: { value: 1, setTargetAtTime: vi.fn() },
+        connect: vi.fn(),
+        disconnect: vi.fn(),
+      })),
+      createBiquadFilter: vi.fn(() => ({
+        type: 'peaking',
+        frequency: { value: 0 },
+        Q: { value: 0 },
+        gain: { value: 0 },
+        connect: vi.fn(),
+        disconnect: vi.fn(),
+      })),
+      createWaveShaper: vi.fn(() => ({ curve: null, oversample: 'none', connect: vi.fn(), disconnect: vi.fn() })),
+    };
+    (globalThis as Record<string, unknown>).AudioContext = function MockAudioContext() {
+      return ctx;
+    };
+
+    const dsp = new DeckDsp();
+    expect(dsp.attach({} as HTMLAudioElement)).toBe(true);
+    await dsp.resume();
+    expect(ctx.resume).toHaveBeenCalledTimes(1);
+
+    ctx.state = 'suspended';
+    await dsp.resume();
+    expect(ctx.resume).toHaveBeenCalledTimes(2);
+
+    ctx.state = 'running';
+    await dsp.resume();
+    expect(ctx.resume).toHaveBeenCalledTimes(2);
+
+    ctx.state = 'closed';
+    await dsp.resume();
+    expect(ctx.resume).toHaveBeenCalledTimes(2);
+  });
 });

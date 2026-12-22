@@ -102,9 +102,13 @@ export class YouTubeEngine {
 
   constructor(audio: HTMLAudioElement) {
     this.audio = audio;
-    // Opus (itag 251) when the browser can decode it in MSE, AAC (140)
+    // Opus (itag 251) when the browser can decode it in MSE/ManagedMediaSource, AAC (140)
     // otherwise, which is Safari: unsupported, but it must not crash.
-    const opus = typeof MediaSource !== 'undefined' && MediaSource.isTypeSupported('audio/webm; codecs="opus"');
+    const mse =
+      typeof MediaSource !== 'undefined'
+        ? MediaSource
+        : (globalThis as unknown as { ManagedMediaSource?: typeof MediaSource }).ManagedMediaSource;
+    const opus = !!mse && mse.isTypeSupported('audio/webm; codecs="opus"');
     this.preferredCodecs = opus ? ['opus', 'mp4a'] : ['mp4a'];
   }
 

@@ -160,7 +160,7 @@ export class DeckDsp {
   }
 
   async resume(): Promise<void> {
-    if (this.ctx && this.ctx.state === 'suspended') {
+    if (this.ctx && this.ctx.state !== 'running' && this.ctx.state !== 'closed') {
       await this.ctx.resume().catch(() => {});
     }
   }

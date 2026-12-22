@@ -49,5 +49,6 @@ website-reports/
 !/.github/workflows/tdlib.yml
 !/.github/workflows/desktop-release.yml
 !/.github/workflows/electron-desktop.yml
+!/.github/workflows/ios.yml
 .vercel
 .env*
