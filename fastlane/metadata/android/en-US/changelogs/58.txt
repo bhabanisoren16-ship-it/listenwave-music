@@ -1,0 +1,1 @@
+Cleaner, clearer sound across Android, iOS, and web: stacked DSP headroom without limiter pumping, wind-up-safe 16-bit dithering, seamless volume matching during quality upgrades, and clean non-DRC stream selection on iOS and Android fallbacks.

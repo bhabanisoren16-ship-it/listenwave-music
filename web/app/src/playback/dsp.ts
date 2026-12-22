@@ -89,7 +89,14 @@ function sharedContext(): AudioContext | null {
 function setSmoothGain(node: GainNode, ctx: AudioContext, value: number): void {
   const clamped = Math.max(0, value);
   if (ctx.state === 'running') {
-    node.gain.setTargetAtTime(clamped, ctx.currentTime, 0.015);
+    const t = ctx.currentTime;
+    const param = node.gain as AudioParam & {
+      cancelScheduledValues?: (cancelTime: number) => void;
+      setValueAtTime?: (v: number, startTime: number) => void;
+    };
+    param.cancelScheduledValues?.(t);
+    param.setValueAtTime?.(node.gain.value, t);
+    node.gain.setTargetAtTime(clamped, t, 0.015);
   } else {
     node.gain.value = clamped;
   }
@@ -134,10 +141,10 @@ export class DeckDsp {
       if (typeof ctx.createDynamicsCompressor === 'function') {
         compressor = ctx.createDynamicsCompressor();
         compressor.threshold.value = -1.5;
-        compressor.knee.value = 3;
+        compressor.knee.value = 0.5;
         compressor.ratio.value = 16;
-        compressor.attack.value = 0.002;
-        compressor.release.value = 0.06;
+        compressor.attack.value = 0.0005;
+        compressor.release.value = 0.05;
       } else {
         shaper = ctx.createWaveShaper();
         shaper.oversample = '2x';

@@ -785,7 +785,7 @@ object StreamResolver {
                 ?: second()?.also { onEngineWorked(if (second === itx) Engine.INNERTUBEX else Engine.OWN, videoId) }
                 ?: run {
                     TrackLog.w(TAG, "every player client and InnerTubeX failed for $videoId; falling back to extraction")
-                    timed("$videoId newPipeStream") { newPipeStream(videoId, ::pickForQuality) }
+                    timed("$videoId newPipeStream") { newPipeStream(videoId, ::pickAudioForPlayback) }
                         .also { onEngineWorked(Engine.OWN, videoId); sourceEngines[videoId] = "NewPipe" }
                 }
         } catch (e: CancellationException) {
@@ -1826,6 +1826,20 @@ object StreamResolver {
      * everything is above it (e.g. Low on a track that only has 130kbps+), take
      * the cheapest available rather than failing.
      */
+    /**
+     * Highest perceptual stream at or under the ceiling set for the connection
+     * in use (Opus weighted by [OPUS_EFFICIENCY], matching [rankByQuality]); if
+     * everything is above it, take the cheapest available rather than failing.
+     */
+    private fun pickAudioForPlayback(candidates: List<Pair<Int, AudioStream>>): AudioStream? {
+        if (candidates.isEmpty()) return null
+        val maxKbps = AppSettings.effectiveAudioQuality.maxKbps
+        val withinBudget = candidates.filter { it.first <= maxKbps }
+        return (withinBudget.maxByOrNull {
+            if (it.second.isWebmOpus) it.first * OPUS_EFFICIENCY else it.first.toDouble()
+        } ?: candidates.minByOrNull { it.first })?.second
+    }
+
     private fun <T> pickForQuality(candidates: List<Pair<Int, T>>): T? =
         underCeiling(candidates, AppSettings.effectiveAudioQuality.maxKbps)
 

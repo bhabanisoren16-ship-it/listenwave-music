@@ -63,4 +63,30 @@ final class HLSTests: XCTestCase {
         XCTAssertEqual(found.map(\.source), ["ANDROID_VR 1.65.10 file", "ANDROID_VR 1.65.10 hls"])
         XCTAssertEqual(found[0].durationMs, 185_000)
     }
+
+    func testBestAudioFormatSkipsDrcAndDubbedTracks() {
+        let json = JSON.parse(Data(#"""
+        {"playabilityStatus":{"status":"OK"},
+         "streamingData":{"adaptiveFormats":[
+           {"itag":140,"mimeType":"audio/mp4; codecs=\"mp4a.40.2\"","bitrate":128000,"xtags":"drc=1","audioTrack":{"id":"en.10-drc"},"url":"https://rr1.googlevideo.com/drc"},
+           {"itag":140,"mimeType":"audio/mp4; codecs=\"mp4a.40.2\"","bitrate":140000,"audioTrack":{"id":"es.2","isAutoDubbed":true},"url":"https://rr1.googlevideo.com/dub"},
+           {"itag":140,"mimeType":"audio/mp4; codecs=\"mp4a.40.2\"","bitrate":127000,"audioTrack":{"id":"en.4","audioIsDefault":true},"url":"https://rr1.googlevideo.com/clean"}
+         ]}}
+        """#.utf8))!
+        let picked = Innertube.bestAudioFormat(json.o("streamingData").a("adaptiveFormats") ?? [])
+        XCTAssertEqual(Optional(picked).s("url"), "https://rr1.googlevideo.com/clean")
+    }
+
+    func testHLSBestAudioSkipsDrcGroups() {
+        let withDrc = """
+        #EXTM3U
+        #EXT-X-MEDIA:URI="https://manifest.googlevideo.com/api/manifest/hls_playlist/id/abc/itag/234-drc/index.m3u8",TYPE=AUDIO,GROUP-ID="234-drc",NAME="DRC",DEFAULT=YES,AUTOSELECT=YES
+        #EXT-X-MEDIA:URI="https://manifest.googlevideo.com/api/manifest/hls_playlist/id/abc/itag/234/index.m3u8",TYPE=AUDIO,GROUP-ID="234",NAME="Default",DEFAULT=YES,AUTOSELECT=YES
+        #EXT-X-STREAM-INF:BANDWIDTH=385245,CODECS="avc1.4D4015,mp4a.40.2",RESOLUTION=426x240,AUDIO="234-drc"
+        https://manifest.googlevideo.com/api/manifest/hls_playlist/id/abc/itag/230/index.m3u8
+        #EXT-X-STREAM-INF:BANDWIDTH=385245,CODECS="avc1.4D4015,mp4a.40.2",RESOLUTION=426x240,AUDIO="234"
+        https://manifest.googlevideo.com/api/manifest/hls_playlist/id/abc/itag/231/index.m3u8
+        """
+        XCTAssertEqual(HLS.bestAudio(master: withDrc, base: base)?.groupId, "234")
+    }
 }

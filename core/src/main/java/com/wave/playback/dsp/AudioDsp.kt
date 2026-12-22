@@ -196,19 +196,16 @@ data class DspParams(
      */
     val preampGain: Float
         get() {
-            val boosts = buildList {
-                if (eqActive) {
-                    addAll(equalizer.bands)
-                    add(equalizer.bassDb)
-                    add(equalizer.trebleDb)
-                }
-                add((bassBoost / 1000.0 * MAX_BASS_BOOST_DB).toFloat())
-                // Clarity's biggest lift, less what the limiter can absorb
-                // without being heard, so it doesn't just make everything quieter.
-                if (clarity) add(CLARITY_HEADROOM_DB)
-                if (spatial) add(SPATIAL_HEADROOM_DB)
-            }
-            val headroom = boosts.maxOrNull()?.coerceAtLeast(0f) ?: 0f
+            val eqBandBoost = if (eqActive) equalizer.bands.maxOrNull()?.coerceAtLeast(0f) ?: 0f else 0f
+            val toneBoost = if (eqActive) maxOf(equalizer.bassDb, equalizer.trebleDb, 0f) else 0f
+            val bassBoostDb = (bassBoost / 1000.0 * MAX_BASS_BOOST_DB).toFloat().coerceAtLeast(0f)
+            // Sum active booster headrooms so combined Clarity, EQ, Bass Boost, and Spatial
+            // lifts don't drive peaks past the headroom budget and pump the limiter.
+            val headroom = eqBandBoost +
+                toneBoost +
+                bassBoostDb +
+                (if (clarity) CLARITY_HEADROOM_DB else 0f) +
+                (if (spatial) SPATIAL_HEADROOM_DB else 0f)
             // AutoEq's preamp already makes room for its own boosts.
             val user = (if (eqActive) equalizer.preampDb else 0f) + (headphone?.preampDb?.coerceAtMost(0f) ?: 0f)
             if (outputGainDb <= BitPerfectUsb.SILENT_DB) return 0f
@@ -220,7 +217,7 @@ data class DspParams(
         /** √2: neighbouring 2/3-octave bands overlap at about -3 dB. */
         const val BAND_Q = 1.4142
         const val CLARITY_HEADROOM_DB = 1.1f
-        const val SPATIAL_HEADROOM_DB = 2.0f
+        const val SPATIAL_HEADROOM_DB = 3.0f
         const val MAX_BASS_BOOST_DB = 12.0
     }
 }
@@ -418,8 +415,10 @@ class DspAudioProcessor : BaseAudioProcessor() {
     private fun toPcm16(sample: Float, channel: Int, dither: Float): Short {
         if (sample == 0f) { ns[channel] = 0f; return 0 }
         val desired = sample * 32767f + ns[channel]
-        val q = Math.round(desired + dither).coerceIn(-32768, 32767)
-        ns[channel] = desired - q
+        val rounded = Math.round(desired + dither)
+        val q = rounded.coerceIn(-32768, 32767)
+        // Never carry anti-windup saturation error across samples on peak clip.
+        ns[channel] = if (q != rounded) 0f else desired - q
         return q.toShort()
     }
 

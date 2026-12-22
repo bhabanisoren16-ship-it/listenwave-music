@@ -218,6 +218,28 @@ class DspAudioProcessorTest {
     }
 
     @Test
+    fun combinedBoostsStackHeadroomToPreventLimiterPumping() {
+        val combined = DspParams(
+            equalizer = EqualizerSettings(enabled = true, bands = List(15) { if (it == 1) 4f else 0f }),
+            bassBoost = 500,
+            clarity = true,
+            spatial = true,
+        )
+        val expectedDb = -(4f + 6f + DspParams.CLARITY_HEADROOM_DB + DspParams.SPATIAL_HEADROOM_DB)
+        assertEquals(dbToGain(expectedDb), combined.preampGain, 1e-4f)
+    }
+
+    @Test
+    fun ditheredOutputDoesNotWindUpAfterPeakLimit() {
+        val p = configured(DspParams(EqualizerSettings(enabled = true, preampDb = 12f)))
+        val buf = pcm16Stereo(20) { i -> if (i < 5) 0.99f else 0f }
+        val out = run(p, buf)
+        // Last silent sample should stay cleanly near 0 without wind-up offset.
+        val tail = out.getShort(19 * 4).toInt()
+        assertTrue("expected near-silent tail, got $tail", kotlin.math.abs(tail) <= 4)
+    }
+
+    @Test
     fun softLimitIsTransparentBelowTheKnee() {
         assertEquals(0.5f, DspAudioProcessor.softLimit(0.5f), 0f)
         assertTrue(DspAudioProcessor.softLimit(3f) < 1f)

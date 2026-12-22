@@ -2994,6 +2994,9 @@ class PlaybackService : MediaLibraryService() {
         var handedOver = false
         try {
             if (player.audioSessionId != C.AUDIO_SESSION_ID_UNSET) bridge.setAudioSessionId(player.audioSessionId)
+            // Pre-match bridge normalization to the incoming stream so lossless upgrades do not
+            // change volume mid-song when the main player swaps and re-runs applyLoudness().
+            bridgeDsp.normalizeDb = loudnessGainDbFor(next) ?: 0f
             bridge.playbackParameters = player.playbackParameters
             bridge.setMediaItem(next)
             val from = player.currentPosition + AUDITION_LEAD_MS
@@ -3049,7 +3052,7 @@ class PlaybackService : MediaLibraryService() {
             swappingTo = id
             scope.launch { delay(4_000); if (swappingTo == id) swappingTo = null }
             player.replaceMediaItem(index, next)
-            applyLoudness()
+            dsp.normalizeDb = loudnessGainDbFor(next) ?: 0f
             player.seekTo(index, bridge.currentPosition + BRIDGE_SEEK_LEAD_MS)
             if (!awaitUpgradeReady(player, next)) {
                 restoreFailedUpgrade(player, index, original, next, bridge.currentPosition)
@@ -3080,6 +3083,7 @@ class PlaybackService : MediaLibraryService() {
             PlaybackRequests.soundingPosition = null
             swapRamping = false
             bridge.release()
+            applyLoudness()
             // However it ended, the main player sounds at full level again.
             if (crossfade?.blending != true && player.volume < 1f) player.volume = 1f
             if (handedOver) Log.w(TAG, "Bridge for $id ended early; the main player took the sound back")

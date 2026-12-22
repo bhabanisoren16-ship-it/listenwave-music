@@ -168,7 +168,10 @@ describe('DeckDsp graph wiring', () => {
     expect(ctx.createDynamicsCompressor).toHaveBeenCalledTimes(1);
     expect(ctx.createWaveShaper).not.toHaveBeenCalled();
     expect(compressor.threshold.value).toBe(-1.5);
+    expect(compressor.knee.value).toBe(0.5);
     expect(compressor.ratio.value).toBe(16);
+    expect(compressor.attack.value).toBe(0.0005);
+    expect(compressor.release.value).toBe(0.05);
     expect(connections.some(([from, to]) => from === compressor && to === gains[1])).toBe(true);
 
     // Turning Clarity off without positive boost disconnects compressor from signal path.

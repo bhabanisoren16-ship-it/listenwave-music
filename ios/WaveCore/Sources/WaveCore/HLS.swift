@@ -34,10 +34,12 @@ public enum HLS {
         }
     }
 
-    /** The audio group to play: AAC-LC, the better-sounding one, else whichever is listed first. */
+    /** The audio group to play: non-DRC AAC-LC first, then non-DRC, else whichever is listed first. */
     public static func bestAudio(master: String, base: URL) -> Audio? {
         let groups = audioGroups(master: master, base: base)
-        return groups.first { $0.codec == "mp4a.40.2" } ?? groups.first
+        let nonDrc = groups.filter { !$0.groupId.lowercased().contains("drc") }
+        let pool = nonDrc.isEmpty ? groups : nonDrc
+        return pool.first { $0.codec == "mp4a.40.2" } ?? pool.first
     }
 
     /** The media segments a media playlist lists, in order. */

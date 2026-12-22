@@ -246,8 +246,7 @@ public actor Innertube {
         if let status, status != "OK" {
             throw Failure.unplayable(response.o("playabilityStatus").s("reason") ?? status)
         }
-        let audio = (response.o("streamingData").a("adaptiveFormats") ?? []).filter { (Optional($0).s("mimeType") ?? "").hasPrefix("audio/mp4") }
-        guard let best = audio.max(by: { ($0["bitrate"]?.doubleValue ?? 0) < ($1["bitrate"]?.doubleValue ?? 0) }) else { throw Failure.noStream }
+        guard let best = Self.bestAudioFormat(response.o("streamingData").a("adaptiveFormats") ?? []) else { throw Failure.noStream }
 
         var base: String
         if let plain = Optional(best).s("url") {
@@ -287,11 +286,8 @@ public actor Innertube {
         let headers = ["User-Agent": client.userAgent]
         let label = client.name == "IOS" ? client.name : "\(client.name) \(client.version)"
         var found: [Stream] = []
-        let audio = (data.a("adaptiveFormats") ?? []).filter { f in
-            let mime = Optional(f).s("mimeType") ?? ""
-            return mime.hasPrefix("audio/mp4") && Optional(f).s("url") != nil
-        }
-        if let best = audio.max(by: { ($0["bitrate"]?.doubleValue ?? 0) < ($1["bitrate"]?.doubleValue ?? 0) }),
+        let audio = (data.a("adaptiveFormats") ?? []).filter { Optional($0).s("url") != nil }
+        if let best = Self.bestAudioFormat(audio),
            let s = Optional(best).s("url"), let url = URL(string: s) {
             found.append(Stream(url: url, headers: headers, isHLS: false, mimeType: Optional(best).s("mimeType"),
                                 bitrate: best["bitrate"]?.doubleValue.map { Int($0) }, loudnessDb: loudness, durationMs: durationMs,
@@ -302,6 +298,33 @@ public actor Innertube {
                                 loudnessDb: loudness, durationMs: durationMs, source: "\(label) hls"))
         }
         return found
+    }
+
+    /** Highest-quality `audio/mp4` format: prefers original non-dubbed, non-DRC AAC-LC (`mp4a.40.2`) by bitrate. */
+    static func bestAudioFormat(_ formats: [JSON]) -> JSON? {
+        let mp4 = formats.filter { (Optional($0).s("mimeType") ?? "").hasPrefix("audio/mp4") }
+        guard !mp4.isEmpty else { return nil }
+        func isDrc(_ f: JSON) -> Bool {
+            let xtags = (Optional(f).s("xtags") ?? "").lowercased()
+            let trackId = (f.o("audioTrack").s("id") ?? "").lowercased()
+            return xtags.contains("drc=1") || trackId.contains("drc")
+        }
+        func isOriginal(_ f: JSON) -> Bool {
+            f.o("audioTrack")?["isAutoDubbed"]?.boolValue != true
+        }
+        func isAacLc(_ f: JSON) -> Bool {
+            (Optional(f).s("mimeType") ?? "").contains("mp4a.40.2")
+        }
+        let originals = mp4.filter(isOriginal)
+        let origPool = originals.isEmpty ? mp4 : originals
+        let clean = origPool.filter { !isDrc($0) }
+        let pool = clean.isEmpty ? origPool : clean
+        return pool.max { a, b in
+            let lcA = isAacLc(a) ? 1 : 0
+            let lcB = isAacLc(b) ? 1 : 0
+            if lcA != lcB { return lcA < lcB }
+            return (a["bitrate"]?.doubleValue ?? 0) < (b["bitrate"]?.doubleValue ?? 0)
+        }
     }
 
     /** Kept for the downloader and older callers: the first stream a response offers, unchecked. */
