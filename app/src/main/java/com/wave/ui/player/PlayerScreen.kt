@@ -1750,30 +1750,6 @@ fun PlayerLayout(
                                             ) { videoPane() } else videoPane()
                                         }
                                     }
-                                    if (state.videoAvailable) {
-                                        Spacer(Modifier.height(14.dp))
-                                        Box(Modifier.fillMaxWidth()) {
-                                            SongVideoToggle(
-                                                state.videoMode,
-                                                actions.setVideoMode,
-                                                Modifier.align(Alignment.Center)
-                                                    .swipeRegion(swipeRegions, "song/video toggle", on = pane == Pane.COVER)
-                                                    .onGloballyPositioned {
-                                                        // Its place at rest, for the flight overlay to draw
-                                                        // it over the flying cover: captured only while it
-                                                        // sits at home, like the title's.
-                                                        if (!hidden && !flight.active && coverLift == 0f && dragOffset == 0f) toggleHome =
-                                                            it.boundsInRoot()
-                                                    }
-                                                    .graphicsLayer {
-                                                        alpha = if (flight.active && toggleHome != null) 0f else 1f
-                                                    },
-                                                isEpisode = isEpisode
-                                            )
-                                            // The small window and the whole screen ride on the
-                                            // picture itself now, in the cover pane.
-                                        }
-                                    }
                                     Spacer(Modifier.height(16.dp))
                                     TitleRow(
                                         current,
@@ -2527,26 +2503,6 @@ fun PlayerLayout(
                             // with it, but the flying cover's dissolve must not cross it on the
                             // way: like the title, it is drawn again here, over the flight, at
                             // the place it holds at rest, on the cover page's own fade. (The
-                            // grab pill below is drawn over everything still.)
-                            if (flying && !landscape && state.videoAvailable) toggleHome?.let { home ->
-                                Box(
-                                    Modifier
-                                        .layout { measurable, _ ->
-                                            val placeable = measurable.measure(androidx.compose.ui.unit.Constraints())
-                                            layout(placeable.width, placeable.height) {
-                                                placeable.place(
-                                                    (home.left - origin.x).toInt(),
-                                                    (home.top - origin.y).toInt(),
-                                                )
-                                            }
-                                        }
-                                        .graphicsLayer {
-                                            alpha = (1f - paneProgress() * 1.6f).coerceIn(0f, 1f)
-                                        },
-                                ) {
-                                    SongVideoToggle(state.videoMode, actions.setVideoMode, isEpisode = isEpisode)
-                                }
-                            }
                         }
                     }
                 }

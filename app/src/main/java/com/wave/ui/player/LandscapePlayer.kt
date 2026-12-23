@@ -209,18 +209,13 @@ internal fun LandscapePlayer(
                     RoundIcon(ImageVector.vectorResource(AppIcons.KeyboardArrowDown), "Close player", actions.collapse)
                 }
                 TimeBar(position, state.durationMs, actions.seekTo)
-                // The Song | Video switch, as on the upright player, beside the quality.
-                if (state.ui.sourcePill || state.videoAvailable) Row(
+                // Audio quality badge below the time bar (Song/Video toggle removed).
+                if (state.ui.sourcePill) Row(
                     Modifier.align(Alignment.CenterHorizontally),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    if (state.videoAvailable) SongVideoToggle(
-                        state.videoMode, actions.setVideoMode,
-                        isEpisode = com.wave.data.podcasts.Podcasts.isEpisode(song.videoId) || com.wave.data.podcasts.PodcastFeeds.isFeedEpisode(song.videoId) ||
-                            com.wave.data.audiobooks.Audiobooks.isChapter(song.videoId),
-                    )
-                    if (state.ui.sourcePill) SourceQualityBadge(song.videoId, state.audioFormat, onClick = onSignal)
+                    SourceQualityBadge(song.videoId, state.audioFormat, onClick = onSignal)
                 }
                 // The line being sung and the next, together above the controls, in the lyrics' own type.
                 val lines = if (showLines) rememberLyricLines(state.lyrics, lyricsPosition) else null
