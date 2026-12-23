@@ -22,6 +22,8 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -38,6 +40,11 @@ import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.unit.toSize
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.heading
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -126,6 +133,76 @@ private enum class Tab(val route: String, val label: String, val iconRes: Int, v
 }
 
 private const val SEARCH_ROUTE = "search"
+
+
+/**
+ * Persistent update banner shown at the top of the app when a new release is available.
+ * Non-blocking, stays visible until dismissed or user taps to open update screen.
+ */
+@Composable
+fun UpdateBanner(
+    release: com.wave.data.UpdateCheck.Release,
+    onDismiss: () -> Unit,
+    onOpen: () -> Unit,
+) {
+    val apk = release.apk
+    AnimatedVisibility(
+        visible = true,
+        enter = slideInVertically(tween(400, easing = CubicBezierEasing(0.2f, 0f, 0f, 1f))) { -it } + fadeIn(tween(300)),
+        exit = slideOutVertically(tween(300)) { -it } + fadeOut(tween(200)),
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(0.dp, 0.dp, 16.dp, 16.dp))
+                .background(MaterialTheme.colorScheme.primaryContainer)
+                .padding(top = 12.dp, bottom = 12.dp, start = 16.dp, end = 16.dp)
+                .padding(top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding())
+                .clickable { onOpen() }
+                .semantics { heading() }
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Icon(ImageVector.vectorResource(AppIcons.Update), contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(20.dp))
+                        Text(
+                            text = com.wave.i18n.Tr.f("Wave {0} is available", release.version),
+                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        )
+                    }
+                    if (release.notes.isNotBlank()) {
+                        Text(
+                            text = release.notes.lines().firstOrNull { it.isNotBlank() } ?: "",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f),
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    } else {
+                        Text(
+                            text = "Tap to update from ${com.wave.BuildConfig.VERSION_NAME}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f),
+                        )
+                    }
+                }
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TextButton(onClick = { onDismiss() }, modifier = Modifier.semantics { contentDescription = "Dismiss update notification" }) {
+                        Text(text = "Dismiss", color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f))
+                    }
+                    Button(onClick = { onOpen() }, modifier = Modifier.semantics { contentDescription = "Open update screen" }) {
+                        Text(text = "Update", color = MaterialTheme.colorScheme.primary)
+                    }
+                }
+            }
+        }
+    }
+}
 
 
 @Composable
@@ -258,6 +335,16 @@ fun AppRoot(vm: PlayerViewModel) {
     var addSourceLink by remember { mutableStateOf<String?>(null) }
     addSourceLink?.let { link ->
         com.wave.ui.settings.AddSourceSheet(link, onClose = { addSourceLink = null })
+    }
+
+    // Persistent update banner: shows at the top when a new release is available,
+    // without blocking the UI. Tapping opens the full update screen.
+    if (update != null) {
+        UpdateBanner(
+            release = update!!,
+            onDismiss = { update = null; com.wave.data.UpdateCheck.skip(appContext, update!!.version) },
+            onOpen = { update = null; pages.open("updates") },
+        )
     }
 
     // The opening animation, once per launch: the app comes forward out of
