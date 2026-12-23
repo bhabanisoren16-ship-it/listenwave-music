@@ -62,6 +62,8 @@ internal class DynamicIslandPill(
     private var seeking = false
     private var loadedArtUri: String? = null
     private var loadedBitmap: Bitmap? = null
+    private var lastBoundId: String? = null
+    private val hidePopSubtitle = Runnable { compactArtist.visibility = View.GONE }
 
     private val shellBg = GradientDrawable().apply {
         cornerRadius = 26f * density
@@ -82,7 +84,20 @@ internal class DynamicIslandPill(
         maxLines = 1
         ellipsize = TextUtils.TruncateAt.END
         includeFontPadding = false
+    }
+    private val compactArtist = TextView(context).apply {
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.5f)
+        setTextColor(0xB3FFFFFF.toInt())
+        maxLines = 1
+        ellipsize = TextUtils.TruncateAt.END
+        includeFontPadding = false
+        visibility = View.GONE
+    }
+    private val compactTextStack = LinearLayout(context).apply {
+        orientation = LinearLayout.VERTICAL
         setPadding(dp(8f), 0, dp(8f), 0)
+        addView(compactTitle)
+        addView(compactArtist)
     }
     private val compactStateBtn = ImageButton(context).apply {
         background = null
@@ -166,9 +181,12 @@ internal class DynamicIslandPill(
         clipChildren = true
         clipToPadding = true
 
-        compactRow.layoutParams = LayoutParams(dp(220f).coerceAtMost(maxExpandedWidthPx), dp(40f))
+        compactRow.layoutParams = LayoutParams(dp(236f).coerceAtMost(maxExpandedWidthPx), LayoutParams.WRAP_CONTENT).apply {
+            height = LayoutParams.WRAP_CONTENT
+        }
+        compactRow.minimumHeight = dp(40f)
         compactRow.addView(compactArt)
-        compactRow.addView(compactTitle, LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f))
+        compactRow.addView(compactTextStack, LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f))
         compactRow.addView(compactStateBtn, LinearLayout.LayoutParams(dp(28f), dp(28f)))
         addView(compactRow)
 
@@ -220,14 +238,34 @@ internal class DynamicIslandPill(
     fun setExpanded(expand: Boolean) {
         if (expanded == expand) return
         expanded = expand
+        if (expand) {
+            removeCallbacks(hidePopSubtitle)
+            compactArtist.visibility = View.GONE
+        }
         compactRow.visibility = if (expand) View.GONE else View.VISIBLE
         expandedCol.visibility = if (expand) View.VISIBLE else View.GONE
         shellBg.cornerRadius = (if (expand) 28f else 22f) * density
         onExpandToggle(expand)
     }
 
+    override fun onDetachedFromWindow() {
+        removeCallbacks(hidePopSubtitle)
+        super.onDetachedFromWindow()
+    }
+
     fun bind(state: State) {
         compactTitle.text = state.title
+        compactArtist.text = state.artist.ifBlank { com.wave.i18n.Tr.t("Unknown artist") }
+        if (lastBoundId != state.mediaId) {
+            lastBoundId = state.mediaId
+            removeCallbacks(hidePopSubtitle)
+            if (state.artist.isNotBlank() && !expanded) {
+                compactArtist.visibility = View.VISIBLE
+                postDelayed(hidePopSubtitle, 3_200L)
+            } else {
+                compactArtist.visibility = View.GONE
+            }
+        }
         expandedTitle.text = state.title
         expandedArtist.text = state.artist.ifBlank { com.wave.i18n.Tr.t("Unknown artist") }
 

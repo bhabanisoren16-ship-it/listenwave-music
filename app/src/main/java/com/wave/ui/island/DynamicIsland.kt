@@ -61,7 +61,10 @@ object DynamicIsland {
     private val playerListener = object : Player.Listener {
         override fun onIsPlayingChanged(isPlaying: Boolean) = refresh()
         override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) = refresh()
-        override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) = refresh()
+        override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+            dismissed = false
+            refresh()
+        }
         override fun onMediaMetadataChanged(mediaMetadata: MediaMetadata) = refresh()
         override fun onPlaybackStateChanged(playbackState: Int) = refresh()
     }
@@ -242,6 +245,18 @@ object DynamicIsland {
         }
 
         if (runCatching { wm.addView(view, lp) }.isFailure) return null
+        view.translationY = -44f * metrics.density
+        view.alpha = 0f
+        view.scaleX = 0.88f
+        view.scaleY = 0.88f
+        view.animate()
+            .translationY(0f)
+            .alpha(1f)
+            .scaleX(1f)
+            .scaleY(1f)
+            .setDuration(260L)
+            .setInterpolator(android.view.animation.OvershootInterpolator(1.05f))
+            .start()
         window = wm
         layoutParams = lp
         pill = view

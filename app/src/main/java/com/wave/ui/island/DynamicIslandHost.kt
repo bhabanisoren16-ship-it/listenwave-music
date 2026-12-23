@@ -2,10 +2,20 @@ package com.wave.ui.island
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -79,6 +89,7 @@ internal fun DynamicIslandHost(
 
     var expanded by remember { mutableStateOf(false) }
     var dismissed by rememberSaveable { mutableStateOf(false) }
+    var popping by remember { mutableStateOf(false) }
     var overlayAllowed by remember { mutableStateOf(DynamicIsland.allowed(context)) }
     var posMs by remember { mutableLongStateOf(0L) }
     var draggingSeek by remember { mutableStateOf(false) }
@@ -89,8 +100,15 @@ internal fun DynamicIslandHost(
         onPauseOrDispose { }
     }
 
-    LaunchedEffect(song?.videoId) {
-        if (song != null) dismissed = false
+    LaunchedEffect(song?.videoId, playing) {
+        if (song != null) {
+            dismissed = false
+            popping = true
+            delay(3_000L)
+            popping = false
+        } else {
+            popping = false
+        }
     }
 
     LaunchedEffect(expanded, playing, song?.videoId) {
@@ -106,8 +124,12 @@ internal fun DynamicIslandHost(
 
     AnimatedVisibility(
         visible = show,
-        enter = fadeIn(),
-        exit = fadeOut(),
+        enter = slideInVertically(spring(dampingRatio = 0.74f, stiffness = Spring.StiffnessMediumLow)) { -it } +
+            scaleIn(initialScale = 0.86f, transformOrigin = TransformOrigin(0.5f, 0f)) +
+            fadeIn(tween(180)),
+        exit = slideOutVertically(tween(180)) { -it } +
+            scaleOut(targetScale = 0.86f, transformOrigin = TransformOrigin(0.5f, 0f)) +
+            fadeOut(tween(150)),
         modifier = modifier.padding(top = 6.dp, start = 12.dp, end = 12.dp),
     ) {
         if (activeSong != null) {
@@ -117,7 +139,10 @@ internal fun DynamicIslandHost(
 
             Box(
                 modifier = Modifier
-                    .widthIn(min = if (expanded) 300.dp else 184.dp, max = if (expanded) 360.dp else 232.dp)
+                    .widthIn(
+                        min = if (expanded) 300.dp else if (popping) 216.dp else 184.dp,
+                        max = if (expanded) 360.dp else if (popping) 276.dp else 232.dp,
+                    )
                     .clip(shape)
                     .background(Color(0xF50B0C10), shape)
                     .border(1.dp, Color(0x28FFFFFF), shape)
@@ -130,35 +155,52 @@ internal fun DynamicIslandHost(
                                     dismissed = true
                                 } else if (dragY > 48f && !expanded) {
                                     expanded = true
+                                    popping = false
                                 }
                                 dragY = 0f
                             },
                             onVerticalDrag = { _, amount -> dragY += amount },
                         )
                     }
-                    .clickable(enabled = !expanded) { expanded = true },
+                    .clickable(enabled = !expanded) {
+                        expanded = true
+                        popping = false
+                    },
             ) {
                 if (!expanded) {
                     Row(
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = if (popping) 7.dp else 6.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Artwork(
                             url = activeSong.thumbnailUrl.artworkAt(ROW_ART_PX),
-                            modifier = Modifier.size(22.dp),
+                            modifier = Modifier.size(if (popping) 24.dp else 22.dp),
                             shape = RoundedCornerShape(7.dp),
                         )
                         Spacer(Modifier.width(8.dp))
-                        Text(
-                            activeSong.title,
-                            color = Color.White,
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Medium,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f),
-                        )
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                activeSong.title,
+                                color = Color.White,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Medium,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            if (popping && activeSong.artist.isNotBlank()) {
+                                Text(
+                                    activeSong.artist,
+                                    color = Color(0xB3FFFFFF),
+                                    fontSize = 10.sp,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                        }
                         Spacer(Modifier.width(6.dp))
+                        if (playing) {
+                            IslandEqualizer(Modifier.padding(end = 6.dp))
+                        }
                         IconButton(
                             onClick = vm::togglePlayPause,
                             modifier = Modifier.size(26.dp),
@@ -291,7 +333,12 @@ internal fun DynamicIslandHost(
                             IconButton(onClick = vm::skipNext) {
                                 Icon(ImageVector.vectorResource(AppIcons.SkipNext), contentDescription = "Next", tint = Color.White, modifier = Modifier.size(28.dp))
                             }
-                            Spacer(Modifier.size(40.dp))
+                            IconButton(onClick = {
+                                expanded = false
+                                dismissed = true
+                            }) {
+                                Icon(ImageVector.vectorResource(AppIcons.Close), contentDescription = "Hide", tint = Color(0xCCFFFFFF), modifier = Modifier.size(20.dp))
+                            }
                         }
 
                         if (!overlayAllowed) {
@@ -325,4 +372,42 @@ internal fun DynamicIslandHost(
 private fun formatIslandTime(ms: Long): String {
     val total = (ms / 1000L).coerceAtLeast(0L)
     return "%d:%02d".format(total / 60L, total % 60L)
+}
+
+@Composable
+private fun IslandEqualizer(modifier: Modifier = Modifier) {
+    val transition = rememberInfiniteTransition(label = "islandEq")
+    val bar0 by transition.animateFloat(
+        initialValue = 0.35f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(380), RepeatMode.Reverse),
+        label = "b0",
+    )
+    val bar1 by transition.animateFloat(
+        initialValue = 1f,
+        targetValue = 0.3f,
+        animationSpec = infiniteRepeatable(tween(440), RepeatMode.Reverse),
+        label = "b1",
+    )
+    val bar2 by transition.animateFloat(
+        initialValue = 0.45f,
+        targetValue = 0.95f,
+        animationSpec = infiniteRepeatable(tween(340), RepeatMode.Reverse),
+        label = "b2",
+    )
+    Row(
+        modifier = modifier.height(14.dp),
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        listOf(bar0, bar1, bar2).forEach { frac ->
+            Box(
+                Modifier
+                    .width(2.5.dp)
+                    .height((12.dp * frac).coerceAtLeast(4.dp))
+                    .clip(CircleShape)
+                    .background(Color(0xFFFF5A65)),
+            )
+        }
+    }
 }
