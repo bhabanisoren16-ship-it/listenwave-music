@@ -42,4 +42,18 @@ class ExploreFeedTest {
         val canvas = ExploreFeed.assemble(Result.success(moods), Result.failure(RuntimeException()), Result.failure(RuntimeException()))
         assertEquals(listOf(ExploreFeed.Kind.MOOD, ExploreFeed.Kind.GENRE), canvas.tiles.map { it.kind })
     }
+
+    @Test fun filtersRegionalVideoChartsAndPrioritizesOriginalArtistPlaylists() {
+        val mixedCharts = listOf(
+            HomeShelf("Top artists", listOf(ShelfItem("Arijit Singh", "", "https://img/a", null, "UC_a"))),
+            HomeShelf("Charts", listOf(
+                ShelfItem("Top Weekly Videos Telugu", "Chart • YouTube Charts", "https://img/te", null, "VLPL_te"),
+                ShelfItem("Arijit Singh Essentials", "Playlist • YouTube Music", "https://img/arijit", null, "VLPL_ar"),
+                ShelfItem("Top 100 Global", "Chart", "https://img/g", null, "VLPL_g"),
+            )),
+        )
+        val canvas = ExploreFeed.assemble(Result.failure(RuntimeException()), Result.success(emptyList()), Result.success(mixedCharts))
+        val titles = canvas.tiles.filterIsInstance<ExploreFeed.Tile.Item>().map { it.item.title }
+        assertEquals(listOf("Arijit Singh Essentials", "Top 100 Global"), titles)
+    }
 }

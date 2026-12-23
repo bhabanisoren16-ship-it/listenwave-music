@@ -60,12 +60,36 @@ object ExploreFeed {
             section.items.map { Tile.Mood(it, kind) }
         }
         val newTiles = releases.getOrDefault(emptyList()).flatMap { shelf ->
-            shelf.items.filter { it.browseId != null }.map { Tile.Item(it, shelf.title, Kind.NEW) }
-        }
+            shelf.items
+                .filter { it.browseId != null }
+                .map { Tile.Item(it, shelf.title, Kind.NEW) }
+        }.sortedByDescending { !it.item.thumbnailUrl.isNullOrBlank() }
+        val artistNames = artists.map { it.name.trim().lowercase() }.filter { it.isNotBlank() }.toSet()
         val chartTiles = chartShelves.flatMap { shelf ->
-            shelf.items.filter { it.browseId?.startsWith("UC") == false }.map { Tile.Item(it, shelf.title, Kind.CHART) }
-        }
-        return Canvas(artists, weave(listOf(moodTiles, newTiles, chartTiles)).distinctBy { it.key })
+            shelf.items
+                .filter { item ->
+                    val id = item.browseId ?: return@filter false
+                    !id.startsWith("UC") && !isRegionalVideoChart(item.title)
+                }
+                .map { Tile.Item(it, shelf.title, Kind.CHART) }
+        }.sortedWith(
+            compareByDescending<Tile.Item> { !it.item.thumbnailUrl.isNullOrBlank() }
+                .thenByDescending { tile ->
+                    val item = tile.item
+                    val text = "${item.title} ${item.subtitle}".lowercase()
+                    artistNames.any { name -> text.contains(name) } || item.subtitle.contains("YouTube Music", ignoreCase = true)
+                },
+        )
+        return Canvas(artists, weave(listOf(newTiles, chartTiles, moodTiles)).distinctBy { it.key })
+    }
+
+    /** Filters out noisy regional video-chart cards in favor of original artist playlists and releases. */
+    private fun isRegionalVideoChart(title: String): Boolean {
+        val t = title.lowercase()
+        return t.contains("top weekly videos") ||
+            t.contains("weekly top videos") ||
+            t.contains("trending videos") ||
+            t.contains("music videos")
     }
 
     /** [block]'s result, or its failure; a cancellation still cancels. */
