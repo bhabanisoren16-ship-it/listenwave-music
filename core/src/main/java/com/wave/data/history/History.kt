@@ -276,6 +276,11 @@ object History {
         _records.value = emptyList()
     }
 
+    /** Removes every play record for [videoId] from listening history (e.g. dismissing from Recents). */
+    fun removeSong(videoId: String) {
+        _records.update { list -> list.filterNot { it.videoId == videoId } }
+    }
+
     /** Each track once, most recent listen first. */
     /**
      * The newest [limit] songs played, each once. Read only as far as it takes to find them:

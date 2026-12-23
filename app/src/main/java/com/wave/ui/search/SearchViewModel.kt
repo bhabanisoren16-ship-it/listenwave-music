@@ -25,7 +25,7 @@ import kotlinx.coroutines.Dispatchers
 
 /** Where Search looks: YouTube Music, your own library, or your audio add-ons. */
 enum class SearchSource(val label: String, val placeholder: String) {
-    YOUTUBE("YouTube", "Songs, albums, artists"),
+    YOUTUBE("YouTube", "What do you want to listen to?"),
     LIBRARY("Library", "Songs, artists and albums"),
     ADDONS("Add-ons", "Search your add-ons"),
 }

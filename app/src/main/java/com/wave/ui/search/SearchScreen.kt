@@ -358,9 +358,14 @@ private fun Typing(
     onAddToQueue: (Song) -> Unit = {},
     onBrowse: (BrowseItem) -> Unit = {},
 ) {
+    val historyRecords by com.wave.data.history.History.records.collectAsState()
+    val recentSongs = androidx.compose.runtime.remember(historyRecords) {
+        com.wave.data.history.History.recents(historyRecords, limit = 30)
+    }
+    val likedIds by com.wave.data.library.LibraryStore.liked.collectAsState()
     LazyColumn(state = rememberSearchListState(), contentPadding = contentPadding, modifier = Modifier.fillMaxSize()) {
         if (query.isBlank()) {
-            if (recent.isEmpty()) {
+            if (recentSongs.isEmpty() && recent.isEmpty()) {
                 item {
                     MessageState(
                         ImageVector.vectorResource(AppIcons.Search),
@@ -370,15 +375,45 @@ private fun Typing(
                     )
                 }
             } else {
-                item {
-                    Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text("Recent searches", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                        TextButton(onClick = AppSettings::clearRecentSearches) { Text("Clear all") }
+                if (recentSongs.isNotEmpty()) {
+                    item(key = "recents-header") {
+                        Row(
+                            Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                "Recents",
+                                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
+                    }
+                    items(recentSongs, key = { "rs:${it.videoId}" }) { song ->
+                        val liked = likedIds.any { it.videoId == song.videoId }
+                        RecentSongRow(
+                            song = song,
+                            isCurrent = song.videoId == currentVideoId,
+                            liked = liked,
+                            onClick = { onPlay(song) },
+                            onToggleLike = { com.wave.data.library.LibraryStore.setLiked(song, !liked) },
+                            onRemove = { com.wave.data.history.History.removeSong(song.videoId) },
+                        )
                     }
                 }
-                items(recent) { q ->
-                    QueryRow(q, ImageVector.vectorResource(AppIcons.History), onClick = { onPick(q) }) {
-                        IconButton(onClick = { AppSettings.removeRecentSearch(q) }) { Icon(ImageVector.vectorResource(AppIcons.Close), "Remove") }
+                if (recent.isNotEmpty()) {
+                    item(key = "recent-queries-header") {
+                        Row(
+                            Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = if (recentSongs.isNotEmpty()) 12.dp else 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text("Recent searches", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                            TextButton(onClick = AppSettings::clearRecentSearches) { Text("Clear all") }
+                        }
+                    }
+                    items(recent, key = { "rq:$it" }) { q ->
+                        QueryRow(q, ImageVector.vectorResource(AppIcons.History), onClick = { onPick(q) }) {
+                            IconButton(onClick = { AppSettings.removeRecentSearch(q) }) { Icon(ImageVector.vectorResource(AppIcons.Close), "Remove") }
+                        }
                     }
                 }
             }
@@ -809,6 +844,84 @@ internal fun AddonRow(hit: AddonHit, onClick: () -> Unit) {
         if (t.durationMs > 0) {
             val secs = t.durationMs / 1000
             Text("%d:%02d".format(secs / 60, secs % 60), style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant, modifier = Modifier.padding(start = 10.dp))
+        }
+    }
+}
+
+@Composable
+private fun RecentSongRow(
+    song: Song,
+    isCurrent: Boolean,
+    liked: Boolean,
+    onClick: () -> Unit,
+    onToggleLike: () -> Unit,
+    onRemove: () -> Unit,
+) {
+    val accentGreen = androidx.compose.ui.graphics.Color(0xFF1ED760)
+    val colors = MaterialTheme.colorScheme
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(start = 16.dp, end = 4.dp, top = 7.dp, bottom = 7.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        com.wave.ui.components.Artwork(
+            url = song.thumbnailUrl.artworkAt(com.wave.data.model.ROW_ART_PX),
+            modifier = Modifier.size(52.dp),
+            shape = RoundedCornerShape(6.dp),
+        )
+        Column(Modifier.weight(1f).padding(start = 14.dp, end = 8.dp)) {
+            Text(
+                song.title,
+                style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
+                color = if (isCurrent) accentGreen else colors.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                if (song.artist.isNotBlank()) "Song · ${song.artist}" else "Song",
+                style = MaterialTheme.typography.bodyMedium,
+                color = colors.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        IconButton(onClick = onToggleLike, modifier = Modifier.size(40.dp)) {
+            if (liked) {
+                Icon(
+                    ImageVector.vectorResource(AppIcons.CheckCircle),
+                    contentDescription = "Remove from Liked",
+                    tint = accentGreen,
+                    modifier = Modifier.size(24.dp),
+                )
+            } else {
+                Box(
+                    Modifier.size(22.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
+                        drawCircle(
+                            color = colors.onSurfaceVariant,
+                            style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.6.dp.toPx()),
+                        )
+                    }
+                    Icon(
+                        ImageVector.vectorResource(AppIcons.Add),
+                        contentDescription = "Add to Liked",
+                        tint = colors.onSurfaceVariant,
+                        modifier = Modifier.size(15.dp),
+                    )
+                }
+            }
+        }
+        IconButton(onClick = onRemove, modifier = Modifier.size(40.dp)) {
+            Icon(
+                ImageVector.vectorResource(AppIcons.Close),
+                contentDescription = "Remove from Recents",
+                tint = colors.onSurfaceVariant,
+                modifier = Modifier.size(22.dp),
+            )
         }
     }
 }
