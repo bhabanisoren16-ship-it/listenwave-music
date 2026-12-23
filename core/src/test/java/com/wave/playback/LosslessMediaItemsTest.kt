@@ -44,6 +44,7 @@ class LosslessMediaItemsTest {
             videoId = "abcdefghijk",
             title = "Blinding Lights",
             artist = "The Weeknd",
+            thumbnailUrl = null,
             durationText = "3:20",
         )
         val meta = song.toMediaItem().mediaMetadata
