@@ -1,0 +1,2 @@
+- Fixed CI release signing keystore environment override so signed releases build and publish cleanly.
+- Bundles native Dynamic Island / OEM Live Pill fixes, video-option removal, song artwork matching, live update checks, and immediate feature activation.

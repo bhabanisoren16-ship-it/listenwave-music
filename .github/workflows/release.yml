@@ -127,6 +127,32 @@ jobs:
             fi
           fi
 
+      - name: Report failed tests
+        if: failure()
+        run: |
+          python3 - <<'PY'
+          import glob, os, xml.etree.ElementTree as ET
+          found = 0
+          for p in sorted(glob.glob('*/build/test-results/**/TEST-*.xml', recursive=True)):
+              try:
+                  root = ET.parse(p).getroot()
+              except Exception:
+                  continue
+              for tc in root.findall('testcase'):
+                  for tag in ('failure', 'error'):
+                      el = tc.find(tag)
+                      if el is not None:
+                          found += 1
+                          cls = tc.attrib.get('classname', '')
+                          name = tc.attrib.get('name', '')
+                          msg = (el.attrib.get('message') or el.text or tag).replace('\n', ' ')[:300]
+                          print(f"::error title=Failed test {cls}.{name}::{msg}")
+          if found == 0 and os.path.exists(os.path.join(os.environ.get('RUNNER_TEMP', '/tmp'), 'test.log')):
+              with open(os.path.join(os.environ['RUNNER_TEMP'], 'test.log'), errors='replace') as f:
+                  tail = f.read().splitlines()[-25:]
+              print("::error title=Gradle test failure::" + " | ".join(tail)[-800:])
+          PY
+
       - name: Upload failed test reports
         if: failure()
         continue-on-error: true
@@ -212,12 +238,23 @@ jobs:
       - name: Keystore
         env:
           KEYSTORE_BASE64: ${{ secrets.WAVE_KEYSTORE_BASE64 || secrets.OPENTUNE_KEYSTORE_BASE64 }}
+          SECRET_KEYSTORE_PASSWORD: ${{ secrets.WAVE_KEYSTORE_PASSWORD || secrets.OPENTUNE_KEYSTORE_PASSWORD }}
+          SECRET_KEY_ALIAS: ${{ secrets.WAVE_KEY_ALIAS || secrets.OPENTUNE_KEY_ALIAS }}
+          SECRET_KEY_PASSWORD: ${{ secrets.WAVE_KEY_PASSWORD || secrets.OPENTUNE_KEY_PASSWORD }}
         run: |
           set -euo pipefail
           if [ -n "$KEYSTORE_BASE64" ]; then
             printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.keystore"
-            echo "WAVE_KEYSTORE=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
-            echo "OPENTUNE_KEYSTORE=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
+            {
+              echo "WAVE_KEYSTORE=$RUNNER_TEMP/release.keystore"
+              echo "OPENTUNE_KEYSTORE=$RUNNER_TEMP/release.keystore"
+              echo "WAVE_KEYSTORE_PASSWORD=$SECRET_KEYSTORE_PASSWORD"
+              echo "WAVE_KEY_ALIAS=$SECRET_KEY_ALIAS"
+              echo "WAVE_KEY_PASSWORD=$SECRET_KEY_PASSWORD"
+              echo "OPENTUNE_KEYSTORE_PASSWORD=$SECRET_KEYSTORE_PASSWORD"
+              echo "OPENTUNE_KEY_ALIAS=$SECRET_KEY_ALIAS"
+              echo "OPENTUNE_KEY_PASSWORD=$SECRET_KEY_PASSWORD"
+            } >> "$GITHUB_ENV"
           else
             # Persist a single stable keystore in GitHub Actions Cache so in-app updates stay
             # signature-compatible across releases even without WAVE_KEYSTORE_BASE64 configured.
@@ -227,11 +264,16 @@ jobs:
                 -alias wave-ci -keyalg RSA -keysize 2048 -validity 10000 \
                 -storepass waveci123 -keypass waveci123 -dname "CN=Wave, O=Wave Music"
             fi
-            echo "WAVE_KEYSTORE=$HOME/.android/ci-release.keystore" >> "$GITHUB_ENV"
-            echo "OPENTUNE_KEYSTORE=$HOME/.android/ci-release.keystore" >> "$GITHUB_ENV"
-            echo "WAVE_KEYSTORE_PASSWORD=waveci123" >> "$GITHUB_ENV"
-            echo "WAVE_KEY_ALIAS=wave-ci" >> "$GITHUB_ENV"
-            echo "WAVE_KEY_PASSWORD=waveci123" >> "$GITHUB_ENV"
+            {
+              echo "WAVE_KEYSTORE=$HOME/.android/ci-release.keystore"
+              echo "OPENTUNE_KEYSTORE=$HOME/.android/ci-release.keystore"
+              echo "WAVE_KEYSTORE_PASSWORD=waveci123"
+              echo "WAVE_KEY_ALIAS=wave-ci"
+              echo "WAVE_KEY_PASSWORD=waveci123"
+              echo "OPENTUNE_KEYSTORE_PASSWORD=waveci123"
+              echo "OPENTUNE_KEY_ALIAS=wave-ci"
+              echo "OPENTUNE_KEY_PASSWORD=waveci123"
+            } >> "$GITHUB_ENV"
             echo "::notice::No WAVE_KEYSTORE_BASE64 secret configured; using cached CI release keystore."
           fi
 
@@ -240,12 +282,6 @@ jobs:
           LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
           LASTFM_API_SECRET: ${{ secrets.LASTFM_API_SECRET }}
           DISCORD_APP_ID: ${{ vars.DISCORD_APP_ID || secrets.DISCORD_APP_ID }}
-          WAVE_KEYSTORE_PASSWORD: ${{ secrets.WAVE_KEYSTORE_PASSWORD || secrets.OPENTUNE_KEYSTORE_PASSWORD }}
-          WAVE_KEY_ALIAS: ${{ secrets.WAVE_KEY_ALIAS || secrets.OPENTUNE_KEY_ALIAS }}
-          WAVE_KEY_PASSWORD: ${{ secrets.WAVE_KEY_PASSWORD || secrets.OPENTUNE_KEY_PASSWORD }}
-          OPENTUNE_KEYSTORE_PASSWORD: ${{ secrets.WAVE_KEYSTORE_PASSWORD || secrets.OPENTUNE_KEYSTORE_PASSWORD }}
-          OPENTUNE_KEY_ALIAS: ${{ secrets.WAVE_KEY_ALIAS || secrets.OPENTUNE_KEY_ALIAS }}
-          OPENTUNE_KEY_PASSWORD: ${{ secrets.WAVE_KEY_PASSWORD || secrets.OPENTUNE_KEY_PASSWORD }}
         run: |
           ./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8 -Djava.net.preferIPv4Stack=true" -Dkotlin.daemon.jvmargs="-Xmx2g -XX:MaxMetaspaceSize=512m" :app:assembleRelease
           ./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8 -Djava.net.preferIPv4Stack=true" -Dkotlin.daemon.jvmargs="-Xmx2g -XX:MaxMetaspaceSize=512m" :tv:assembleRelease :wear:assembleRelease
