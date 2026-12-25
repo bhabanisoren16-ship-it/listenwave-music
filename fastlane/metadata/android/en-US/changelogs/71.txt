@@ -1,0 +1,3 @@
+- Fixed in-app upgrade startup compilation so signed APKs build and publish automatically.
+- Displays clean latest update summaries in the in-app banner and activates all latest features immediately after installing.
+- Automatically opens What's New with the latest highlights on every app update.

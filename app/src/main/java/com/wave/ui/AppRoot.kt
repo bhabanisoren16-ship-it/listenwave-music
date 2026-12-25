@@ -184,21 +184,17 @@ fun UpdateBanner(
                             color = MaterialTheme.colorScheme.onPrimaryContainer,
                         )
                     }
-                    if (release.notes.isNotBlank()) {
-                        Text(
-                            text = release.notes.lines().firstOrNull { it.isNotBlank() } ?: "",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f),
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    } else {
-                        Text(
-                            text = "Tap to update from ${com.wave.BuildConfig.VERSION_NAME}",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f),
-                        )
+                    val summary = remember(release.notes, com.wave.BuildConfig.VERSION_NAME) {
+                        com.wave.data.UpdateCheck.notificationSummary(release.notes)
+                            .ifBlank { "Tap to update from ${com.wave.BuildConfig.VERSION_NAME}" }
                     }
+                    Text(
+                        text = summary,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f),
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     TextButton(onClick = { onDismiss() }, modifier = Modifier.semantics { contentDescription = "Dismiss update notification" }) {

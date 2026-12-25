@@ -12,6 +12,10 @@ import com.wave.data.Http
 import com.wave.data.MusicRepository
 import com.wave.data.subsonic.Subsonic
 import com.wave.ui.ScreenCache
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import okio.Path.Companion.toOkioPath
 
 class WaveApp : Application(), SingletonImageLoader.Factory {
@@ -90,7 +94,13 @@ class WaveApp : Application(), SingletonImageLoader.Factory {
         }
         val upgradePrefs = getSharedPreferences("app_upgrade", MODE_PRIVATE)
         val previousVersionCode = upgradePrefs.getInt("version_code", -1)
-        val justUpdated = previousVersionCode in 1 until BuildConfig.VERSION_CODE
+        val whatsNewPrefs = getSharedPreferences("whats_new", MODE_PRIVATE)
+        val justUpdated = previousVersionCode in 1 until BuildConfig.VERSION_CODE ||
+            (previousVersionCode == -1 && whatsNewPrefs.contains("seen")) ||
+            runCatching {
+                val info = packageManager.getPackageInfo(packageName, 0)
+                info.lastUpdateTime > info.firstInstallTime
+            }.getOrDefault(false)
         if (previousVersionCode != BuildConfig.VERSION_CODE) {
             upgradePrefs.edit().putInt("version_code", BuildConfig.VERSION_CODE).apply()
         }
@@ -98,7 +108,9 @@ class WaveApp : Application(), SingletonImageLoader.Factory {
             ScreenCache.clear()
             MusicRepository.clearHomeCache(this)
             com.wave.data.UpdateCheck.onInstalled(this)
-            com.wave.data.config.RemoteConfig.refresh(force = true)
+            CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+                com.wave.data.config.RemoteConfig.refresh(force = true)
+            }
             MusicRepository.refreshHomeRecommendations()
         }
         // Last session's Home, shown at once and refreshed in the background.
