@@ -199,6 +199,18 @@ fun UpdateDialog(
                         ) {
                             Text("Uninstall old app")
                         }
+                    } else {
+                        Updater.cachedApkFor(context, release)?.let { file ->
+                            androidx.compose.material3.OutlinedButton(
+                                onClick = {
+                                    Updater.systemInstallIntent(context, file)?.let { runCatching { context.startActivity(it) } }
+                                        ?: runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, release.page.toUri())) }
+                                },
+                                modifier = Modifier.fillMaxWidth(),
+                            ) {
+                                Text("Open Android installer")
+                            }
+                        }
                     }
                 }
             }

@@ -83,8 +83,9 @@ object UpdateCheck {
 
     suspend fun check(): Result = withContext(Dispatchers.IO) {
         val abis = Build.SUPPORTED_ABIS.toList()
+        val live = okhttp3.CacheControl.FORCE_NETWORK
         val fromSite = runCatching {
-            Http.client.newCall(Request.Builder().url(SITE_LIST).build()).execute().use { r ->
+            Http.client.newCall(Request.Builder().url(SITE_LIST).cacheControl(live).build()).execute().use { r ->
                 if (!r.isSuccessful) return@use Result.Failed("Site answered ${r.code}")
                 val release = newestFromFeed(Json.parseToJsonElement(r.body?.string().orEmpty()).jsonArray, abis)
                     ?: return@use Result.NoReleases
@@ -93,7 +94,7 @@ object UpdateCheck {
         }.getOrElse { Result.Failed(it.message ?: "No connection") }
         val fromApi = runCatching {
             Http.client.newCall(
-                Request.Builder().url(LATEST).header("Accept", "application/vnd.github+json").build(),
+                Request.Builder().url(LATEST).cacheControl(live).header("Accept", "application/vnd.github+json").build(),
             ).execute().use { r ->
                 if (r.code == 404) return@use Result.NoReleases
                 if (!r.isSuccessful) return@use Result.Failed("GitHub answered ${r.code}")
@@ -106,7 +107,7 @@ object UpdateCheck {
             // The API said no (usually its hourly limit); the release page's redirect has none.
             Log.w(TAG, "Release API failed (${fromApi.reason}); reading the releases page")
             runCatching {
-                Http.client.newCall(Request.Builder().url(LATEST_PAGE).build()).execute().use { r ->
+                Http.client.newCall(Request.Builder().url(LATEST_PAGE).cacheControl(live).build()).execute().use { r ->
                     if (!r.isSuccessful) return@use Result.Failed("GitHub answered ${r.code}")
                     val release = fromPage(r.request.url.toString(), abis) ?: return@use Result.NoReleases
                     compare(release)
@@ -352,13 +353,21 @@ object UpdateCheck {
     private const val K_INSTALLED_NOTES = "installed_notes"
 
     private fun remember(prefs: android.content.SharedPreferences, r: Release) {
-        // Never step back: a slower path (the releases page) can lag behind the API.
+        // Never step back: a slower path (the releases page) can lag behind the API,
+        // while allowing richer notes / file size to enrich the same known version.
         val known = found(prefs)
         if (known != null && isNewer(known.version, r.version)) return
+        val merged = if (known != null && known.version == r.version) {
+            r.copy(
+                notes = r.notes.ifBlank { known.notes },
+                apk = r.apk?.takeIf { it.bytes > 0 || known.apk == null } ?: known.apk,
+                sums = r.sums ?: known.sums,
+            )
+        } else r
         prefs.edit {
-            putString(K_FOUND, listOf(r.version, r.page, r.notes, r.apk?.name, r.apk?.url, r.apk?.bytes, r.sums?.url).joinToString(SEP) { it?.toString().orEmpty() })
+            putString(K_FOUND, listOf(merged.version, merged.page, merged.notes, merged.apk?.name, merged.apk?.url, merged.apk?.bytes, merged.sums?.url).joinToString(SEP) { it?.toString().orEmpty() })
         }
-        _pending.value = r
+        _pending.value = merged
     }
 
     private fun forget(context: Context, prefs: android.content.SharedPreferences) {

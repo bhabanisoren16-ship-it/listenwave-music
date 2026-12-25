@@ -29,7 +29,7 @@ permissions:
 
 concurrency:
   group: release-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   # Determine the target version first so pushes that don't release anything skip TDLib and Gradle.
@@ -203,6 +203,12 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v6
 
+      - name: Restore fallback CI keystore
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/ci-release.keystore
+          key: wave-ci-release-keystore-v1
+
       - name: Keystore
         env:
           KEYSTORE_BASE64: ${{ secrets.WAVE_KEYSTORE_BASE64 || secrets.OPENTUNE_KEYSTORE_BASE64 }}
@@ -213,7 +219,20 @@ jobs:
             echo "WAVE_KEYSTORE=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
             echo "OPENTUNE_KEYSTORE=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
           else
-            echo "::notice::No WAVE_KEYSTORE_BASE64 secret configured; using Gradle debug signing."
+            # Persist a single stable keystore in GitHub Actions Cache so in-app updates stay
+            # signature-compatible across releases even without WAVE_KEYSTORE_BASE64 configured.
+            mkdir -p "$HOME/.android"
+            if [ ! -f "$HOME/.android/ci-release.keystore" ]; then
+              keytool -genkeypair -v -keystore "$HOME/.android/ci-release.keystore" \
+                -alias wave-ci -keyalg RSA -keysize 2048 -validity 10000 \
+                -storepass waveci123 -keypass waveci123 -dname "CN=Wave, O=Wave Music"
+            fi
+            echo "WAVE_KEYSTORE=$HOME/.android/ci-release.keystore" >> "$GITHUB_ENV"
+            echo "OPENTUNE_KEYSTORE=$HOME/.android/ci-release.keystore" >> "$GITHUB_ENV"
+            echo "WAVE_KEYSTORE_PASSWORD=waveci123" >> "$GITHUB_ENV"
+            echo "WAVE_KEY_ALIAS=wave-ci" >> "$GITHUB_ENV"
+            echo "WAVE_KEY_PASSWORD=waveci123" >> "$GITHUB_ENV"
+            echo "::notice::No WAVE_KEYSTORE_BASE64 secret configured; using cached CI release keystore."
           fi
 
       - name: Build

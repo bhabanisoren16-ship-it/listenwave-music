@@ -65,6 +65,22 @@ object Updater {
     /** Deletes every downloaded update APK. */
     fun deleteCached(context: Context): Boolean = dir(context).deleteRecursively()
 
+    /** Returns the already-downloaded APK file for [release] if it exists and passes size checks. */
+    fun cachedApkFor(context: Context, release: UpdateCheck.Release): File? {
+        val apk = release.apk ?: return null
+        val target = File(dir(context), apk.name)
+        return target.takeIf { it.isFile && it.length() > 0 && (apk.bytes <= 0 || it.length() == apk.bytes) }
+    }
+
+    /** Fallback intent opening Android's standard package installer for a cached APK via FileProvider. */
+    fun systemInstallIntent(context: Context, apk: File): Intent? = runCatching {
+        val uri = androidx.core.content.FileProvider.getUriForFile(context, "${context.packageName}.share", apk)
+        Intent(Intent.ACTION_VIEW).apply {
+            setDataAndType(uri, "application/vnd.android.package-archive")
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+    }.getOrNull()
+
     /**
      * Deletes downloads this version no longer needs: the APK of the
      * version now installed (or an older one), and unfinished downloads.

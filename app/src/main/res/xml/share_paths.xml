@@ -2,4 +2,5 @@
 <!-- The picture made for sharing a song, kept in the cache until the next share. -->
 <paths>
     <cache-path name="shared" path="shared/" />
+    <cache-path name="updates" path="updates/" />
 </paths>

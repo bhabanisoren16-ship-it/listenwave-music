@@ -1,0 +1,2 @@
+- **Consistent release signing**: Cached a persistent fallback keystore in CI when `WAVE_KEYSTORE_BASE64` is unset so future releases always share one signature and install cleanly in-app.
+- **Android installer fallback & live update checks**: Added `Updater.systemInstallIntent(...)` (`FileProvider` APK install button) for OEMs that block session installs, plus `CacheControl.FORCE_NETWORK` on `UpdateCheck` so update checks never get stuck on stale releases.

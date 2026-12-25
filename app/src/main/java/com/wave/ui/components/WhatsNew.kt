@@ -55,6 +55,9 @@ object WhatsNew {
 
     /** Newest first. Add the coming version's notes at the top when releasing. */
     val NOTES: List<Pair<String, List<Note>>> = listOf(
+        "1.2.21" to listOf(
+            Note(AppIcons.SystemUpdate, "Consistent update signing & installer fallback", "Persists a consistent CI signing keystore across releases so future in-app updates never hit signature conflicts, forces live network update checks, and adds a FileProvider Android installer fallback."),
+        ),
         "1.2.20" to listOf(
             Note(AppIcons.AutoAwesome, "Latest update features activated immediately", "Purges old version disk caches in WaveApp startup before drawing the first frame, forces fresh RemoteConfig & Home features immediately, and adds 1-tap Uninstall & Release actions for mismatched APK signatures."),
         ),
