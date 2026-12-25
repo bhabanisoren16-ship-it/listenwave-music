@@ -149,8 +149,10 @@ jobs:
                           print(f"::error title=Failed test {cls}.{name}::{msg}")
           if found == 0 and os.path.exists(os.path.join(os.environ.get('RUNNER_TEMP', '/tmp'), 'test.log')):
               with open(os.path.join(os.environ['RUNNER_TEMP'], 'test.log'), errors='replace') as f:
-                  tail = f.read().splitlines()[-25:]
-              print("::error title=Gradle test failure::" + " | ".join(tail)[-800:])
+                  lines = f.read().splitlines()
+              errs = [l for l in lines if l.startswith('e: ') or 'Compilation error' in l or 'FAILURE:' in l]
+              tail = (errs[:12] if errs else lines[-25:])
+              print("::error title=Gradle test failure::" + " | ".join(tail)[-1500:])
           PY
 
       - name: Upload failed test reports

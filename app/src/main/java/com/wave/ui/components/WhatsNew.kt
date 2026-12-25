@@ -55,6 +55,9 @@ object WhatsNew {
 
     /** Newest first. Add the coming version's notes at the top when releasing. */
     val NOTES: List<Pair<String, List<Note>>> = listOf(
+        "1.2.24" to listOf(
+            Note(AppIcons.SystemUpdate, "Live update delivery & instant features", "Fixed cross-module release summary formatting so both debug tests and signed release APKs compile cleanly, displaying latest updates live and activating new features automatically upon install."),
+        ),
         "1.2.23" to listOf(
             Note(AppIcons.SystemUpdate, "Live updates & automatic feature rollout", "Fixed app startup compilation after upgrades, displays clean update feature summaries in the in-app banner, and automatically activates all latest features and What's New highlights right after installing."),
         ),

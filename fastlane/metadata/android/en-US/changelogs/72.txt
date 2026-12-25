@@ -1,0 +1,2 @@
+- Fixed UpdateCheck.notificationSummary module visibility so app tests and release APKs compile cleanly.
+- Displays clean latest update summaries in the in-app banner and activates all latest features immediately after installing.

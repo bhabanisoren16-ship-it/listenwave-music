@@ -432,8 +432,8 @@ object UpdateCheck {
         prefs.edit { putString("notified", token) }
     }
 
-    /** Formats release notes cleanly for notification summary / BigTextStyle. */
-    internal fun notificationSummary(notes: String, maxLines: Int = 4): String =
+    /** Formats release notes cleanly for notification summary / BigTextStyle and in-app banners. */
+    fun notificationSummary(notes: String, maxLines: Int = 4): String =
         notes.lineSequence()
             .map { it.trim() }
             .filter { it.isNotBlank() && !it.startsWith("**What's new", ignoreCase = true) }
