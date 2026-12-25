@@ -1,0 +1,3 @@
+- **Song-matched cover art**: Filters out generic compilation and festival albums (across Apple, Deezer, and Search) so tracks like singles always show their own authentic cover image instead of compilation art.
+- **Featured artist artwork matching**: Properly matches featured credits (`feat. ...`) in Apple Music metadata and prioritizes official singles ahead of multi-artist albums.
+- **Synced player & OS media covers**: Keeps player, notification, Lock Screen, and Dynamic Island artwork synced cleanly with the active song name and refreshes old cached compilation covers.

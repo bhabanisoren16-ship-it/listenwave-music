@@ -1734,6 +1734,7 @@ class PlaybackService : MediaLibraryService() {
                 // The figure arrives with the stream; on a first play it's
                 // only known once the track has resolved.
                 applyLoudness()
+                mediaSession?.player?.let { p -> refreshCoverArt(p.currentMediaItem, p.duration) }
                 if (mediaSession?.player?.currentMediaItem?.localConfiguration?.uri?.let(::startupToken) != null && upgradeJob?.isActive != true) scheduleUpgrade()
             }
         }
@@ -2096,6 +2097,26 @@ class PlaybackService : MediaLibraryService() {
 
     private val artistCredits = LinkedHashMap<String, com.wave.data.model.Song>()
     private var artistCreditJob: Pair<String, Job>? = null
+    private var coverArtJob: Pair<String, Job>? = null
+
+    /** Syncs the system media session's artwork (Dynamic Island, Lock Screen, Auto) with the song's matched cover. */
+    private fun refreshCoverArt(item: MediaItem?, durationMs: Long) {
+        if (!AppSettings.ui.value.albumCovers) return
+        val song = item?.toSong() ?: return
+        val id = song.videoId
+        if (durationMs <= 0 || !com.wave.data.covers.AlbumCovers.wants(song)) return
+        if (coverArtJob?.let { it.first == id && it.second.isActive } == true) return
+        coverArtJob?.second?.cancel()
+        coverArtJob = id to scope.launch(Dispatchers.IO) {
+            val coverUrl = com.wave.data.covers.AlbumCovers.coverFor(song, durationMs) ?: return@launch
+            scope.launch(Dispatchers.Main) {
+                val player = mediaSession?.player ?: return@launch
+                val current = player.currentMediaItem?.takeIf { it.mediaId == id } ?: return@launch
+                val updated = current.withResolvedArtwork(id, song.title, coverUrl)
+                if (updated !== current) player.replaceMediaItem(player.currentMediaItemIndex, updated)
+            }
+        }
+    }
 
     /** Repair compilation placeholders using the watch entry for the same video, never a title guess. */
     private fun refreshArtistCredit(item: MediaItem?) {

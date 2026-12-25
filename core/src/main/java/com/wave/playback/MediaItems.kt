@@ -196,6 +196,23 @@ internal fun MediaItem.withTrackArtistCredit(credit: Song): MediaItem {
     return buildUpon().setMediaMetadata(mediaMetadata.buildUpon().setArtist(credit.artist).setExtras(extras).build()).build()
 }
 
+/** Update the session's artwork URI to match the track's resolved cover without touching playback state. */
+internal fun MediaItem.withResolvedArtwork(videoId: String, title: String, coverUrl: String): MediaItem {
+    if (mediaId != videoId || mediaMetadata.title?.toString() != title) return this
+    if (Downloads.artFor(videoId) != null) return this
+    val notificationUri = coverUrl.artworkAt(NOTIFICATION_ART_PX) ?: return this
+    if (mediaMetadata.artworkUri?.toString() == notificationUri) return this
+    val extras = Bundle(mediaMetadata.extras ?: Bundle()).apply {
+        putString(EXTRA_THUMB, coverUrl)
+    }
+    return buildUpon().setMediaMetadata(
+        mediaMetadata.buildUpon()
+            .setArtworkUri(Uri.parse(notificationUri))
+            .setExtras(extras)
+            .build(),
+    ).build()
+}
+
 /** This entry marked as the [position]th song of the list it was queued from. */
 fun MediaItem.atListPosition(position: Int): MediaItem {
     val extras = Bundle(mediaMetadata.extras ?: Bundle()).apply { putInt(EXTRA_LIST_POSITION, position) }

@@ -43,8 +43,8 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
     val player = PlayerConnection(application)
 
     private val artwork = com.wave.data.covers.PlaybackArtwork()
-    /** A sharper catalogue cover found for the playing track, by its id. */
-    private val betterCover = MutableStateFlow<Pair<String, String>?>(null)
+    /** A sharper catalogue cover found for the playing track, by its id and title. */
+    private val betterCover = MutableStateFlow<Triple<String, String, String>?>(null)
     /** The fuller artist credit the catalogue bills for the playing track, by its id. */
     private val fullerArtist = MutableStateFlow<Pair<String, String>?>(null)
     /**
@@ -55,7 +55,7 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
     val currentSong = combine(player.currentSong, betterCover, fullerArtist, remote) { song, better, fuller, far ->
         far?.state?.let { s -> s.track?.toSong() ?: Song("", com.wave.i18n.Tr.t("Something of its own"), "", null) }
             ?: song?.copy(
-                thumbnailUrl = artwork.choose(song, better?.takeIf { it.first == song.videoId }?.second),
+                thumbnailUrl = artwork.choose(song, better?.takeIf { it.first == song.videoId && it.second == song.title }?.third),
                 artist = fuller?.takeIf { it.first == song.videoId }?.second ?: song.artist,
             ) ?: run { artwork.clear(); null }
     }.stateIn(viewModelScope, kotlinx.coroutines.flow.SharingStarted.Eagerly, null)
@@ -181,7 +181,10 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
             // Reading the cookie starts the WebView engine: off the main thread, and not at app start.
             com.wave.ui.spotify.SpotifyConnection.refresh()
             com.wave.ui.spotify.SpotifyConnection.syncPlaylists()
-            player.currentSong.distinctUntilChangedBy { it?.videoId }.collectLatest { song ->
+            player.currentSong.distinctUntilChangedBy { it?.let { s -> Triple(s.videoId, s.title, s.artist) } }.collectLatest { song ->
+                betterCover.value = null
+                motionFound.value = null
+                canvasFound.value = null
                 if (song == null || !com.wave.data.covers.AlbumCovers.wants(song)) return@collectLatest
                 val ui = AppSettings.ui.value
                 // Clips are only fetched where they may play: motion allowed, and off mobile data when asked.
@@ -191,7 +194,9 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
                 // A sharper cover found for this song before: straight away once it's shown to load,
                 // rather than after waiting for the song's length.
                 if (ui.albumCovers) com.wave.data.covers.AlbumCovers.cached(song)?.let {
-                    if (warmArtwork(it) && player.currentSong.value?.videoId == song.videoId) betterCover.value = song.videoId to it
+                    if (warmArtwork(it) && player.currentSong.value?.videoId == song.videoId) {
+                        betterCover.value = Triple(song.videoId, song.title, it)
+                    }
                 }
                 // Apple, Deezer and Spotify are matched on the exact length, so wait for the player's.
                 val duration = withTimeoutOrNull(20_000) {
@@ -202,10 +207,10 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
                 // looked up when it comes back, and not at all for songs heard only meanwhile.
                 com.wave.playback.AppOnScreen.awaitShown()
                 kotlinx.coroutines.coroutineScope {
-                    if (ui.albumCovers && betterCover.value?.first != song.videoId) launch {
+                    if (ui.albumCovers && betterCover.value?.let { it.first == song.videoId && it.second == song.title } != true) launch {
                         com.wave.data.covers.AlbumCovers.coverFor(song, duration)?.let {
                             // Keep the visible cover until its replacement is decoded and cached.
-                            if (warmArtwork(it)) betterCover.value = song.videoId to it
+                            if (warmArtwork(it)) betterCover.value = Triple(song.videoId, song.title, it)
                         }
                     }
                     if (motion && duration > 0) launch {

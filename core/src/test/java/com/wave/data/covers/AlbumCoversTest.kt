@@ -74,4 +74,22 @@ class AlbumCoversTest {
     fun aDeezerQuotaErrorIsNoAnswerRatherThanNoCover() {
         AlbumCovers.deezerCover(Json.parseToJsonElement("""{"error":{"code":4,"message":"Quota limit exceeded"}}""").jsonObject, "t", "a", null, 1_000)
     }
+
+    @Test
+    fun deezerSkipsCompilationsAndPrefersAuthenticSingleCover() {
+        val compilationRow = """{"title":"Naach Meri Rani","title_short":"Naach Meri Rani","duration":212,"artist":{"name":"Guru Randhawa"},"album":{"title":"Ye Diwali Bollywood Wali","record_type":"compile","cover_xl":"https://cdn-images.dzcdn.net/images/cover/diwali/1000x1000-000000-80-0-0.jpg"}}"""
+        val singleRow = """{"title":"Naach Meri Rani","title_short":"Naach Meri Rani","duration":212,"artist":{"name":"Guru Randhawa"},"album":{"title":"Naach Meri Rani","record_type":"single","cover_xl":"https://cdn-images.dzcdn.net/images/cover/naach/1000x1000-000000-80-0-0.jpg"}}"""
+        val response = deezer("$compilationRow,$singleRow")
+        assertEquals(
+            "https://cdn-images.dzcdn.net/images/cover/naach/1000x1000-000000-80-0-0.jpg",
+            AlbumCovers.deezerCover(response, "Naach Meri Rani", "Guru Randhawa", null, 212_000),
+        )
+        // Even if Search tagged a compilation album, compilation releases never override the cover.
+        assertEquals(
+            "https://cdn-images.dzcdn.net/images/cover/naach/1000x1000-000000-80-0-0.jpg",
+            AlbumCovers.deezerCover(deezer(compilationRow + "," + singleRow), "Naach Meri Rani", "Guru Randhawa", "Ye Diwali Bollywood Wali", 212_000),
+        )
+        // If only a compilation matches when no real album was requested, return null rather than showing the wrong cover.
+        assertEquals(null, AlbumCovers.deezerCover(deezer(compilationRow), "Naach Meri Rani", "Guru Randhawa", null, 212_000))
+    }
 }

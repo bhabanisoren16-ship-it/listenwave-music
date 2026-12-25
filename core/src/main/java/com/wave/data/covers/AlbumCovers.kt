@@ -73,7 +73,8 @@ object AlbumCovers {
         // hide Apple's and Deezer's); every answer is looked up again.
         File(context.filesDir, "album-covers.json").delete()
         File(context.filesDir, "album-covers-v2.json").delete()
-        val f = File(context.filesDir, "album-covers-v3.json")
+        File(context.filesDir, "album-covers-v3.json").delete()
+        val f = File(context.filesDir, "album-covers-v4.json")
         file = f
         scope.launch {
             runCatching { json.decodeFromString(MapSerializer(String.serializer(), String.serializer()), f.readText()) }
@@ -88,9 +89,19 @@ object AlbumCovers {
      */
     fun wants(song: Song): Boolean = !com.wave.data.radio.Radio.isRadio(song.videoId)
 
+    /** Compilation, festival, or multi-artist hits album names that hide a song's own artwork. */
+    private val COMPILATION_ALBUM = Regex(
+        """\b(?:compilation|various\s+artists?|greatest\s+hits|best\s+of|super\s*hits|mega\s*hits|all[- ]time\s+hits|evergreen\s+hits|golden\s+hits|platinum\s+hits|blockbuster\s+hits|retro\s+hits|party\s+hits|dance\s+hits|workout\s+hits|wedding\s+hits|club\s+hits|monsoon\s+hits|summer\s+hits|top\s+\d+|non[- ]?stop|jukebox|mashup|megamix|dj\s+mix|anthology|essentials|definitive\s+collection|complete\s+collection|ye\s+diwali|diwali|holi\s+hits|navratri|garba|new\s+year(?:'?s)?\s+(?:hits|party|mix)|bollywood\s+(?:wali|hits|party|dance))\b""",
+        RegexOption.IGNORE_CASE,
+    )
+
+    internal fun isCompilationAlbum(title: String?): Boolean =
+        !title.isNullOrBlank() && COMPILATION_ALBUM.containsMatchIn(title)
+
     private fun keyOf(song: Song): String {
         val cleaned = TrackNameCleaner.clean(song.title, song.artist)
-        return listOf(primaryArtist(cleaned.artist), cleaned.title, song.albumName.orEmpty()).joinToString("|") { it.lowercase(Locale.ROOT) }
+        val album = song.albumName?.takeUnless(::isCompilationAlbum).orEmpty()
+        return listOf(primaryArtist(cleaned.artist), cleaned.title, album).joinToString("|") { it.lowercase(Locale.ROOT) }
     }
 
     /** Whether [song] was looked up and every catalogue answered (a cover or a firm "none"). */
@@ -119,13 +130,15 @@ object AlbumCovers {
         cache[key]?.let { return it.ifEmpty { null } }
         val cleaned = TrackNameCleaner.clean(song.title, song.artist)
         val artist = primaryArtist(cleaned.artist)
+        val lookupAlbum = song.albumName?.takeUnless(::isCompilationAlbum)
+        val lookupSong = if (lookupAlbum == song.albumName) song else song.copy(albumName = lookupAlbum)
         var unreachable = false
         suspend fun ask(source: String, block: suspend () -> String?): String? = runCatching { block() }
             .onFailure { unreachable = true; Log.w(TAG, "$source lookup failed for $key", it) }
             .getOrNull()
-        val found = (if (durationMs > 0) ask("Apple") { apple(song, durationMs) } else null)
-            ?: (if (durationMs > 0) ask("Deezer") { deezer(cleaned.title, artist, song.albumName, durationMs) } else null)
-            ?: ask("MusicBrainz") { lookup(cleaned.title, artist, song.albumName, durationMs) }
+        val found = (if (durationMs > 0) ask("Apple") { apple(lookupSong, durationMs) } else null)
+            ?: (if (durationMs > 0) ask("Deezer") { deezer(cleaned.title, artist, lookupAlbum, durationMs) } else null)
+            ?: ask("MusicBrainz") { lookup(cleaned.title, artist, lookupAlbum, durationMs) }
         // A source that couldn't be reached isn't a "no": only a full set of answers is kept as "none".
         if (found == null && (unreachable || durationMs <= 0)) return null
         cache[key] = found ?: NONE
@@ -154,17 +167,39 @@ object AlbumCovers {
         // Over quota Deezer answers 200 with an error object: no answer, not a "no".
         if (response["error"] != null) throw java.io.IOException("Deezer: ${response["error"]}")
         val wanted = normalize(artist)
+        val wantTitle = normalize(TrackNameCleaner.clean(title, artist).title)
+        val cleanAlbum = album?.takeUnless(::isCompilationAlbum)?.takeIf { it.isNotBlank() }
         val matches = response["data"].array().map { it.obj() }.filter { row ->
             val name = row["title_short"].string() ?: row["title"].string() ?: return@filter false
             val credited = row["artist"].obj()["name"].string()?.let(::normalize) ?: return@filter false
             val seconds = (row["duration"] as? JsonPrimitive)?.intOrNull ?: return@filter false
-            normalize(TrackNameCleaner.clean(name, artist).title) == normalize(title) &&
+            val rowAlbum = row["album"].obj()
+            val albumTitle = rowAlbum["title"].string().orEmpty()
+            val recordType = rowAlbum["record_type"].string()?.lowercase(Locale.ROOT)
+            val explicitlyAsked = cleanAlbum != null && normalize(albumTitle) == normalize(cleanAlbum)
+            if (!explicitlyAsked && (isCompilationAlbum(albumTitle) || recordType == "compile" || recordType == "compilation")) {
+                return@filter false
+            }
+            normalize(TrackNameCleaner.clean(name, artist).title) == wantTitle &&
                 (credited == wanted || credited.contains(wanted) || wanted.contains(credited)) &&
                 kotlin.math.abs(seconds * 1000L - durationMs) <= 3_000
         }
-        val sameAlbum = album?.takeIf { it.isNotBlank() }?.let { a -> matches.filter { normalize(it["album"].obj()["title"].string().orEmpty()) == normalize(a) } }
-        // With an album named, only that album's sleeve; without one, the top match's.
-        val pick = (if (album.isNullOrBlank()) matches else sameAlbum.orEmpty()).firstOrNull() ?: return null
+        val pool = if (cleanAlbum == null) {
+            // Prefer the song's own single/self-titled release before generic albums.
+            matches.sortedWith(compareBy { row ->
+                val rowAlbum = row["album"].obj()
+                val albumTitle = normalize(rowAlbum["title"].string().orEmpty())
+                val recordType = rowAlbum["record_type"].string()?.lowercase(Locale.ROOT)
+                when {
+                    recordType == "single" || albumTitle == wantTitle -> 0
+                    recordType == "ep" || recordType == "album" -> 1
+                    else -> 2
+                }
+            })
+        } else {
+            matches.filter { normalize(it["album"].obj()["title"].string().orEmpty()) == normalize(cleanAlbum) }
+        }
+        val pick = pool.firstOrNull() ?: return null
         return pick["album"].obj()["cover_xl"].string()?.takeIf { it.startsWith("https://") }
     }
 

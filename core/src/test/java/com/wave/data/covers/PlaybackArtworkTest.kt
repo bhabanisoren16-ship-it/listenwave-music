@@ -52,4 +52,10 @@ class PlaybackArtworkTest {
         assertEquals("file:/saved-cover.jpg", art.choose(Song("one", "One", "Artist", null)))
         assertEquals("https://images.test/two", art.choose(Song("two", "Two", "Artist", "https://images.test/two")))
     }
+
+    @Test fun updatedSongTitleRefreshesArtworkEvenOnSameVideoId() {
+        val art = PlaybackArtwork { null }
+        assertEquals("https://images.test/temp", art.choose(Song("id1", "Shared song", "Artist", "https://images.test/temp")))
+        assertEquals("https://images.test/real", art.choose(Song("id1", "Naach Meri Rani", "Guru Randhawa", "https://images.test/real")))
+    }
 }

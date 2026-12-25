@@ -98,6 +98,8 @@ object AppleTrackMetadataRepository {
     internal fun candidates(response: JsonObject, song: Song, durationMs: Long): List<Candidate> {
         if (durationMs <= 0 || song.title.isBlank() || song.artist.isBlank()) return emptyList()
         val wantedArtists = artists(song.artist)
+        val wantedTitle = normalTitle(song.title)
+        val explicitAlbum = song.albumName?.takeIf { it.isNotBlank() && !com.wave.data.covers.AlbumCovers.isCompilationAlbum(it) }
         return (response["results"] as? JsonArray).orEmpty().mapNotNull { item ->
             val row = item as? JsonObject ?: return@mapNotNull null
             if (row.text("kind") != "song") return@mapNotNull null
@@ -105,9 +107,15 @@ object AppleTrackMetadataRepository {
             val artist = row.text("artistName") ?: return@mapNotNull null
             val album = row.text("collectionName") ?: return@mapNotNull null
             val duration = (row["trackTimeMillis"] as? JsonPrimitive)?.longOrNull ?: return@mapNotNull null
-            if (normal(title) != normal(song.title) || duration <= 0 || kotlin.math.abs(duration - durationMs) > 3_000) return@mapNotNull null
-            if (wantedArtists.isEmpty() || !artists(artist).containsAll(wantedArtists)) return@mapNotNull null
-            song.albumName?.takeIf { it.isNotBlank() }?.let { if (normalAlbum(album) != normalAlbum(it)) return@mapNotNull null }
+            if (normalTitle(title) != wantedTitle || duration <= 0 || kotlin.math.abs(duration - durationMs) > 3_000) return@mapNotNull null
+            val rowArtists = artists(artist) + featuredArtists(title)
+            if (wantedArtists.isEmpty() || !rowArtists.containsAll(wantedArtists)) return@mapNotNull null
+            if (explicitAlbum == null) {
+                val colArtist = row.text("collectionArtistName")?.let(::normal)
+                if (colArtist == "variousartists" || com.wave.data.covers.AlbumCovers.isCompilationAlbum(album)) return@mapNotNull null
+            } else if (normalAlbum(album) != normalAlbum(explicitAlbum)) {
+                return@mapNotNull null
+            }
             val id = (row["trackId"] as? JsonPrimitive)?.longOrNull?.takeIf { it > 0 } ?: return@mapNotNull null
             val url = row.text("trackViewUrl")?.toHttpUrlOrNull()?.takeIf {
                 it.isHttps && it.host in setOf("music.apple.com", "itunes.apple.com") && it.username.isEmpty() && it.password.isEmpty()
@@ -126,7 +134,13 @@ object AppleTrackMetadataRepository {
 
     private fun JsonObject.text(key: String) = (get(key) as? JsonPrimitive)?.contentOrNull
     private fun JsonObject.positiveInt(key: String) = (get(key) as? JsonPrimitive)?.intOrNull?.takeIf { it > 0 }
-    private fun artists(value: String) = value.split(Regex("[,;&]|\\s+(?:feat\\.|ft\\.)\\s+", RegexOption.IGNORE_CASE)).map(::normal).filter(String::isNotEmpty).toSet()
+    private fun artists(value: String) = value.split(Regex("[,;&]|\\s+(?:feat\\.|ft\\.|with)\\s+", RegexOption.IGNORE_CASE)).map(::normal).filter(String::isNotEmpty).toSet()
+    private fun featuredArtists(title: String): Set<String> {
+        val m = FEAT_IN_TITLE.find(title) ?: return emptySet()
+        return artists(m.groupValues[1])
+    }
+    private fun normalTitle(value: String) = normal(FEAT_IN_TITLE.replace(value, ""))
     private fun normalAlbum(value: String) = normal(value.replace(Regex("(?:\\s*(?:\\(Original (?:Motion Picture )?Soundtrack\\)|- (?:Single|EP)))+$", RegexOption.IGNORE_CASE), ""))
     private fun normal(value: String) = Normalizer.normalize(value, Normalizer.Form.NFKC).lowercase(Locale.ROOT).replace(Regex("[^\\p{L}\\p{N}]"), "")
+    private val FEAT_IN_TITLE = Regex("""\s*[(\[]\s*(?:feat\.?|ft\.?|featuring|with)\s+([^)\]]+)[)\]]""", RegexOption.IGNORE_CASE)
 }

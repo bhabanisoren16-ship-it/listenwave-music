@@ -60,4 +60,14 @@ class AppleTrackMetadataTest {
         val noAlbum = song.copy(albumName = null)
         assertNull(AppleTrackMetadataRepository.selectRelease(Json.parseToJsonElement("""{"results":[$withArt,$other]}""").jsonObject, noAlbum, 253000))
     }
+
+    @Test fun matchesFeaturedArtistInTitleAndRejectsCompilationArtwork() {
+        val singleRow = """{"kind":"song","trackId":501,"trackName":"Naach Meri Rani (feat. Nikhita Gandhi)","artistName":"Guru Randhawa","collectionName":"Naach Meri Rani - Single","collectionId":500,"trackTimeMillis":212000,"artworkUrl100":"https://is1-ssl.mzstatic.com/image/thumb/naach/100x100bb.jpg","trackViewUrl":"https://music.apple.com/in/album/naach-meri-rani/500?i=501"}"""
+        val compilationRow = """{"kind":"song","trackId":502,"trackName":"Naach Meri Rani (feat. Nikhita Gandhi)","artistName":"Guru Randhawa","collectionArtistName":"Various Artists","collectionName":"Ye Diwali Bollywood Wali","collectionId":599,"trackTimeMillis":212000,"artworkUrl100":"https://is1-ssl.mzstatic.com/image/thumb/diwali/100x100bb.jpg","trackViewUrl":"https://music.apple.com/in/album/ye-diwali/599?i=502"}"""
+        val response = Json.parseToJsonElement("""{"results":[$compilationRow,$singleRow]}""").jsonObject
+        val query = Song("vid", "Naach Meri Rani", "Guru Randhawa, Nikhita Gandhi", null, albumName = "Ye Diwali Bollywood Wali")
+        val picked = AppleTrackMetadataRepository.selectRelease(response, query, 212_000, "IN")!!
+        assertEquals("Naach Meri Rani - Single", picked.album)
+        assertEquals("https://is1-ssl.mzstatic.com/image/thumb/naach/100x100bb.jpg", picked.artworkUrl)
+    }
 }

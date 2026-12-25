@@ -16,11 +16,13 @@ class PlaybackArtwork(
     private val preferred: (Song) -> String? = { song -> Downloads.artFor(song.videoId)?.toURI()?.toString() },
 ) {
     private var id: String? = null
+    private var title: String? = null
     private var url: String? = null
     private var upgraded = false
     fun choose(song: Song, better: String? = null): String? {
-        if (id != song.videoId || url == null) {
+        if (id != song.videoId || (title != null && title != song.title) || url == null) {
             id = song.videoId
+            title = song.title
             upgraded = false
             url = (preferred(song) ?: song.thumbnailUrl).artworkAt(PLAYER_ART_PX)
         }
@@ -31,5 +33,5 @@ class PlaybackArtwork(
         }
         return url
     }
-    fun clear() { id = null; url = null; upgraded = false }
+    fun clear() { id = null; title = null; url = null; upgraded = false }
 }

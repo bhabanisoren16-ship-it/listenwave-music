@@ -55,6 +55,10 @@ object WhatsNew {
 
     /** Newest first. Add the coming version's notes at the top when releasing. */
     val NOTES: List<Pair<String, List<Note>>> = listOf(
+        "1.2.16" to listOf(
+            Note(AppIcons.Image, "Song artwork matched to each track", "Filters out festival and generic compilation covers on Apple, Deezer, and Search so every song displays its own authentic cover art."),
+            Note(AppIcons.PictureInPicture, "Synced player & Dynamic Island art", "Updates Lock Screen, Notification, Dynamic Island, and player artwork together whenever a track title or verified cover resolves."),
+        ),
         "1.2.15" to listOf(
             Note(AppIcons.Notifications, "Rich update notifications", "Update alerts now summarize what changed and open straight to the in-app update screen, with automatic post-update confirmation once installed."),
             Note(AppIcons.NewReleases, "Latest changes shown on every update", "Preserves release notes from each installed update and triggers What's New automatically whenever a new app build is installed."),
