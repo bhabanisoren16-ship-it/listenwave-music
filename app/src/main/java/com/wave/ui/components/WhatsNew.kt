@@ -55,6 +55,9 @@ object WhatsNew {
 
     /** Newest first. Add the coming version's notes at the top when releasing. */
     val NOTES: List<Pair<String, List<Note>>> = listOf(
+        "1.2.17" to listOf(
+            Note(AppIcons.PictureInPicture, "System Dynamic Island & Live Pill audit fixes", "Removed remaining fake overlay files, fixed iOS Now Playing playbackRate/artwork sync & remote command deduplication, and wired Android Media3 DefaultMediaNotificationProvider, player commands, content:// artwork, and Android 13+ notification permissions."),
+        ),
         "1.2.16" to listOf(
             Note(AppIcons.Image, "Song artwork matched to each track", "Filters out festival and generic compilation covers on Apple, Deezer, and Search so every song displays its own authentic cover art."),
             Note(AppIcons.PictureInPicture, "Synced player & Dynamic Island art", "Updates Lock Screen, Notification, Dynamic Island, and player artwork together whenever a track title or verified cover resolves."),

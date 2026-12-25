@@ -38,6 +38,9 @@ import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 
 class MainActivity : ComponentActivity(), PipHost {
+    private val requestNotificationPermission =
+        registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { _ -> }
+
     override fun attachBaseContext(newBase: android.content.Context) {
         super.attachBaseContext(com.wave.ui.theme.AppLanguages.wrap(newBase))
     }
@@ -158,6 +161,17 @@ class MainActivity : ComponentActivity(), PipHost {
         // Opened afresh, not turned or restored: counts toward the tips that wait for a later launch.
         if (savedInstanceState == null) com.wave.data.tips.Tips.opened()
         if (savedInstanceState == null) receive(intent)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            val granted = androidx.core.content.ContextCompat.checkSelfPermission(
+                this,
+                android.Manifest.permission.POST_NOTIFICATIONS,
+            ) == android.content.pm.PackageManager.PERMISSION_GRANTED
+            val prefs = getSharedPreferences("app_permissions", MODE_PRIVATE)
+            if (!granted && !prefs.getBoolean("asked_notifications", false)) {
+                prefs.edit().putBoolean("asked_notifications", true).apply()
+                requestNotificationPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+            }
+        }
         // An older Android or a phone short of memory: Lite mode, once, before the first frame.
         if (!AppSettings.ui.value.liteChecked) {
             val memory = getSystemService(android.app.ActivityManager::class.java)

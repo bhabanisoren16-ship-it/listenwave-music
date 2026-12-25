@@ -73,6 +73,14 @@ class ArtworkProvider : ContentProvider() {
 
     private companion object {
         const val TAG = "ArtworkProvider"
-        val ALLOWED_HOSTS = listOf("googleusercontent.com", "ytimg.com", "ggpht.com")
+        val ALLOWED_HOSTS = listOf(
+            "googleusercontent.com",
+            "ytimg.com",
+            "ggpht.com",
+            "mzstatic.com",
+            "dzcdn.net",
+            "coverartarchive.org",
+            "archive.org",
+        )
     }
 }

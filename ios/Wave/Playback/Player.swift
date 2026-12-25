@@ -95,6 +95,8 @@ final class Player: ObservableObject {
     private var triedSources: Set<String> = []
     private var failObserver: NSObjectProtocol?
     private var artworkFor: String?
+    private var loadingArtworkFor: String?
+    private var observersRegistered = false
     private var unshuffled: [Song]?
     private var cancellables = Set<AnyCancellable>()
     /** The song's loudness level, and the sleep timer's fade on top of it. */
@@ -119,7 +121,7 @@ final class Player: ObservableObject {
             guard let self else { return }
             // Only the time the music is actually playing counts as listening.
             if status == .playing { if self.listenSince == nil { self.listenSince = Date() } } else { self.pauseListen() }
-            self.isPlaying = status == .playing || (status == .waitingToPlayAtSpecifiedRate && self.player.rate > 0)
+            self.isPlaying = status == .playing
             self.isBuffering = status == .waitingToPlayAtSpecifiedRate
             self.updateNowPlaying()
         }.store(in: &cancellables)
@@ -215,10 +217,12 @@ final class Player: ObservableObject {
     func play() {
         // A timer that ran out while paused doesn't stop the music the moment it starts again.
         if let sleepAt, sleepAt.timeIntervalSinceNow <= 0 { sleep(inMinutes: nil) }
+        try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .default, policy: .longFormAudio, options: [])
         try? AVAudioSession.sharedInstance().setActive(true)
         if player.currentItem == nil || error != nil {
             retry()
         } else {
+            isPlaying = true
             player.play()
             updateNowPlaying()
         }
@@ -230,6 +234,8 @@ final class Player: ObservableObject {
 
     func pause() {
         player.pause()
+        isPlaying = false
+        isBuffering = false
         updateNowPlaying()
     }
 
@@ -600,8 +606,11 @@ final class Player: ObservableObject {
 
     private func configureSession() {
         let session = AVAudioSession.sharedInstance()
-        try? session.setCategory(.playback, mode: .default, policy: .longFormAudio)
+        // Never use .mixWithOthers so iOS hands the app primary Now Playing Dynamic Island ownership.
+        try? session.setCategory(.playback, mode: .default, policy: .longFormAudio, options: [])
         try? session.setActive(true)
+        guard !observersRegistered else { return }
+        observersRegistered = true
         NotificationCenter.default.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: .main) { [weak self] note in
             guard let raw = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt,
                   let type = AVAudioSession.InterruptionType(rawValue: raw) else { return }
@@ -625,7 +634,7 @@ final class Player: ObservableObject {
         NotificationCenter.default.addObserver(forName: AVAudioSession.mediaServicesWereResetNotification, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated {
                 let s = AVAudioSession.sharedInstance()
-                try? s.setCategory(.playback, mode: .default, policy: .longFormAudio)
+                try? s.setCategory(.playback, mode: .default, policy: .longFormAudio, options: [])
                 try? s.setActive(true)
                 self?.updateNowPlaying()
             }
@@ -635,6 +644,14 @@ final class Player: ObservableObject {
     private func configureRemoteCommands() {
         UIApplication.shared.beginReceivingRemoteControlEvents()
         let c = MPRemoteCommandCenter.shared()
+        for cmd in [
+            c.playCommand, c.pauseCommand, c.togglePlayPauseCommand,
+            c.nextTrackCommand, c.previousTrackCommand,
+            c.changePlaybackPositionCommand, c.likeCommand,
+            c.changeShuffleModeCommand, c.changeRepeatModeCommand,
+        ] as [MPRemoteCommand] {
+            cmd.removeTarget(nil)
+        }
         c.playCommand.addTarget { [weak self] _ in MainActor.assumeIsolated { self?.play() }; return .success }
         c.pauseCommand.addTarget { [weak self] _ in MainActor.assumeIsolated { self?.pause() }; return .success }
         c.togglePlayPauseCommand.addTarget { [weak self] _ in MainActor.assumeIsolated { self?.toggle() }; return .success }
@@ -677,6 +694,8 @@ final class Player: ObservableObject {
         // Keep music transport controls (Prev / Play-Pause / Next) instead of interval jumps in Dynamic Island.
         c.skipForwardCommand.isEnabled = false
         c.skipBackwardCommand.isEnabled = false
+        c.seekForwardCommand.isEnabled = false
+        c.seekBackwardCommand.isEnabled = false
         updateRemoteCommandStates()
     }
 
@@ -706,18 +725,23 @@ final class Player: ObservableObject {
         updateRemoteCommandStates()
         let center = MPNowPlayingInfoCenter.default()
         guard let song = current else {
+            artworkFor = nil
+            loadingArtworkFor = nil
             center.nowPlayingInfo = nil
             center.playbackState = .stopped
             return
         }
+        let itemSeconds = player.currentItem != nil ? player.currentTime().seconds : position
+        let liveElapsed = itemSeconds.isFinite && itemSeconds >= 0 ? itemSeconds : position
+        let activelyPlaying = isPlaying && player.timeControlStatus == .playing
         center.playbackState = isPlaying ? .playing : .paused
         var info: [String: Any] = [
             MPMediaItemPropertyMediaType: MPMediaType.music.rawValue,
             MPMediaItemPropertyTitle: song.title,
             MPMediaItemPropertyArtist: song.artist,
             MPMediaItemPropertyPlaybackDuration: duration,
-            MPNowPlayingInfoPropertyElapsedPlaybackTime: position,
-            MPNowPlayingInfoPropertyPlaybackRate: isPlaying ? Double(speed) : 0.0,
+            MPNowPlayingInfoPropertyElapsedPlaybackTime: liveElapsed,
+            MPNowPlayingInfoPropertyPlaybackRate: activelyPlaying ? Double(speed) : 0.0,
             MPNowPlayingInfoPropertyDefaultPlaybackRate: Double(speed),
             MPNowPlayingInfoPropertyIsLiveStream: false,
         ]
@@ -725,12 +749,18 @@ final class Player: ObservableObject {
         let existing = center.nowPlayingInfo
         if artworkFor == song.videoId, let art = existing?[MPMediaItemPropertyArtwork] { info[MPMediaItemPropertyArtwork] = art }
         center.nowPlayingInfo = info
-        if artworkFor != song.videoId, let url = song.thumbnailUrl.artworkAt(Art.player) {
-            artworkFor = song.videoId
-            Task {
+        if artworkFor != song.videoId, loadingArtworkFor != song.videoId, let url = song.thumbnailUrl.artworkAt(Art.player) {
+            loadingArtworkFor = song.videoId
+            Task { [songId = song.videoId] in
+                defer {
+                    Task { @MainActor in
+                        if self.loadingArtworkFor == songId { self.loadingArtworkFor = nil }
+                    }
+                }
                 guard let (data, _) = try? await URLSession.shared.data(from: url), let image = UIImage(data: data) else { return }
                 await MainActor.run {
-                    guard self.current?.videoId == song.videoId else { return }
+                    guard self.current?.videoId == songId else { return }
+                    self.artworkFor = songId
                     var now = center.nowPlayingInfo ?? info
                     now[MPMediaItemPropertyArtwork] = MPMediaItemArtwork(boundsSize: image.size) { _ in image }
                     center.nowPlayingInfo = now

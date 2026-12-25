@@ -197,20 +197,35 @@ internal fun MediaItem.withTrackArtistCredit(credit: Song): MediaItem {
 }
 
 /** Update the session's artwork URI to match the track's resolved cover without touching playback state. */
-internal fun MediaItem.withResolvedArtwork(videoId: String, title: String, coverUrl: String): MediaItem {
+internal fun MediaItem.withResolvedArtwork(
+    videoId: String,
+    title: String,
+    coverUrl: String?,
+    packageName: String? = null,
+    artworkBytes: ByteArray? = null,
+): MediaItem {
     if (mediaId != videoId || mediaMetadata.title?.toString() != title) return this
-    if (Downloads.artFor(videoId) != null) return this
-    val notificationUri = coverUrl.artworkAt(NOTIFICATION_ART_PX) ?: return this
-    if (mediaMetadata.artworkUri?.toString() == notificationUri) return this
-    val extras = Bundle(mediaMetadata.extras ?: Bundle()).apply {
-        putString(EXTRA_THUMB, coverUrl)
+    val downloaded = Downloads.artFor(videoId)
+    val nextUri = when {
+        downloaded != null && !packageName.isNullOrBlank() ->
+            Uri.parse("content://$packageName.artwork/download/${Uri.encode(videoId)}")
+        !coverUrl.isNullOrBlank() -> coverUrl.artworkAt(NOTIFICATION_ART_PX)?.let(Uri::parse)
+        else -> null
     }
-    return buildUpon().setMediaMetadata(
-        mediaMetadata.buildUpon()
-            .setArtworkUri(Uri.parse(notificationUri))
-            .setExtras(extras)
-            .build(),
-    ).build()
+    val uriChanged = nextUri != null && mediaMetadata.artworkUri != nextUri
+    val bytesChanged = artworkBytes != null && !artworkBytes.contentEquals(mediaMetadata.artworkData)
+    if (!uriChanged && !bytesChanged) return this
+    val extras = Bundle(mediaMetadata.extras ?: Bundle()).apply {
+        coverUrl?.takeIf { it.isNotBlank() }?.let { putString(EXTRA_THUMB, it) }
+    }
+    val meta = mediaMetadata.buildUpon()
+        .apply {
+            if (nextUri != null) setArtworkUri(nextUri)
+            if (artworkBytes != null) setArtworkData(artworkBytes, MediaMetadata.PICTURE_TYPE_FRONT_COVER)
+        }
+        .setExtras(extras)
+        .build()
+    return buildUpon().setMediaMetadata(meta).build()
 }
 
 /** This entry marked as the [position]th song of the list it was queued from. */

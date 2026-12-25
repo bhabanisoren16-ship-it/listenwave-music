@@ -308,7 +308,11 @@ class PlaybackService : MediaLibraryService() {
         com.wave.data.AppInUse.started.value = true
         super.onCreate()
         val context: Context = this
-        PlaybackHooks.notificationProvider?.invoke(context)?.let { setMediaNotificationProvider(it) }
+        val provider = PlaybackHooks.notificationProvider?.invoke(context)
+            ?: androidx.media3.session.DefaultMediaNotificationProvider.Builder(context).build().apply {
+                setSmallIcon(com.wave.core.R.drawable.ic_stat_wave)
+            }
+        setMediaNotificationProvider(provider)
         // The app died last time while the phone's DAC or jack was being opened exclusively
         // (a crash in AAudio can't be caught): that output goes back to Android's own, so the
         // app doesn't close again each time music starts.
@@ -1179,6 +1183,7 @@ class PlaybackService : MediaLibraryService() {
                 .build()
             return MediaSession.ConnectionResult.AcceptedResultBuilder(session)
                 .setAvailableSessionCommands(commands)
+                .setAvailablePlayerCommands(MediaSession.ConnectionResult.DEFAULT_PLAYER_COMMANDS)
                 .setMediaButtonPreferences(remoteButtons(remotePlayer?.device))
                 .build()
         }
@@ -1395,7 +1400,7 @@ class PlaybackService : MediaLibraryService() {
             return SessionError.INFO_CANCELLED
         }
 
-        /** Every controller (notification, Android Auto, Bluetooth) also gets Like, Repeat, and Shuffle. */
+        /** Every controller (notification, Android Auto, Bluetooth) gets full playback/seek plus Like, Repeat, and Shuffle. */
         override fun onConnect(session: MediaSession, controller: MediaSession.ControllerInfo): MediaSession.ConnectionResult {
             val commands = MediaSession.ConnectionResult.DEFAULT_SESSION_AND_LIBRARY_COMMANDS.buildUpon()
                 .add(LIKE_COMMAND)
@@ -1404,6 +1409,7 @@ class PlaybackService : MediaLibraryService() {
                 .build()
             return MediaSession.ConnectionResult.AcceptedResultBuilder(session)
                 .setAvailableSessionCommands(commands)
+                .setAvailablePlayerCommands(MediaSession.ConnectionResult.DEFAULT_PLAYER_COMMANDS)
                 .setMediaButtonPreferences(mediaButtons())
                 .build()
         }
@@ -1663,6 +1669,7 @@ class PlaybackService : MediaLibraryService() {
             // A video picked to play as a video (a Home video card): onto its picture as it starts.
             PlaybackRequests.takeStartAsVideo(mediaItem?.mediaId)?.let { id -> scope.launch { switchVideo(id, true) } }
             refreshArtistCredit(mediaItem)
+            refreshCoverArt(mediaItem, mediaSession?.player?.duration ?: 0L)
             // The same song put onto its better stream: the swap that did it is
             // still running, waiting to bring the volume back up. A new upgrade
             // check here used to cancel it and leave every song after silent.
@@ -2098,21 +2105,37 @@ class PlaybackService : MediaLibraryService() {
     private val artistCredits = LinkedHashMap<String, com.wave.data.model.Song>()
     private var artistCreditJob: Pair<String, Job>? = null
     private var coverArtJob: Pair<String, Job>? = null
+    private var coverArtHadDuration = false
 
     /** Syncs the system media session's artwork (Dynamic Island, Lock Screen, Auto) with the song's matched cover. */
     private fun refreshCoverArt(item: MediaItem?, durationMs: Long) {
-        if (!AppSettings.ui.value.albumCovers) return
         val song = item?.toSong() ?: return
         val id = song.videoId
-        if (durationMs <= 0 || !com.wave.data.covers.AlbumCovers.wants(song)) return
-        if (coverArtJob?.let { it.first == id && it.second.isActive } == true) return
+        if (!com.wave.data.covers.AlbumCovers.wants(song)) return
+        val hasDuration = durationMs > 0
+        if (coverArtJob?.let { it.first == id && it.second.isActive } == true && (coverArtHadDuration || !hasDuration)) return
         coverArtJob?.second?.cancel()
+        coverArtHadDuration = hasDuration
         coverArtJob = id to scope.launch(Dispatchers.IO) {
-            val coverUrl = com.wave.data.covers.AlbumCovers.coverFor(song, durationMs) ?: return@launch
+            val localFile = Downloads.artFor(id)
+            val artworkBytes = localFile?.takeIf { it.isFile && it.length() in 1..200_000 }?.runCatching { readBytes() }?.getOrNull()
+            val coverUrl = if (localFile == null && AppSettings.ui.value.albumCovers) {
+                com.wave.data.covers.AlbumCovers.cached(song)
+                    ?: if (durationMs > 0) com.wave.data.covers.AlbumCovers.coverFor(song, durationMs) else null
+            } else {
+                null
+            }
+            if (localFile == null && coverUrl == null) return@launch
             scope.launch(Dispatchers.Main) {
                 val player = mediaSession?.player ?: return@launch
                 val current = player.currentMediaItem?.takeIf { it.mediaId == id } ?: return@launch
-                val updated = current.withResolvedArtwork(id, song.title, coverUrl)
+                val updated = current.withResolvedArtwork(
+                    videoId = id,
+                    title = song.title,
+                    coverUrl = coverUrl,
+                    packageName = packageName,
+                    artworkBytes = artworkBytes,
+                )
                 if (updated !== current) player.replaceMediaItem(player.currentMediaItemIndex, updated)
             }
         }
