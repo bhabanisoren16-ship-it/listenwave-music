@@ -10,9 +10,6 @@ struct RootView: View {
     var body: some View {
         tabs
             .modifier(MiniPlayerPlacement(showing: player.current != nil, zoom: zoom) { showPlayer = true })
-            .overlay(alignment: .top) {
-                DynamicIslandPopup(hidden: showPlayer) { showPlayer = true }
-            }
             .animation(.spring(response: 0.42, dampingFraction: 0.86), value: player.current != nil)
             .modifier(PlayerPresentation(isPresented: $showPlayer, zoom: zoom))
             .background(Theme.background.ignoresSafeArea())

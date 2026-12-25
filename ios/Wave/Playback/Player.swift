@@ -40,7 +40,10 @@ final class Player: ObservableObject {
     @Published private(set) var lyrics: Lyrics?
     @Published private(set) var lyricsLoading = false
     @Published var repeatMode: RepeatMode = RepeatMode(rawValue: UserDefaults.standard.string(forKey: "player.repeat") ?? "") ?? .off {
-        didSet { UserDefaults.standard.set(repeatMode.rawValue, forKey: "player.repeat") }
+        didSet {
+            UserDefaults.standard.set(repeatMode.rawValue, forKey: "player.repeat")
+            updateRemoteCommandStates()
+        }
     }
     /** How fast songs play, 0.5 to 2. */
     @Published var speed: Float = Player.savedSpeed {
@@ -154,6 +157,7 @@ final class Player: ObservableObject {
         play(reco.shuffle(songs, records: library.listens, liked: library.liked), source: source)
         unshuffled = songs
         shuffled = true
+        updateRemoteCommandStates()
     }
 
     func playNext(_ song: Song) {
@@ -203,6 +207,7 @@ final class Player: ObservableObject {
             index = 0
             shuffled = true
         }
+        updateRemoteCommandStates()
     }
 
     // MARK: Transport
@@ -598,19 +603,32 @@ final class Player: ObservableObject {
         try? session.setCategory(.playback, mode: .default, policy: .longFormAudio)
         try? session.setActive(true)
         NotificationCenter.default.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: .main) { [weak self] note in
-            guard let raw = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt, AVAudioSession.InterruptionType(rawValue: raw) == .ended,
-                  let opts = note.userInfo?[AVAudioSessionInterruptionOptionKey] as? UInt,
-                  AVAudioSession.InterruptionOptions(rawValue: opts).contains(.shouldResume) else { return }
-            MainActor.assumeIsolated {
-                try? AVAudioSession.sharedInstance().setActive(true)
-                self?.player.play()
+            guard let raw = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt,
+                  let type = AVAudioSession.InterruptionType(rawValue: raw) else { return }
+            switch type {
+            case .began:
+                MainActor.assumeIsolated { self?.pause() }
+            case .ended:
+                let opts = (note.userInfo?[AVAudioSessionInterruptionOptionKey] as? UInt).map(AVAudioSession.InterruptionOptions.init(rawValue:)) ?? []
+                guard opts.contains(.shouldResume) else { return }
+                MainActor.assumeIsolated { self?.play() }
+            @unknown default:
+                break
             }
         }
         // Headphones out: pause, as every music app does.
         NotificationCenter.default.addObserver(forName: AVAudioSession.routeChangeNotification, object: nil, queue: .main) { [weak self] note in
             guard let raw = note.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt,
                   AVAudioSession.RouteChangeReason(rawValue: raw) == .oldDeviceUnavailable else { return }
-            MainActor.assumeIsolated { self?.player.pause() }
+            MainActor.assumeIsolated { self?.pause() }
+        }
+        NotificationCenter.default.addObserver(forName: AVAudioSession.mediaServicesWereResetNotification, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated {
+                let s = AVAudioSession.sharedInstance()
+                try? s.setCategory(.playback, mode: .default, policy: .longFormAudio)
+                try? s.setActive(true)
+                self?.updateNowPlaying()
+            }
         }
     }
 
@@ -635,6 +653,27 @@ final class Player: ObservableObject {
             }
             return .success
         }
+        c.changeShuffleModeCommand.addTarget { [weak self] event in
+            guard let e = event as? MPChangeShuffleModeCommandEvent else { return .commandFailed }
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                let want = e.shuffleType != .off
+                if want != self.shuffled { self.toggleShuffle() }
+            }
+            return .success
+        }
+        c.changeRepeatModeCommand.addTarget { [weak self] event in
+            guard let e = event as? MPChangeRepeatModeCommandEvent else { return .commandFailed }
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                self.repeatMode = switch e.repeatType {
+                case .one: .one
+                case .all: .all
+                default: .off
+                }
+            }
+            return .success
+        }
         // Keep music transport controls (Prev / Play-Pause / Next) instead of interval jumps in Dynamic Island.
         c.skipForwardCommand.isEnabled = false
         c.skipBackwardCommand.isEnabled = false
@@ -653,6 +692,14 @@ final class Player: ObservableObject {
         c.changePlaybackPositionCommand.isEnabled = hasSong && duration > 0
         c.likeCommand.isEnabled = hasSong
         c.likeCommand.isActive = current.map { library.isLiked($0) } ?? false
+        c.changeShuffleModeCommand.isEnabled = hasSong
+        c.changeShuffleModeCommand.currentShuffleType = shuffled ? .items : .off
+        c.changeRepeatModeCommand.isEnabled = hasSong
+        c.changeRepeatModeCommand.currentRepeatType = switch repeatMode {
+        case .one: .one
+        case .all: .all
+        case .off: .off
+        }
     }
 
     private func updateNowPlaying() {

@@ -56,7 +56,7 @@ object WhatsNew {
     /** Newest first. Add the coming version's notes at the top when releasing. */
     val NOTES: List<Pair<String, List<Note>>> = listOf(
         "1.2.14" to listOf(
-            Note(AppIcons.PictureInPicture, "Album-image Dynamic Island", "When music plays, a compact capsule around the camera cutout shows your song's album art. Tap it anytime for Play/Pause, Previous, Next, Seek, and Like, or link it with Android's Dynamic Island over other apps."),
+            Note(AppIcons.PictureInPicture, "Native Dynamic Island & media controls", "Uses official iOS Now Playing and Android Media3 system capsules so Dynamic Island, Lock Screen, and OEM Live Pills render natively with Play/Pause, Next/Previous, Seek, Like, Repeat, and Shuffle."),
             Note(AppIcons.MusicNote, "Pure music, no video clutter", "Removed Music videos and Video sections from Home, Search, and Settings so Wave stays focused cleanly on songs, albums, and playlists."),
             Note(AppIcons.SystemUpdate, "Automatic update cleanup & latest UI", "Whenever Wave updates, old update notifications and cached installers clear automatically and the latest UI highlights appear right away."),
         ),

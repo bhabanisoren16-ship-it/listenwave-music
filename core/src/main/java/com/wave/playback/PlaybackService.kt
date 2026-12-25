@@ -1395,10 +1395,11 @@ class PlaybackService : MediaLibraryService() {
             return SessionError.INFO_CANCELLED
         }
 
-        /** Every controller (notification, Android Auto, Bluetooth) also gets Like and Shuffle. */
+        /** Every controller (notification, Android Auto, Bluetooth) also gets Like, Repeat, and Shuffle. */
         override fun onConnect(session: MediaSession, controller: MediaSession.ControllerInfo): MediaSession.ConnectionResult {
             val commands = MediaSession.ConnectionResult.DEFAULT_SESSION_AND_LIBRARY_COMMANDS.buildUpon()
                 .add(LIKE_COMMAND)
+                .add(REPEAT_COMMAND)
                 .add(SHUFFLE_COMMAND)
                 .build()
             return MediaSession.ConnectionResult.AcceptedResultBuilder(session)
@@ -1417,6 +1418,11 @@ class PlaybackService : MediaLibraryService() {
             when (customCommand.customAction) {
                 ACTION_LIKE -> player.currentMediaItem?.toSong()?.let { song ->
                     LibraryStore.setLiked(song, !LibraryStore.isLiked(song.videoId))
+                }
+                ACTION_REPEAT -> player.repeatMode = when (player.repeatMode) {
+                    Player.REPEAT_MODE_OFF -> Player.REPEAT_MODE_ALL
+                    Player.REPEAT_MODE_ALL -> Player.REPEAT_MODE_ONE
+                    else -> Player.REPEAT_MODE_OFF
                 }
                 ACTION_SHUFFLE -> player.shuffleModeEnabled = !player.shuffleModeEnabled
                 else -> return Futures.immediateFuture(SessionResult(SessionError.ERROR_NOT_SUPPORTED))
@@ -1525,8 +1531,24 @@ class PlaybackService : MediaLibraryService() {
     private fun mediaButtons(): List<CommandButton> {
         val player = mediaSession?.player
         val liked = player?.currentMediaItem?.mediaId?.let(LibraryStore::isLiked) == true
+        val repeat = player?.repeatMode ?: Player.REPEAT_MODE_OFF
         val shuffle = player?.shuffleModeEnabled == true
+        val repeatIcon = when (repeat) {
+            Player.REPEAT_MODE_ONE -> CommandButton.ICON_REPEAT_ONE
+            Player.REPEAT_MODE_ALL -> CommandButton.ICON_REPEAT_ALL
+            else -> CommandButton.ICON_REPEAT_OFF
+        }
+        val repeatLabel = when (repeat) {
+            Player.REPEAT_MODE_ONE -> "Repeat one"
+            Player.REPEAT_MODE_ALL -> "Repeat all"
+            else -> "Repeat off"
+        }
         return listOf(
+            CommandButton.Builder(repeatIcon)
+                .setDisplayName(com.wave.i18n.Tr.t(repeatLabel))
+                .setSessionCommand(REPEAT_COMMAND)
+                .setSlots(CommandButton.SLOT_BACK_SECONDARY, CommandButton.SLOT_OVERFLOW)
+                .build(),
             CommandButton.Builder(if (liked) CommandButton.ICON_HEART_FILLED else CommandButton.ICON_HEART_UNFILLED)
                 .setDisplayName(com.wave.i18n.Tr.t(if (liked) "Remove from Liked" else "Like"))
                 .setSessionCommand(LIKE_COMMAND)
@@ -1602,6 +1624,7 @@ class PlaybackService : MediaLibraryService() {
             if (events.containsAny(
                     Player.EVENT_MEDIA_ITEM_TRANSITION,
                     Player.EVENT_SHUFFLE_MODE_ENABLED_CHANGED,
+                    Player.EVENT_REPEAT_MODE_CHANGED,
                     Player.EVENT_IS_PLAYING_CHANGED,
                     Player.EVENT_MEDIA_METADATA_CHANGED,
                 )
@@ -4142,8 +4165,10 @@ class PlaybackService : MediaLibraryService() {
         const val ACTION_LIKE = "com.wave.LIKE"
         /** The most songs a widget's start command plays. */
         private const val MAX_SENT_SONGS = 300
+        const val ACTION_REPEAT = "com.wave.REPEAT"
         const val ACTION_SHUFFLE = "com.wave.SHUFFLE"
         val LIKE_COMMAND = SessionCommand(ACTION_LIKE, Bundle.EMPTY)
+        val REPEAT_COMMAND = SessionCommand(ACTION_REPEAT, Bundle.EMPTY)
         val SHUFFLE_COMMAND = SessionCommand(ACTION_SHUFFLE, Bundle.EMPTY)
         /** Failed tracks in a row before playback stops on the error. */
         const val MAX_FAILED_IN_ROW = 3

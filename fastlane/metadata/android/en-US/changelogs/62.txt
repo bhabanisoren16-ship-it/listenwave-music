@@ -1,3 +1,4 @@
-- Removed Music videos and Video sections from Home, Search, and Settings for a pure music experience.
-- Compact Dynamic Island displays only the album image in the status-bar capsule, expanding on tap into full music playback controls, and links with Android's Dynamic Island.
-- Automatically clears update notifications, banners, and cached APK installers after an update completes and opens the latest UI highlights.
+- Switched Dynamic Island integration on iPhone and Android to official OS-level media sessions (iOS Now Playing Dynamic Island, Android OEM Live Pills / Now Bar / Live Alerts / HyperIsland, Lock Screen, and Android Auto) without fake in-app overlays.
+- Added full OS remote controls for Like, Repeat, Shuffle, Play/Pause, Next/Previous, and Seekbar scrubbing, plus full iOS audio interruption recovery.
+- Removed Music videos / Live performances shelves from Home, Videos filter/section from Search, and the Music videos group from Settings.
+- Automatically clears update notifications, banners, and cached APK installers after an update completes.

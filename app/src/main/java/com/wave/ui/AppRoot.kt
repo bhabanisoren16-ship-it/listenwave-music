@@ -1372,15 +1372,6 @@ fun AppRoot(vm: PlayerViewModel) {
                 neutral = chromeUi.playerStyle == com.wave.data.settings.PlayerStyle.APPLE_MUSIC,
                 active = sheetOpen && song != null,
             ) {
-                com.wave.ui.island.DynamicIslandHost(
-                    vm = vm,
-                    visible = chromeUi.dynamicIsland && !sheetOpen && chromeRoute && song != null,
-                    onOpenPlayer = {
-                        if (!chromeUi.reduceAnimation) com.wave.ui.components.PlayerMorph.openSheet()
-                        playerOpen = true
-                    },
-                    modifier = Modifier.align(Alignment.TopCenter),
-                )
                 com.wave.ui.components.PillHost(chromeUi.reduceAnimation, Modifier.align(Alignment.TopCenter))
             }
             // Tips at first use, beside what they point at; over the player too, which has one of its own.
