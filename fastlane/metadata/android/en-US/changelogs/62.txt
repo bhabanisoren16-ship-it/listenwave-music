@@ -1,0 +1,2 @@
+- Automatically clears update notifications, banners, and cached APK installers as soon as the app updates to the latest version and opens the latest UI changes.
+- Includes the redesigned cutout-centered Dynamic Island pill with album art and cyan waveform bars.

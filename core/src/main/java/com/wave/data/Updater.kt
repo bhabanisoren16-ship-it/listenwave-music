@@ -201,7 +201,10 @@ object Updater {
                         ?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                         ?.let(context::startActivity)
                 }
-                PackageInstaller.STATUS_SUCCESS -> _installState.value = InstallState.Succeeded
+                PackageInstaller.STATUS_SUCCESS -> {
+                    _installState.value = InstallState.Succeeded
+                    UpdateCheck.onInstalled(context)
+                }
                 else -> {
                     val message = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE)
                     Log.w(TAG, "Install failed: $status $message")
@@ -216,6 +219,15 @@ object Updater {
                     _installState.value = InstallState.Failed(text, signatureConflict = conflict)
                     Pills.error(text, context)
                 }
+            }
+        }
+    }
+
+    /** Clears pending update prompts, notifications, and cached APKs immediately after an app update finishes. */
+    class PackageReplacedReceiver : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            if (intent.action == Intent.ACTION_MY_PACKAGE_REPLACED) {
+                UpdateCheck.onInstalled(context)
             }
         }
     }

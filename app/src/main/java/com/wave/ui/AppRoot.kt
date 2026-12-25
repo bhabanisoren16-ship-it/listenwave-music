@@ -304,9 +304,16 @@ fun AppRoot(vm: PlayerViewModel) {
             }
         }
     }
-    // After an update, once: what's changed.
+    // After an update, once: what's changed, and clear any leftover update notifications.
     var whatsNew by remember { mutableStateOf<List<Pair<String, List<com.wave.ui.components.WhatsNew.Note>>>>(emptyList()) }
-    LaunchedEffect(Unit) { whatsNew = com.wave.ui.components.WhatsNew.due(appContext, com.wave.BuildConfig.VERSION_NAME) }
+    LaunchedEffect(Unit) {
+        val notes = com.wave.ui.components.WhatsNew.due(appContext, com.wave.BuildConfig.VERSION_NAME)
+        if (notes.isNotEmpty()) {
+            com.wave.data.UpdateCheck.onInstalled(appContext)
+            update = null
+        }
+        whatsNew = notes
+    }
     if (whatsNew.isNotEmpty() && update == null) {
         com.wave.ui.components.WhatsNewSheet(whatsNew, com.wave.BuildConfig.VERSION_NAME, onDismiss = { whatsNew = emptyList() })
     }
@@ -347,6 +354,9 @@ fun AppRoot(vm: PlayerViewModel) {
     }
     val pendingUpdate by com.wave.data.UpdateCheck.pending.collectAsState()
     var bannerDismissedVersion by rememberSaveable { mutableStateOf<String?>(null) }
+    LaunchedEffect(pendingUpdate) {
+        if (pendingUpdate == null) update = null
+    }
 
     // The opening animation, once per launch: the app comes forward out of
     // the mark as the screen dives into it.
@@ -1331,7 +1341,15 @@ fun AppRoot(vm: PlayerViewModel) {
             // Persistent update banner: floats over the pages at the top when a newer
             // release is pending and the modal popup isn't currently covering it.
             val bannerRelease = pendingUpdate
-            if (bannerRelease != null && update == null && !sheetOpen && chromeRoute && bannerDismissedVersion != bannerRelease.version) {
+            if (
+                bannerRelease != null &&
+                update == null &&
+                whatsNew.isEmpty() &&
+                !sheetOpen &&
+                chromeRoute &&
+                bannerDismissedVersion != bannerRelease.version &&
+                com.wave.data.UpdateCheck.isNewer(bannerRelease.version, com.wave.BuildConfig.VERSION_NAME)
+            ) {
                 Box(Modifier.align(Alignment.TopCenter)) {
                     UpdateBanner(
                         release = bannerRelease,

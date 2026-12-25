@@ -470,6 +470,13 @@
         <receiver
             android:name=".data.Updater$StatusReceiver"
             android:exported="false" />
+        <receiver
+            android:name=".data.Updater$PackageReplacedReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
 
         <!-- WorkManager's foreground service, declared for the download jobs' type. -->
         <service

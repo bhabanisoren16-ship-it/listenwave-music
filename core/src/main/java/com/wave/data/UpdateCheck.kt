@@ -172,10 +172,26 @@ object UpdateCheck {
     fun init(context: Context) {
         val prefs = context.getSharedPreferences("updates", Context.MODE_PRIVATE)
         val known = found(prefs)
-        if (known != null && !isNewer(known.version, BuildConfig.VERSION_NAME)) prefs.edit { remove(K_FOUND) }
-        _pending.value = known?.takeIf { isNewer(it.version, BuildConfig.VERSION_NAME) }
+        if (known == null || !isNewer(known.version, BuildConfig.VERSION_NAME)) {
+            forget(context, prefs)
+        } else {
+            _pending.value = known
+        }
         _lastCheckedAt.value = prefs.getLong("checkedAt", 0L)
         Updater.clearInstalled(context)
+    }
+
+    /** Clears pending update state and cancels any update notification once an update is installed. */
+    fun onInstalled(context: Context) {
+        val prefs = context.getSharedPreferences("updates", Context.MODE_PRIVATE)
+        forget(context, prefs)
+        Updater.clearInstalled(context)
+        UpdateLock.init(context)
+    }
+
+    /** Dismisses any posted update notification from Android's notification shade. */
+    fun clearNotification(context: Context) {
+        runCatching { NotificationManagerCompat.from(context).cancel(CHANNEL.hashCode()) }
     }
 
     /**
@@ -200,7 +216,7 @@ object UpdateCheck {
         }
         when (result) {
             is Result.Newer -> remember(prefs, result.release)
-            Result.UpToDate, Result.NoReleases -> forget(prefs)
+            Result.UpToDate, Result.NoReleases -> forget(context, prefs)
             is Result.Failed -> Unit
         }
         return result
@@ -251,19 +267,24 @@ object UpdateCheck {
             }
             when (result) {
                 is Result.Newer -> remember(prefs, result.release)
-                Result.UpToDate, Result.NoReleases -> forget(prefs)
+                Result.UpToDate, Result.NoReleases -> forget(context, prefs)
                 is Result.Failed -> Log.w(TAG, "Update check failed: ${result.reason}")
             }
         }
-        val release = found(prefs)?.takeIf { isNewer(it.version, BuildConfig.VERSION_NAME) } ?: return null
+        val release = found(prefs)?.takeIf { isNewer(it.version, BuildConfig.VERSION_NAME) } ?: run {
+            clearNotification(context)
+            return null
+        }
         _pending.value = release
         // A version the user said "not now" to isn't offered again until the next one.
         if (prefs.getString("skipped", null) == release.version) return null
         return release
     }
 
-    fun skip(context: Context, version: String) =
+    fun skip(context: Context, version: String) {
         context.getSharedPreferences("updates", Context.MODE_PRIVATE).edit { putString("skipped", version) }
+        clearNotification(context)
+    }
 
     private const val TAG = "UpdateCheck"
     private const val K_FOUND = "found"
@@ -278,9 +299,14 @@ object UpdateCheck {
         _pending.value = r
     }
 
-    private fun forget(prefs: android.content.SharedPreferences) {
-        prefs.edit { remove(K_FOUND) }
+    private fun forget(context: Context, prefs: android.content.SharedPreferences) {
+        prefs.edit {
+            remove(K_FOUND)
+            remove("notified")
+            remove("skipped")
+        }
         _pending.value = null
+        clearNotification(context)
     }
 
     private fun found(prefs: android.content.SharedPreferences): Release? {
