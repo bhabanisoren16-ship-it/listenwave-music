@@ -155,7 +155,6 @@ fun UpdateBanner(
     onDismiss: () -> Unit,
     onOpen: () -> Unit,
 ) {
-    val apk = release.apk
     AnimatedVisibility(
         visible = true,
         enter = slideInVertically(tween(400, easing = CubicBezierEasing(0.2f, 0f, 0f, 1f))) { -it } + fadeIn(tween(300)),
@@ -346,16 +345,8 @@ fun AppRoot(vm: PlayerViewModel) {
     addSourceLink?.let { link ->
         com.wave.ui.settings.AddSourceSheet(link, onClose = { addSourceLink = null })
     }
-
-    // Persistent update banner: shows at the top when a new release is available,
-    // without blocking the UI. Tapping opens the full update screen.
-    update?.let { r ->
-        UpdateBanner(
-            release = r,
-            onDismiss = { com.wave.data.UpdateCheck.skip(appContext, r.version); update = null },
-            onOpen = { update = null; pages.open("updates") },
-        )
-    }
+    val pendingUpdate by com.wave.data.UpdateCheck.pending.collectAsState()
+    var bannerDismissedVersion by rememberSaveable { mutableStateOf<String?>(null) }
 
     // The opening animation, once per launch: the app comes forward out of
     // the mark as the screen dives into it.
@@ -1335,6 +1326,21 @@ fun AppRoot(vm: PlayerViewModel) {
                     exit = PageMotion.playerOut,
                 ) {
                     playerSheet(transition.currentState == EnterExitState.Visible && transition.targetState == EnterExitState.Visible)
+                }
+            }
+            // Persistent update banner: floats over the pages at the top when a newer
+            // release is pending and the modal popup isn't currently covering it.
+            val bannerRelease = pendingUpdate
+            if (bannerRelease != null && update == null && !sheetOpen && chromeRoute && bannerDismissedVersion != bannerRelease.version) {
+                Box(Modifier.align(Alignment.TopCenter)) {
+                    UpdateBanner(
+                        release = bannerRelease,
+                        onDismiss = {
+                            com.wave.data.UpdateCheck.skip(appContext, bannerRelease.version)
+                            bannerDismissedVersion = bannerRelease.version
+                        },
+                        onOpen = { pages.open("updates") },
+                    )
                 }
             }
             // Notes about what was just done float in over everything, the player included.

@@ -1,0 +1,2 @@
+- Added a persistent top Update Banner when a newer version is available so updates stay visible without blocking playback.
+- Includes all v1.2.11 changes: removed Song / Video player toggle, automatic Dynamic Island controls, in-app Updates screen, and Search Recents.
