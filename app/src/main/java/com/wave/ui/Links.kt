@@ -36,6 +36,8 @@ sealed interface LinkTarget {
     data object Recognize : LinkTarget
     /** Open the app with the player up. */
     data object Player : LinkTarget
+    /** Open the app updates screen with latest release notes. */
+    data object Updates : LinkTarget
     /** The app icon's shortcuts (see [LauncherShortcuts]). */
     data object ShuffleLiked : LinkTarget
     data object ShuffleDownloads : LinkTarget
@@ -52,6 +54,7 @@ object Links {
 
     /** Opens the app with the player up. */
     const val ACTION_OPEN_PLAYER = "com.wave.action.OPEN_PLAYER"
+    const val ACTION_OPEN_UPDATES = "com.wave.action.OPEN_UPDATES"
     const val ACTION_SHUFFLE_LIKED = "com.wave.action.SHUFFLE_LIKED"
     const val ACTION_SHUFFLE_DOWNLOADS = "com.wave.action.SHUFFLE_DOWNLOADS"
     const val ACTION_SEARCH = "com.wave.action.SEARCH"
@@ -119,6 +122,10 @@ object Links {
         }
         if (intent.action == ACTION_OPEN_PLAYER) {
             _incoming.value = LinkTarget.Player
+            return
+        }
+        if (intent.action == ACTION_OPEN_UPDATES) {
+            _incoming.value = LinkTarget.Updates
             return
         }
         when (intent.action) {

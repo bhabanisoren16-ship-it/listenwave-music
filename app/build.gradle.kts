@@ -20,12 +20,15 @@ android {
         applicationId = "com.wave.music"
         minSdk = 26
         targetSdk = 36
-        versionCode = 62
-        versionName = "1.2.14"
-        // This version's store changelog, shown as What's new when a release
-        // goes out before the app's own notes for it are written.
-        val changelog = rootProject.file("fastlane/metadata/android/en-US/changelogs/$versionCode.txt")
+        versionCode = 63
+        versionName = "1.2.15"
+        // This version's changelog, shown as What's new when a release goes out before manual
+        // in-app notes are written. Falls back to docs/releases/$versionName.md if needed.
+        val fastlaneNotes = rootProject.file("fastlane/metadata/android/en-US/changelogs/$versionCode.txt")
             .takeIf { it.exists() }?.readText(Charsets.UTF_8).orEmpty().replace("\r", "").trim()
+        val releaseNotes = rootProject.file("docs/releases/$versionName.md")
+            .takeIf { it.exists() }?.readText(Charsets.UTF_8).orEmpty().replace("\r", "").trim()
+        val changelog = fastlaneNotes.ifBlank { releaseNotes }
         buildConfigField("String", "CHANGELOG", "\"" + changelog.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

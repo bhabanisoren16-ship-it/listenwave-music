@@ -228,6 +228,7 @@ object Updater {
         override fun onReceive(context: Context, intent: Intent) {
             if (intent.action == Intent.ACTION_MY_PACKAGE_REPLACED) {
                 UpdateCheck.onInstalled(context)
+                UpdateCheck.notifyUpdated(context)
             }
         }
     }

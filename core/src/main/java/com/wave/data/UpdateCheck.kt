@@ -184,14 +184,73 @@ object UpdateCheck {
     /** Clears pending update state and cancels any update notification once an update is installed. */
     fun onInstalled(context: Context) {
         val prefs = context.getSharedPreferences("updates", Context.MODE_PRIVATE)
+        found(prefs)?.let { recordInstalled(prefs, it) }
         forget(context, prefs)
         Updater.clearInstalled(context)
         UpdateLock.init(context)
     }
 
+    /** Saves the release notes of the update about to be installed so "What's new" can show them after restart. */
+    fun recordInstalling(context: Context, release: Release) {
+        val prefs = context.getSharedPreferences("updates", Context.MODE_PRIVATE)
+        recordInstalled(prefs, release)
+    }
+
+    /** Returns GitHub release notes cached for [version] when it was installed via the in-app updater. */
+    fun installedNotes(context: Context, version: String): String {
+        val prefs = context.getSharedPreferences("updates", Context.MODE_PRIVATE)
+        val storedVersion = prefs.getString(K_INSTALLED_VERSION, null) ?: return ""
+        if (storedVersion != version) return ""
+        return prefs.getString(K_INSTALLED_NOTES, "").orEmpty()
+    }
+
+    private fun recordInstalled(prefs: android.content.SharedPreferences, release: Release) {
+        if (release.notes.isBlank()) return
+        prefs.edit {
+            putString(K_INSTALLED_VERSION, release.version)
+            putString(K_INSTALLED_NOTES, release.notes)
+        }
+    }
+
     /** Dismisses any posted update notification from Android's notification shade. */
     fun clearNotification(context: Context) {
         runCatching { NotificationManagerCompat.from(context).cancel(CHANNEL.hashCode()) }
+    }
+
+    /** Dismisses any post-update confirmation notification once the user sees what's new. */
+    fun clearUpdatedNotification(context: Context) {
+        runCatching { NotificationManagerCompat.from(context).cancel(UPDATED_NOTIFY_ID) }
+    }
+
+    /** Announces right after an app update that the latest version and its changes are installed. */
+    fun notifyUpdated(context: Context) {
+        if (!com.wave.data.releases.NewReleases.canNotify(context)) return
+        val nm = context.getSystemService(NotificationManager::class.java)
+        if (nm.getNotificationChannel(CHANNEL) == null) {
+            nm.createNotificationChannel(NotificationChannel(CHANNEL, com.wave.i18n.Tr.t("App updates"), NotificationManager.IMPORTANCE_DEFAULT))
+        }
+        val notes = BuildConfig.CHANGELOG.ifBlank { installedNotes(context, BuildConfig.VERSION_NAME) }
+        val summary = notificationSummary(notes)
+        val firstLine = summary.lineSequence().firstOrNull().orEmpty()
+        val open = PendingIntent.getActivity(
+            context, UPDATED_NOTIFY_ID,
+            AppHooks.openApp(context),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+        val builder = NotificationCompat.Builder(context, CHANNEL)
+            .setSmallIcon(com.wave.core.R.drawable.ic_stat_wave)
+            .setContentTitle(com.wave.i18n.Tr.f("Updated to Wave {0}", BuildConfig.VERSION_NAME))
+            .setContentText(if (firstLine.isNotBlank()) firstLine else com.wave.i18n.Tr.t("Tap to see what's new"))
+            .setContentIntent(open)
+            .setAutoCancel(true)
+        if (summary.isNotBlank()) {
+            builder.setStyle(NotificationCompat.BigTextStyle().bigText(summary))
+        }
+        try {
+            NotificationManagerCompat.from(context).notify(UPDATED_NOTIFY_ID, builder.build())
+        } catch (e: SecurityException) {
+            Log.w(TAG, "Not allowed to notify", e)
+        }
     }
 
     /**
@@ -288,6 +347,8 @@ object UpdateCheck {
 
     private const val TAG = "UpdateCheck"
     private const val K_FOUND = "found"
+    private const val K_INSTALLED_VERSION = "installed_version"
+    private const val K_INSTALLED_NOTES = "installed_notes"
 
     private fun remember(prefs: android.content.SharedPreferences, r: Release) {
         // Never step back: a slower path (the releases page) can lag behind the API.
@@ -324,24 +385,25 @@ object UpdateCheck {
     /** Joins a remembered release's fields; not a character release notes contain. */
     private const val SEP = "\u001F"
 
-    /** Background checks, twice a day while automatic checks are on. */
+    /** Background checks, once an hour while automatic checks are on. */
     fun schedule(context: Context) {
         val work = runCatching { WorkManager.getInstance(context) }.getOrNull() ?: return
         if (!com.wave.data.settings.AppSettings.ui.value.checkForUpdates) {
             work.cancelUniqueWork(WORK)
             return
         }
-        val request = PeriodicWorkRequestBuilder<Worker>(12, TimeUnit.HOURS)
+        val request = PeriodicWorkRequestBuilder<Worker>(1, TimeUnit.HOURS)
             .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
-            .setInitialDelay(2, TimeUnit.HOURS)
+            .setInitialDelay(5, TimeUnit.MINUTES)
             .build()
-        work.enqueueUniquePeriodicWork(WORK, ExistingPeriodicWorkPolicy.KEEP, request)
+        work.enqueueUniquePeriodicWork(WORK, ExistingPeriodicWorkPolicy.UPDATE, request)
     }
 
     private const val WORK = "update-check"
     private const val CHANNEL = "updates"
+    private const val UPDATED_NOTIFY_ID = 73001
 
-    /** Checks in the background and, when there's a new version, says so in a notification. */
+    /** Checks in the background and, when there's a new version, says so in a notification with its latest changes. */
     class Worker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
         override suspend fun doWork(): androidx.work.ListenableWorker.Result {
             if (!com.wave.data.settings.AppSettings.ui.value.checkForUpdates) return androidx.work.ListenableWorker.Result.success()
@@ -356,27 +418,41 @@ object UpdateCheck {
         }
     }
 
-    private fun notify(context: Context, release: Release) {
+    /** Formats release notes cleanly for notification summary / BigTextStyle. */
+    internal fun notificationSummary(notes: String, maxLines: Int = 4): String =
+        notes.lineSequence()
+            .map { it.trim() }
+            .filter { it.isNotBlank() && !it.startsWith("**What's new", ignoreCase = true) }
+            .map { it.trimStart('#').replace("**", "").trim() }
+            .filter { it.isNotBlank() }
+            .take(maxLines)
+            .joinToString("\n")
+
+    internal fun notify(context: Context, release: Release) {
         if (!com.wave.data.releases.NewReleases.canNotify(context)) return
         val nm = context.getSystemService(NotificationManager::class.java)
         if (nm.getNotificationChannel(CHANNEL) == null) {
             nm.createNotificationChannel(NotificationChannel(CHANNEL, com.wave.i18n.Tr.t("App updates"), NotificationManager.IMPORTANCE_DEFAULT))
         }
-        // Opening the app offers the update, from what this check remembered.
         val open = PendingIntent.getActivity(
             context, CHANNEL.hashCode(),
-            AppHooks.openApp(context),
+            AppHooks.openUpdates(context),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        val notification = NotificationCompat.Builder(context, CHANNEL)
+        val summary = notificationSummary(release.notes)
+        val firstLine = summary.lineSequence().firstOrNull().orEmpty()
+        val shortText = if (firstLine.isNotBlank()) firstLine else com.wave.i18n.Tr.f("Tap to update from {0}", BuildConfig.VERSION_NAME)
+        val builder = NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(com.wave.core.R.drawable.ic_stat_wave)
             .setContentTitle(com.wave.i18n.Tr.f("Wave {0} is out", release.version))
-            .setContentText(com.wave.i18n.Tr.f("Tap to update from {0}", BuildConfig.VERSION_NAME))
+            .setContentText(shortText)
             .setContentIntent(open)
             .setAutoCancel(true)
-            .build()
+        if (summary.isNotBlank()) {
+            builder.setStyle(NotificationCompat.BigTextStyle().bigText(summary))
+        }
         try {
-            NotificationManagerCompat.from(context).notify(CHANNEL.hashCode(), notification)
+            NotificationManagerCompat.from(context).notify(CHANNEL.hashCode(), builder.build())
         } catch (e: SecurityException) {
             Log.w(TAG, "Not allowed to notify", e)
         }

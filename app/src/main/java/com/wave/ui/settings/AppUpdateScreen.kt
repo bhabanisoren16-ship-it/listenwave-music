@@ -128,8 +128,12 @@ fun AppUpdateScreen(
         }
     }
 
+    val activeInstall = install
+    val release = activeInstall?.release ?: pending
+
     LaunchedEffect(installState) {
         if (installState is Updater.InstallState.Succeeded) {
+            release?.let { UpdateCheck.recordInstalling(context, it) }
             UpdateCheck.onInstalled(context)
             com.wave.data.MusicRepository.refreshHomeRecommendations()
             com.wave.data.config.RemoteConfig.refresh(force = true)
@@ -145,15 +149,16 @@ fun AppUpdateScreen(
     }
 
     if (showWhatsNew) {
+        val targetVersion = release?.version ?: BuildConfig.VERSION_NAME
+        val targetNotes = release?.notes?.takeIf { it.isNotBlank() }
+            ?: BuildConfig.CHANGELOG.ifBlank { UpdateCheck.installedNotes(context, targetVersion) }
         WhatsNewSheet(
-            WhatsNew.since(null, BuildConfig.VERSION_NAME, BuildConfig.CHANGELOG),
-            BuildConfig.VERSION_NAME,
+            WhatsNew.since(null, targetVersion, targetNotes),
+            targetVersion,
             onDismiss = { showWhatsNew = false },
         )
     }
 
-    val activeInstall = install
-    val release = activeInstall?.release ?: pending
     val progress = activeInstall?.progress
     val apk = release?.apk
     val lastCheckSummary = when {

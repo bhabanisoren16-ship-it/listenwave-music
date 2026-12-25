@@ -47,6 +47,12 @@ android {
         externalNativeBuild { cmake { cppFlags += "-std=c++17" } }
         buildConfigField("String", "VERSION_NAME", "\"$appVersionName\"")
         buildConfigField("int", "VERSION_CODE", appVersionCode)
+        val fastlaneNotes = rootProject.file("fastlane/metadata/android/en-US/changelogs/$appVersionCode.txt")
+            .takeIf { it.exists() }?.readText(Charsets.UTF_8).orEmpty().replace("\r", "").trim()
+        val releaseNotes = rootProject.file("docs/releases/$appVersionName.md")
+            .takeIf { it.exists() }?.readText(Charsets.UTF_8).orEmpty().replace("\r", "").trim()
+        val appChangelog = fastlaneNotes.ifBlank { releaseNotes }
+        buildConfigField("String", "CHANGELOG", "\"" + appChangelog.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\"")
         buildConfigField("String", "LASTFM_API_KEY", lastFmCredential("LASTFM_API_KEY"))
         buildConfigField("String", "LASTFM_API_SECRET", lastFmCredential("LASTFM_API_SECRET"))
         // Wave's Discord application, which heads the phone's Discord card.

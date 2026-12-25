@@ -75,6 +75,7 @@ internal class UpdateInstall(private val context: android.content.Context, priva
         job = scope.launch {
             try {
                 release = UpdateCheck.newest(context, release)
+                UpdateCheck.recordInstalling(context, release)
                 val file = Updater.download(context, release) { p -> progress = p }
                 // Off the main thread: it copies the whole APK into the installer, which froze the screen.
                 kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { Updater.install(context, file) }

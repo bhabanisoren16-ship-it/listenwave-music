@@ -146,6 +146,33 @@ jobs:
     timeout-minutes: 55
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      # Ensure both the in-APK BuildConfig.CHANGELOG and GitHub Release notes always
+      # contain real latest changes whenever app changes are released.
+      - name: Ensure release changelog
+        env:
+          TAG: ${{ needs.prepare.outputs.tag }}
+        run: |
+          set -euo pipefail
+          ver="${TAG#v}"
+          code="$(sed -n 's/.*versionCode = \([0-9]*\).*/\1/p' app/build.gradle.kts | head -n 1)"
+          fastlane="fastlane/metadata/android/en-US/changelogs/${code}.txt"
+          notes="docs/releases/${ver}.md"
+          if [ ! -s "$fastlane" ] && [ ! -s "$notes" ]; then
+            prev_tag="$(git tag --list 'v*' --sort=-v:refname | grep -Fxv "$TAG" | head -n 1 || true)"
+            range="${prev_tag:+${prev_tag}..HEAD}"
+            summary="$(git log ${range:-HEAD~10..HEAD} --no-merges --format='- %s' | grep -vE '^- (Bump version|Release v)' | head -n 8 || true)"
+            if [ -z "$summary" ]; then
+              summary="- Latest app improvements and bug fixes."
+            fi
+            mkdir -p "$(dirname "$fastlane")" "$(dirname "$notes")"
+            printf '%s\n' "$summary" > "$fastlane"
+            {
+              echo "**What's new in Wave $TAG**"
+              printf '%s\n' "$summary"
+            } > "$notes"
+          fi
       # TDLib, built from pinned sources and cached (tdlib.yml); the phone APK won't build without it.
       - name: TDLib cache key
         id: tdlib-key

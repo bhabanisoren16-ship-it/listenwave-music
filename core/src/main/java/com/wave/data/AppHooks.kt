@@ -11,6 +11,7 @@ import androidx.media3.common.Player
  */
 object AppHooks {
     const val ACTION_OPEN_PLAYER = "com.wave.action.OPEN_PLAYER"
+    const val ACTION_OPEN_UPDATES = "com.wave.action.OPEN_UPDATES"
 
     /** Opens the app at its main screen, as its launcher icon does. */
     fun openApp(context: Context): Intent =
@@ -22,6 +23,10 @@ object AppHooks {
     /** Opens the app straight into the active player screen (used by Dynamic Island and media capsules). */
     fun openPlayer(context: Context): Intent =
         openApp(context).setAction(ACTION_OPEN_PLAYER)
+
+    /** Opens the app straight to the in-app updates screen with latest changes. */
+    fun openUpdates(context: Context): Intent =
+        openApp(context).setAction(ACTION_OPEN_UPDATES)
 
     /** Called as the player's song or state changes, for widgets showing it. */
     @Volatile var onPlayerChanged: (Context, Player?) -> Unit = { _, _ -> }

@@ -1,0 +1,3 @@
+- **Rich update notifications**: Hourly background checks now post expandable update notifications listing the latest changes and opening straight to the in-app update screen.
+- **Post-update confirmation & notes**: Announces completed updates with a summary of what changed and shows What's New automatically using embedded or downloaded release notes whenever a new build installs.
+- **Automatic release changelog generation**: Ensures every new app release packages commit changes into `BuildConfig.CHANGELOG` and GitHub Release notes automatically.

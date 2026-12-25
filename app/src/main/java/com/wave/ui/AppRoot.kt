@@ -601,6 +601,7 @@ fun AppRoot(vm: PlayerViewModel) {
             is LinkTarget.TvRemote -> { playerOpen = false; com.wave.ui.remote.RemoteCodes.pending.value = link.code; nav.navigate("tv-remote") { launchSingleTop = true } }
             is LinkTarget.Recognize -> { playerOpen = false; nav.navigate("recognize?listen=true") { launchSingleTop = true } }
             is LinkTarget.Player -> playerOpen = true
+            is LinkTarget.Updates -> { playerOpen = false; nav.navigate("updates") { launchSingleTop = true } }
             is LinkTarget.Search -> {
                 playerOpen = false
                 nav.navigate(SEARCH_ROUTE) { launchSingleTop = true }

@@ -91,4 +91,19 @@ class UpdateCheckTest {
         assertEquals("• Clearer audio", picked.notes)
         assertEquals("Wave-v1.2.10-Android-Phone-64bit-arm64-v8a.apk", picked.apk?.name)
     }
+
+    @Test fun formatsNotificationSummaryFromReleaseNotes() {
+        val raw = """
+            **What's new in Wave v1.2.15**
+            - **Auto update alerts**: Sends rich notifications with the latest changes.
+            - **Post-update notes**: Opens What's New automatically after updating.
+            - Line 3
+            - Line 4
+            - Line 5
+        """.trimIndent()
+        assertEquals(
+            "- Auto update alerts: Sends rich notifications with the latest changes.\n- Post-update notes: Opens What's New automatically after updating.\n- Line 3\n- Line 4",
+            UpdateCheck.notificationSummary(raw),
+        )
+    }
 }

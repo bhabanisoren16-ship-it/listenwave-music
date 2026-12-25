@@ -34,9 +34,10 @@ class WhatsNewTest {
 
     /** 0.4.5 to 0.4.7 when 0.4.7 shipped before its notes: its store changelog comes first, not 0.4.6's notes. */
     @Test fun aVersionWithoutNotesFallsBackToItsChangelog() {
-        val shown = WhatsNew.since("0.3.6", "0.3.10", "• Faster search\n• A new theme\n")
+        val shown = WhatsNew.since("0.3.6", "0.3.10", "• Faster search\n• **Theme**: A new look\n")
         assertEquals(listOf("0.3.10", "0.3.9", "0.3.8"), shown.map { it.first })
-        assertEquals(listOf("Faster search", "A new theme"), shown.first().second.map { it.title })
+        assertEquals(listOf("Faster search", "Theme"), shown.first().second.map { it.title })
+        assertEquals("A new look", shown.first().second[1].line)
         // A version that has its own notes keeps them.
         assertEquals("0.3.7", WhatsNew.since("0.3.6", "0.3.7", "• Ignored").first().first)
         assertEquals(1, WhatsNew.since("0.3.6", "0.3.7", "• Ignored").size)

@@ -55,6 +55,11 @@ object WhatsNew {
 
     /** Newest first. Add the coming version's notes at the top when releasing. */
     val NOTES: List<Pair<String, List<Note>>> = listOf(
+        "1.2.15" to listOf(
+            Note(AppIcons.Notifications, "Rich update notifications", "Update alerts now summarize what changed and open straight to the in-app update screen, with automatic post-update confirmation once installed."),
+            Note(AppIcons.NewReleases, "Latest changes shown on every update", "Preserves release notes from each installed update and triggers What's New automatically whenever a new app build is installed."),
+            Note(AppIcons.SystemUpdate, "Faster background update checks", "Checks for published updates hourly when connected so newly shipped improvements reach your device quickly."),
+        ),
         "1.2.14" to listOf(
             Note(AppIcons.PictureInPicture, "Native Dynamic Island & media controls", "Uses official iOS Now Playing and Android Media3 system capsules so Dynamic Island, Lock Screen, and OEM Live Pills render natively with Play/Pause, Next/Previous, Seek, Like, Repeat, and Shuffle."),
             Note(AppIcons.MusicNote, "Pure music, no video clutter", "Removed Music videos and Video sections from Home, Search, and Settings so Wave stays focused cleanly on songs, albums, and playlists."),
@@ -149,23 +154,45 @@ object WhatsNew {
 
     /**
      * The notes to show now, if any, and remembers the version as seen. A
-     * fresh install has nothing new to tell, so it only remembers.
+     * fresh install has nothing new to tell, so it only remembers. Triggers
+     * whenever versionName, versionCode, or package lastUpdateTime changes.
      */
     fun due(context: Context, version: String): List<Pair<String, List<Note>>> {
         val p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val seen = p.getString("seen", null)
-        if (seen == version) return emptyList()
-        p.edit().putString("seen", version).apply()
-        val fresh = seen == null && runCatching {
-            val info = if (Build.VERSION.SDK_INT >= 33) {
+        val seenCode = p.getInt("seen_code", -1)
+        val seenUpdatedAt = p.getLong("seen_updated_at", -1L)
+        val pkgInfo = runCatching {
+            if (Build.VERSION.SDK_INT >= 33) {
                 context.packageManager.getPackageInfo(context.packageName, android.content.pm.PackageManager.PackageInfoFlags.of(0))
             } else {
                 @Suppress("DEPRECATION") context.packageManager.getPackageInfo(context.packageName, 0)
             }
-            info.firstInstallTime == info.lastUpdateTime
-        }.getOrDefault(true)
+        }.getOrNull()
+        val lastUpdate = pkgInfo?.lastUpdateTime ?: 0L
+        val currentCode = com.wave.BuildConfig.VERSION_CODE
+        com.wave.data.UpdateCheck.clearUpdatedNotification(context)
+        if (seen == version && (seenCode == -1 || seenUpdatedAt == -1L)) {
+            p.edit().putInt("seen_code", currentCode).putLong("seen_updated_at", lastUpdate).apply()
+            return emptyList()
+        }
+        val unchanged = seen == version &&
+            seenCode == currentCode &&
+            (lastUpdate == 0L || seenUpdatedAt == lastUpdate)
+        if (unchanged) return emptyList()
+        p.edit()
+            .putString("seen", version)
+            .putInt("seen_code", currentCode)
+            .putLong("seen_updated_at", lastUpdate)
+            .apply()
+        val fresh = seen == null && (pkgInfo == null || pkgInfo.firstInstallTime == pkgInfo.lastUpdateTime)
         if (fresh) return emptyList()
-        return since(seen, version, com.wave.BuildConfig.CHANGELOG)
+        val changelog = com.wave.BuildConfig.CHANGELOG.ifBlank {
+            com.wave.data.UpdateCheck.installedNotes(context, version)
+        }
+        val notes = since(if (seen == version) null else seen, version, changelog)
+        if (notes.isNotEmpty()) return notes
+        return fromChangelog(changelog).takeIf { it.isNotEmpty() }?.let { listOf(version to it) } ?: emptyList()
     }
 
     /**
@@ -181,10 +208,22 @@ object WhatsNew {
         return (listOfNotNull(stand) + notes).take(3)
     }
 
-    /** A store changelog's "• line" items as notes. */
+    /** A store changelog's "• line" items as notes, cleaning markdown markers. */
     internal fun fromChangelog(text: String): List<Note> =
-        text.lineSequence().map { it.trim().removePrefix("•").removePrefix("-").trim() }.filter { it.isNotEmpty() }
-            .map { Note(AppIcons.NewReleases, it, "") }.toList()
+        text.lineSequence()
+            .map { it.trim() }
+            .filter { it.isNotBlank() && !it.startsWith("**What's new", ignoreCase = true) }
+            .map { it.removePrefix("•").removePrefix("-").removePrefix("*").trim().replace("**", "") }
+            .filter { it.isNotEmpty() }
+            .map { line ->
+                val colon = line.indexOf(": ")
+                if (colon in 3..48 && !line.startsWith("http")) {
+                    Note(AppIcons.NewReleases, line.substring(0, colon).trim(), line.substring(colon + 2).trim())
+                } else {
+                    Note(AppIcons.NewReleases, line, "")
+                }
+            }
+            .toList()
 
     internal fun compare(a: String, b: String): Int {
         val x = a.split('.', '-').map { it.toIntOrNull() ?: 0 }
