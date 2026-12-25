@@ -128,6 +128,17 @@ fun AppUpdateScreen(
         }
     }
 
+    LaunchedEffect(installState) {
+        if (installState is Updater.InstallState.Succeeded) {
+            UpdateCheck.onInstalled(context)
+            com.wave.data.MusicRepository.refreshHomeRecommendations()
+            com.wave.data.config.RemoteConfig.refresh(force = true)
+            com.wave.ui.ScreenCache.clear()
+            statusNote = com.wave.i18n.Tr.f("Updated to {0} · latest features are ready.", release?.version ?: BuildConfig.VERSION_NAME)
+            showWhatsNew = true
+        }
+    }
+
     LaunchedEffect(Unit) {
         Updater.resetInstallState()
         runCheck(manual = false)
@@ -277,9 +288,7 @@ fun AppUpdateScreen(
                         }
                     }
 
-                    if (release.notes.isNotBlank()) {
-                        ReleaseNotes(release.notes)
-                    }
+                    ReleaseNotes(release.notes.ifBlank { "Includes the latest features, UI improvements, and bug fixes." })
                 }
             }
         } else {

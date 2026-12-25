@@ -148,7 +148,10 @@ fun HomeScreen(
     val hideExplicit = library.hideExplicit
     // What the user hid is taken off every song shelf and out of the mixes.
     val hidden by com.wave.data.library.LibraryStore.hidden.collectAsState()
-    val more = remember(moreAll, hideExplicit, hidden) { hidden.shelves(ContentFilter.shelves(moreAll, hideExplicit)) }
+    val more = remember(moreAll, hideExplicit, hidden) {
+        hidden.shelves(ContentFilter.shelves(moreAll, hideExplicit))
+            .filterNot { it.videos || HOME_VIDEO_TITLES.containsMatchIn(it.title) || it.items.any { item -> item.video } }
+    }
     val records by History.records.collectAsState()
     val newestListen = records.firstOrNull()?.playedAt
     var shownListen by remember { mutableStateOf(newestListen) }
@@ -180,7 +183,7 @@ fun HomeScreen(
     val first = remember(state, hidden, hideExplicit) {
         (state as? UiState.Success<List<HomeShelf>>)?.data
             ?.let { hidden.shelves(ContentFilter.shelves(it, hideExplicit)) }
-            ?.filterNot { it.videos }
+            ?.filterNot { it.videos || HOME_VIDEO_TITLES.containsMatchIn(it.title) || it.items.any { item -> item.video } }
             .orEmpty()
     }
     // Podcasts turned off in Settings: YouTube Music's podcast rows are left off Home too (issue 65).
@@ -594,6 +597,8 @@ private val PODCAST_WORDS = Regex("podcast|episode", RegexOption.IGNORE_CASE)
 private fun HomeShelf.isQuickPicks(): Boolean =
     !videos && items.size >= 4 && items.all { it.videoId != null && it.browseId == null }
 
+private val HOME_VIDEO_TITLES = Regex("""\bvideos?\b|\blive performances?\b""", RegexOption.IGNORE_CASE)
+
 /** Home uses a single paged track list followed by collection and track cards. */
 internal data class HomeSections(val quickPicks: HomeShelf?, val cards: List<HomeShelf>, val speedDial: HomeShelf? = null)
 
@@ -603,7 +608,12 @@ internal data class HomeSections(val quickPicks: HomeShelf?, val cards: List<Hom
  * only made then), else the radio off the last song, else the first songs shelf.
  */
 internal fun arrangeHomeShelves(shelves: List<HomeShelf>): HomeSections {
-    val all = shelves.filter { it.items.isNotEmpty() && !it.videos }
+    val all = shelves.filter {
+        it.items.isNotEmpty() &&
+            !it.videos &&
+            !HOME_VIDEO_TITLES.containsMatchIn(it.title) &&
+            it.items.none { item -> item.video }
+    }
     // YouTube Music's Speed dial has its own place at the top, not among the cards.
     // Known by its title in English, or in any language by the account's photo by its heading.
     fun isDial(shelf: HomeShelf) = com.wave.data.history.SpeedDial.isSpeedDial(shelf.title) || shelf.personal

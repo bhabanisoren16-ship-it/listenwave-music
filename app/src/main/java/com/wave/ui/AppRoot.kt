@@ -304,20 +304,28 @@ fun AppRoot(vm: PlayerViewModel) {
             }
         }
     }
-    // After an update, once: what's changed, and clear any leftover update notifications.
+    // After an update, once: what's changed, and clear any leftover update notifications & stale cache.
     var whatsNew by remember { mutableStateOf<List<Pair<String, List<com.wave.ui.components.WhatsNew.Note>>>>(emptyList()) }
     LaunchedEffect(Unit) {
         val notes = com.wave.ui.components.WhatsNew.due(appContext, com.wave.BuildConfig.VERSION_NAME)
         if (notes.isNotEmpty()) {
             com.wave.data.UpdateCheck.onInstalled(appContext)
+            ScreenCache.clear()
             com.wave.data.MusicRepository.refreshHomeRecommendations()
-            com.wave.data.config.RemoteConfig.refresh()
+            com.wave.data.config.RemoteConfig.refresh(force = true)
             update = null
         }
         whatsNew = notes
     }
     if (whatsNew.isNotEmpty() && update == null) {
-        com.wave.ui.components.WhatsNewSheet(whatsNew, com.wave.BuildConfig.VERSION_NAME, onDismiss = { whatsNew = emptyList() })
+        com.wave.ui.components.WhatsNewSheet(
+            whatsNew,
+            com.wave.BuildConfig.VERSION_NAME,
+            onDismiss = {
+                whatsNew = emptyList()
+                TabEvents.reselect(Tab.HOME.route)
+            },
+        )
     }
     // Once a month each, after some days of use, a GitHub star or Discord invitation,
     // sliding up above the dock; never over an update or What's new, and not
