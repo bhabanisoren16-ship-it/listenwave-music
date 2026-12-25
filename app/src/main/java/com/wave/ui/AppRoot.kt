@@ -23,10 +23,12 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -36,15 +38,23 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.toSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -196,7 +206,7 @@ fun UpdateBanner(
                         Text(text = "Dismiss", color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f))
                     }
                     Button(onClick = { onOpen() }, modifier = Modifier.semantics { contentDescription = "Open update screen" }) {
-                        Text(text = "Update", color = MaterialTheme.colorScheme.primary)
+                        Text(text = "Update")
                     }
                 }
             }
@@ -339,10 +349,10 @@ fun AppRoot(vm: PlayerViewModel) {
 
     // Persistent update banner: shows at the top when a new release is available,
     // without blocking the UI. Tapping opens the full update screen.
-    if (update != null) {
+    update?.let { r ->
         UpdateBanner(
-            release = update!!,
-            onDismiss = { update = null; com.wave.data.UpdateCheck.skip(appContext, update!!.version) },
+            release = r,
+            onDismiss = { com.wave.data.UpdateCheck.skip(appContext, r.version); update = null },
             onOpen = { update = null; pages.open("updates") },
         )
     }

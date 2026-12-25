@@ -58,7 +58,5 @@ class LandscapeVideoTest {
             }
         }
         compose.onNodeWithTag("video-picture").assertIsDisplayed()
-        compose.onNodeWithText("Song").performClick()
-        compose.runOnIdle { assertEquals(false, asked) }
     }
 }

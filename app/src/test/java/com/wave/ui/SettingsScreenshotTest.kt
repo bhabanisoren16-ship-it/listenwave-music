@@ -13,6 +13,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.hasScrollToNodeAction
@@ -83,8 +84,8 @@ class SettingsScreenshotTest {
         list().performScrollToNode(hasText("Wavy seek bar"))
         compose.onNodeWithText("Wavy seek bar").assertIsDisplayed()
         compose.onNodeWithText("Seek bar thickness").assertDoesNotExist()
-        list().performScrollToNode(hasText("See 6 more"))
-        compose.onNodeWithText("See 6 more").performClick()
+        compose.onAllNodesWithText("See 6 more").onFirst().performScrollTo()
+        compose.onAllNodesWithText("See 6 more").onFirst().performClick()
         compose.waitForIdle()
         compose.onNodeWithText("Seek bar thickness").assertExists()
         list().performScrollToNode(hasText("See less"))

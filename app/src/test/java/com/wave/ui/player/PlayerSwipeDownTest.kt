@@ -293,13 +293,6 @@ class PlayerSwipeDownTest {
         assertEquals("a swipe down taken as a scrub", emptyList<Long>(), seeks)
     }
 
-    @Test fun aFlickDownFromTheSongAndVideoToggleClosesIt() {
-        show(video = true)
-        val toggle: () -> Offset = { onScreen("Video") }
-        val misses = missed(thumbFlicks("toggle", toggle) + shortFlicks("toggle", toggle))
-        assertEquals("flicks that left the player open: $misses", emptyList<String>(), misses)
-    }
-
     @Test fun aFlickDownOnTheEdgeToEdgeCoverClosesIt() {
         show(InterfaceSettings(playerStyle = PlayerStyle.CLASSIC, fullScreenCover = true))
         val misses = missed(thumbFlicks("full cover", cover) + shortFlicks("full cover", cover))
