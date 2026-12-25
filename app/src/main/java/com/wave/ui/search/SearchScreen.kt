@@ -282,7 +282,7 @@ fun SearchScreen(
                     contentPadding = PaddingValues(horizontal = 16.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    items(SearchFilter.entries) { f ->
+                    items(SearchFilter.entries.filter { it != SearchFilter.VIDEOS }) { f ->
                         FilterChip(selected = f == filter, onClick = { vm.setFilter(f) }, label = { Text(f.label) })
                     }
                 }
@@ -568,7 +568,7 @@ private fun Results(
 
 private fun sectionOf(r: SearchResult): String = when (r) {
     is SearchResult.TopTrack -> "Top result"
-    is SearchResult.Track -> if (r.song.isVideo) "Videos" else "Songs"
+    is SearchResult.Track -> "Songs"
     is SearchResult.Browse -> when (r.item.type) {
         BrowseType.ARTIST -> "Artists"
         BrowseType.ALBUM -> "Albums"

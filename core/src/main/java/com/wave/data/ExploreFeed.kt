@@ -59,13 +59,13 @@ object ExploreFeed {
             val kind = if (section.title.contains("genre", ignoreCase = true)) Kind.GENRE else Kind.MOOD
             section.items.map { Tile.Mood(it, kind) }
         }
-        val newTiles = releases.getOrDefault(emptyList()).flatMap { shelf ->
+        val newTiles = releases.getOrDefault(emptyList()).filterNot { it.videos }.flatMap { shelf ->
             shelf.items
-                .filter { it.browseId != null }
+                .filter { it.browseId != null && !isRegionalVideoChart(it.title) }
                 .map { Tile.Item(it, shelf.title, Kind.NEW) }
         }.sortedByDescending { !it.item.thumbnailUrl.isNullOrBlank() }
         val artistNames = artists.map { it.name.trim().lowercase() }.filter { it.isNotBlank() }.toSet()
-        val chartTiles = chartShelves.flatMap { shelf ->
+        val chartTiles = chartShelves.filterNot { it.videos }.flatMap { shelf ->
             shelf.items
                 .filter { item ->
                     val id = item.browseId ?: return@filter false

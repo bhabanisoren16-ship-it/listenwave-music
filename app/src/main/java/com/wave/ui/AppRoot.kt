@@ -310,6 +310,8 @@ fun AppRoot(vm: PlayerViewModel) {
         val notes = com.wave.ui.components.WhatsNew.due(appContext, com.wave.BuildConfig.VERSION_NAME)
         if (notes.isNotEmpty()) {
             com.wave.data.UpdateCheck.onInstalled(appContext)
+            com.wave.data.MusicRepository.refreshHomeRecommendations()
+            com.wave.data.config.RemoteConfig.refresh()
             update = null
         }
         whatsNew = notes

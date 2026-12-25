@@ -20,7 +20,6 @@ internal val FOLDED_GROUPS = mapOf(
     "Seek bar" to 2,
     "Between songs" to 3,
     "Pages" to 3,
-    "Music videos" to 3,
     "On the player" to 3,
 )
 
@@ -69,13 +68,12 @@ internal val SETTINGS_CATEGORIES = listOf(
         ),
     ),
     SettingsCategory(
-        "playback", "Playback", "Automix and crossfade, loading ahead, autoplay, headphones and music videos", AppIcons.PlayCircle,
+        "playback", "Playback", "Automix and crossfade, loading ahead, autoplay and headphones", AppIcons.PlayCircle,
         listOf(
             "Between songs" to listOf("Automix", "Automix performance", "Automix length", "Tempo match", "Always mix", "Crossfade", "Keep albums gapless", "Fade on pause and skip", "Fade length", "Skip silence"),
             "Loading ahead" to listOf("Data saver", "Preload upcoming songs", "Preload whole lossless songs", "Boost preloading on Wi-Fi"),
-            "Autoplay and suggestions" to listOf("Autoplay", "Recommendations", "Smart shuffle", "Songs, not music videos", "Don't repeat songs in current session"),
+            "Autoplay and suggestions" to listOf("Autoplay", "Recommendations", "Smart shuffle", "Songs, not music videos", "SponsorBlock", "SponsorBlock categories", "Don't repeat songs in current session"),
             "Headphones and background" to listOf("Resume when headphones connect", "Resume after other apps", "Pause at zero volume", "Background playback", "Stop music on close from recents"),
-            "Music videos" to listOf("Video mode", "Grow video while playing", "Video takes the screen", "Lyrics line stays", "Video quality on Wi-Fi", "Video quality on mobile data", "SponsorBlock", "SponsorBlock categories"),
             "What's this song?" to listOf("Listen over other apps"),
         ),
     ),

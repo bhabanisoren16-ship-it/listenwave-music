@@ -55,6 +55,11 @@ object WhatsNew {
 
     /** Newest first. Add the coming version's notes at the top when releasing. */
     val NOTES: List<Pair<String, List<Note>>> = listOf(
+        "1.2.14" to listOf(
+            Note(AppIcons.PictureInPicture, "Album-image Dynamic Island", "When music plays, a compact capsule around the camera cutout shows your song's album art. Tap it anytime for Play/Pause, Previous, Next, Seek, and Like, or link it with Android's Dynamic Island over other apps."),
+            Note(AppIcons.MusicNote, "Pure music, no video clutter", "Removed Music videos and Video sections from Home, Search, and Settings so Wave stays focused cleanly on songs, albums, and playlists."),
+            Note(AppIcons.SystemUpdate, "Automatic update cleanup & latest UI", "Whenever Wave updates, old update notifications and cached installers clear automatically and the latest UI highlights appear right away."),
+        ),
         "0.4.17" to listOf(
             Note(AppIcons.Notifications, "In the status bar", "On Android 16 and newer, the playing song shows as a Live Update: a chip in the status bar counts down the time left, and the lock screen shows a bar in the cover's colour. Turn it off in Settings › Playback."),
             Note(AppIcons.VisibilityOff, "Not interested", "A song's menu can now keep that song, or everything by its artist, out of radio, mixes and Home. Your own playlists, likes and downloads stay as they are. Undo it in Settings › Playback › Hidden songs and artists."),

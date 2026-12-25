@@ -178,7 +178,10 @@ fun HomeScreen(
     // Kept, not worked out again on every recomposition (a listen, the clock, a scroll's covers):
     // a new list each time also made the arrangement below run again each time.
     val first = remember(state, hidden, hideExplicit) {
-        (state as? UiState.Success<List<HomeShelf>>)?.data?.let { hidden.shelves(ContentFilter.shelves(it, hideExplicit)) }.orEmpty()
+        (state as? UiState.Success<List<HomeShelf>>)?.data
+            ?.let { hidden.shelves(ContentFilter.shelves(it, hideExplicit)) }
+            ?.filterNot { it.videos }
+            .orEmpty()
     }
     // Podcasts turned off in Settings: YouTube Music's podcast rows are left off Home too (issue 65).
     val ui by AppSettings.ui.collectAsState()
@@ -600,7 +603,7 @@ internal data class HomeSections(val quickPicks: HomeShelf?, val cards: List<Hom
  * only made then), else the radio off the last song, else the first songs shelf.
  */
 internal fun arrangeHomeShelves(shelves: List<HomeShelf>): HomeSections {
-    val all = shelves.filter { it.items.isNotEmpty() }
+    val all = shelves.filter { it.items.isNotEmpty() && !it.videos }
     // YouTube Music's Speed dial has its own place at the top, not among the cards.
     // Known by its title in English, or in any language by the account's photo by its heading.
     fun isDial(shelf: HomeShelf) = com.wave.data.history.SpeedDial.isSpeedDial(shelf.title) || shelf.personal

@@ -523,7 +523,7 @@ data class PlaybackSettings(
      * On by default; off takes the switch away, and no song is checked for
      * a video at all.
      */
-    val videoModeEnabled: Boolean = true,
+    val videoModeEnabled: Boolean = false,
     /** Music-video size on Wi-Fi, by its short side (720 is 720p); 0 is Auto, the size the connection can feed. */
     val wifiVideoQuality: Int = 0,
     /** Music-video size on mobile data; see [wifiVideoQuality]. */
