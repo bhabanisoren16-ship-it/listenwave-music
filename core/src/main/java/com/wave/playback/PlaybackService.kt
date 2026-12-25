@@ -857,7 +857,7 @@ class PlaybackService : MediaLibraryService() {
         val sessionActivity = PendingIntent.getActivity(
             this,
             0,
-            com.wave.data.AppHooks.openApp(this),
+            com.wave.data.AppHooks.openPlayer(this),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
 

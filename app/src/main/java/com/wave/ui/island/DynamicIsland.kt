@@ -208,13 +208,13 @@ object DynamicIsland {
             },
             onOpenPlayer = {
                 pill?.setExpanded(false)
-                val intent = com.wave.data.AppHooks.openApp(context).setAction(Links.ACTION_OPEN_PLAYER)
+                val intent = com.wave.data.AppHooks.openPlayer(context)
                 runCatching { context.startActivity(intent) }
             },
         )
 
         cutoutRect?.let { r ->
-            view.setCutoutGapPx(r.width() + (14 * metrics.density).toInt())
+            view.setCutoutGapPx(r.width() + (8 * metrics.density).toInt())
         }
 
         val lp = WindowManager.LayoutParams(

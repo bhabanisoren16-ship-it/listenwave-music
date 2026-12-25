@@ -1,2 +1,3 @@
-- Automatically clears update notifications, banners, and cached APK installers as soon as the app updates to the latest version and opens the latest UI changes.
-- Includes the redesigned cutout-centered Dynamic Island pill with album art and cyan waveform bars.
+- Compact Dynamic Island now displays only the album image in the status-bar capsule, expanding on tap into full music playback controls (Play/Pause, Previous, Next, Seek, Like, and Open Player).
+- Linked Android's system Dynamic Island / media capsules directly to Wave's active player screen.
+- Automatically clears update notifications, banners, and cached APK installers as soon as an update completes.

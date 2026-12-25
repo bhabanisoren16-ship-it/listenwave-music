@@ -84,14 +84,15 @@ struct DynamicIslandPopup: View {
         Group {
             if !expanded {
                 HStack(spacing: 0) {
-                    Artwork(url: song.thumbnailUrl, size: Art.row, corner: 6)
-                        .frame(width: 22, height: 22)
-                    Spacer()
-                        .frame(width: hasHardwareIsland ? 124 : 36)
-                    IslandBars(active: player.isPlaying)
+                    Artwork(url: song.thumbnailUrl, size: Art.row, corner: 7)
+                        .frame(width: 24, height: 24)
+                    if hasHardwareIsland {
+                        Spacer()
+                            .frame(width: 120)
+                    }
                 }
-                .padding(.horizontal, 7)
-                .frame(height: hasHardwareIsland ? 36 : 32)
+                .padding(.horizontal, 5)
+                .frame(height: hasHardwareIsland ? 36 : 34)
                 .contentShape(Capsule())
                 .onTapGesture {
                     withAnimation(.spring(response: 0.36, dampingFraction: 0.8)) {
@@ -259,27 +260,5 @@ struct DynamicIslandPopup: View {
     private func formatTime(_ seconds: Double) -> String {
         let total = max(0, Int(seconds))
         return String(format: "%d:%02d", total / 60, total % 60)
-    }
-}
-
-private struct IslandBars: View {
-    let active: Bool
-
-    var body: some View {
-        TimelineView(.animation(minimumInterval: 0.14, paused: !active)) { ctx in
-            let t = ctx.date.timeIntervalSinceReferenceDate
-            HStack(spacing: 2) {
-                ForEach(0..<6, id: \.self) { i in
-                    let wave = 0.5 + 0.5 * sin(t * 7.2 + Double(i) * 1.45)
-                    let frac: CGFloat = active
-                        ? (i < 4 ? (0.36 + 0.64 * CGFloat(wave)) : (0.16 + 0.22 * CGFloat(wave)))
-                        : (i < 4 ? 0.28 : 0.16)
-                    Capsule()
-                        .fill(Color(red: 0.0, green: 0.90, blue: 1.0))
-                        .frame(width: 2.1, height: max(2.2, 13.5 * frac))
-                }
-            }
-            .frame(width: 24, height: 15)
-        }
     }
 }

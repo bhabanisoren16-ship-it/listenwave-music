@@ -3,12 +3,8 @@ package com.wave.ui.island
 import android.os.Build
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -114,13 +110,13 @@ internal fun DynamicIslandHost(
             if (centerRect != null && centerRect.height() > 0) {
                 val pillHeightPx = 32.dp.toPx()
                 val topPx = (centerRect.top + (centerRect.height() - pillHeightPx) / 2f).coerceAtLeast(3.dp.toPx())
-                val gapDp = (centerRect.width().toDp() + 14.dp).coerceIn(30.dp, 68.dp)
+                val gapDp = (centerRect.width().toDp() + 8.dp).coerceIn(28.dp, 64.dp)
                 val expTop = maxOf(statusTopDp + 4.dp, centerRect.bottom.toDp() + 4.dp)
                 Triple(topPx.toDp(), gapDp, expTop)
             } else {
                 val topDp = ((statusTopDp - 32.dp) / 2f).coerceAtLeast(4.dp)
                 val expTop = (statusTopDp + 4.dp).coerceAtLeast(12.dp)
-                Triple(topDp, 32.dp, expTop)
+                Triple(topDp, 0.dp, expTop)
             }
         }
     }
@@ -172,8 +168,8 @@ internal fun DynamicIslandHost(
             Box(
                 modifier = Modifier
                     .widthIn(
-                        min = if (expanded) 300.dp else 96.dp,
-                        max = if (expanded) 360.dp else 180.dp,
+                        min = if (expanded) 300.dp else 34.dp,
+                        max = if (expanded) 360.dp else 140.dp,
                     )
                     .clip(shape)
                     .background(Color(0xFF000000), shape)
@@ -199,16 +195,17 @@ internal fun DynamicIslandHost(
             ) {
                 if (!expanded) {
                     Row(
-                        modifier = Modifier.height(32.dp).padding(horizontal = 6.dp),
+                        modifier = Modifier.height(34.dp).padding(horizontal = 5.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Artwork(
                             url = activeSong.thumbnailUrl.artworkAt(ROW_ART_PX),
-                            modifier = Modifier.size(22.dp),
-                            shape = RoundedCornerShape(6.dp),
+                            modifier = Modifier.size(24.dp),
+                            shape = RoundedCornerShape(7.dp),
                         )
-                        Spacer(Modifier.width(cutoutGapDp))
-                        IslandEqualizer(playing = playing, modifier = Modifier.padding(end = 3.dp))
+                        if (cutoutGapDp > 0.dp) {
+                            Spacer(Modifier.width(cutoutGapDp))
+                        }
                     }
                 } else {
                     Column(
@@ -352,7 +349,7 @@ internal fun DynamicIslandHost(
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Text(
-                                    "Allow over other apps to keep outside Wave",
+                                    "Link with Android Dynamic Island",
                                     color = Color(0xE6FFFFFF),
                                     fontSize = 11.5.sp,
                                     fontWeight = FontWeight.Medium,
@@ -369,66 +366,4 @@ internal fun DynamicIslandHost(
 private fun formatIslandTime(ms: Long): String {
     val total = (ms / 1000L).coerceAtLeast(0L)
     return "%d:%02d".format(total / 60L, total % 60L)
-}
-
-@Composable
-private fun IslandEqualizer(playing: Boolean, modifier: Modifier = Modifier) {
-    val transition = rememberInfiniteTransition(label = "islandEq")
-    val bar0 by transition.animateFloat(
-        initialValue = 0.45f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(380), RepeatMode.Reverse),
-        label = "b0",
-    )
-    val bar1 by transition.animateFloat(
-        initialValue = 1f,
-        targetValue = 0.38f,
-        animationSpec = infiniteRepeatable(tween(440), RepeatMode.Reverse),
-        label = "b1",
-    )
-    val bar2 by transition.animateFloat(
-        initialValue = 0.5f,
-        targetValue = 0.95f,
-        animationSpec = infiniteRepeatable(tween(340), RepeatMode.Reverse),
-        label = "b2",
-    )
-    val bar3 by transition.animateFloat(
-        initialValue = 0.9f,
-        targetValue = 0.42f,
-        animationSpec = infiniteRepeatable(tween(410), RepeatMode.Reverse),
-        label = "b3",
-    )
-    val bar4 by transition.animateFloat(
-        initialValue = 0.2f,
-        targetValue = 0.38f,
-        animationSpec = infiniteRepeatable(tween(360), RepeatMode.Reverse),
-        label = "b4",
-    )
-    val bar5 by transition.animateFloat(
-        initialValue = 0.3f,
-        targetValue = 0.18f,
-        animationSpec = infiniteRepeatable(tween(320), RepeatMode.Reverse),
-        label = "b5",
-    )
-    val cyan = Color(0xFF00E5FF)
-    val bars = if (playing) {
-        listOf(bar0, bar1, bar2, bar3, bar4, bar5)
-    } else {
-        listOf(0.28f, 0.34f, 0.28f, 0.34f, 0.18f, 0.18f)
-    }
-    Row(
-        modifier = modifier.height(15.dp),
-        horizontalArrangement = Arrangement.spacedBy(2.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        bars.forEach { frac ->
-            Box(
-                Modifier
-                    .width(2.dp)
-                    .height((14.dp * frac).coerceAtLeast(2.2.dp))
-                    .clip(CircleShape)
-                    .background(cyan),
-            )
-        }
-    }
 }

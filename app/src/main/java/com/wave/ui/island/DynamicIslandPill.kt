@@ -3,13 +3,9 @@ package com.wave.ui.island
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Bitmap
-import android.graphics.Canvas
-import android.graphics.Paint
 import android.graphics.PorterDuff
-import android.graphics.RectF
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
-import android.os.SystemClock
 import android.text.TextUtils
 import android.util.TypedValue
 import android.view.Gravity
@@ -26,7 +22,6 @@ import coil3.request.allowHardware
 import coil3.size.Precision
 import coil3.toBitmap
 import com.wave.ui.theme.AppIcons
-import kotlin.math.sin
 
 /**
  * Controllable Dynamic Island capsule displayed over the top cutout/status bar area on Android.
@@ -74,15 +69,14 @@ internal class DynamicIslandPill(
         setStroke(dp(1f).coerceAtLeast(1), 0x22FFFFFF)
     }
 
-    // Compact container: [Artwork] [Cutout Gap] [Cyan Waveform ||||..]
+    // Compact container: pure-black capsule showing ONLY the album image (and cutout clearance when centered over a camera hole)
     private val compactRow = LinearLayout(context).apply {
         orientation = LinearLayout.HORIZONTAL
         gravity = Gravity.CENTER_VERTICAL
-        setPadding(dp(6f), dp(5f), dp(8f), dp(5f))
+        setPadding(dp(5f), dp(5f), dp(5f), dp(5f))
     }
-    private val compactArt = roundedArtView(22f, 6f)
-    private val cutoutSpacer = View(context)
-    private val compactWaveform = IslandWaveformView(context)
+    private val compactArt = roundedArtView(24f, 7f)
+    private val cutoutSpacer = View(context).apply { visibility = View.GONE }
 
     // Expanded container
     private val expandedCol = LinearLayout(context).apply {
@@ -158,10 +152,9 @@ internal class DynamicIslandPill(
         clipToPadding = true
 
         compactRow.layoutParams = LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT)
-        compactRow.minimumHeight = dp(32f)
+        compactRow.minimumHeight = dp(34f)
         compactRow.addView(compactArt)
-        compactRow.addView(cutoutSpacer, LinearLayout.LayoutParams(dp(34f), dp(1f)))
-        compactRow.addView(compactWaveform, LinearLayout.LayoutParams(dp(26f), dp(16f)))
+        compactRow.addView(cutoutSpacer, LinearLayout.LayoutParams(0, dp(1f)))
         addView(compactRow)
 
         val headerRow = LinearLayout(context).apply {
@@ -211,7 +204,12 @@ internal class DynamicIslandPill(
 
     fun setCutoutGapPx(gapPx: Int) {
         val lp = cutoutSpacer.layoutParams ?: return
-        val target = gapPx.coerceIn(dp(28f), dp(72f))
+        val target = gapPx.coerceIn(0, dp(68f))
+        if (target <= 0) {
+            cutoutSpacer.visibility = View.GONE
+            return
+        }
+        cutoutSpacer.visibility = View.VISIBLE
         if (lp.width != target) {
             lp.width = target
             cutoutSpacer.layoutParams = lp
@@ -228,7 +226,6 @@ internal class DynamicIslandPill(
     }
 
     fun bind(state: State) {
-        compactWaveform.setPlaying(state.isPlaying)
         expandedTitle.text = state.title
         expandedArtist.text = state.artist.ifBlank { com.wave.i18n.Tr.t("Unknown artist") }
 
@@ -339,54 +336,5 @@ internal class DynamicIslandPill(
         val m = total / 60L
         val s = total % 60L
         return "%d:%02d".format(m, s)
-    }
-
-    private class IslandWaveformView(context: Context) : View(context) {
-        private val d = resources.displayMetrics.density
-        private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = 0xFF00E5FF.toInt()
-            style = Paint.Style.FILL
-        }
-        private val barRect = RectF()
-        private var playing = false
-
-        fun setPlaying(active: Boolean) {
-            if (playing == active) return
-            playing = active
-            invalidate()
-        }
-
-        override fun onDraw(canvas: Canvas) {
-            super.onDraw(canvas)
-            val w = width.toFloat()
-            val h = height.toFloat()
-            if (w <= 0f || h <= 0f) return
-            val count = 6
-            val barW = 2.1f * d
-            val gap = 2.0f * d
-            val totalW = count * barW + (count - 1) * gap
-            var x = (w - totalW) / 2f
-            val cy = h / 2f
-            val t = SystemClock.uptimeMillis() / 1000.0
-            val maxH = 13.5f * d
-            val minH = 2.2f * d
-            val radius = barW / 2f
-
-            for (i in 0 until count) {
-                val frac = if (!playing) {
-                    if (i < 4) 0.28f else 0.16f
-                } else {
-                    val phase = sin(t * 7.2 + i * 1.45).toFloat() * 0.5f + 0.5f
-                    if (i < 4) 0.36f + 0.64f * phase else 0.16f + 0.22f * phase
-                }
-                val bh = (maxH * frac).coerceAtLeast(minH)
-                barRect.set(x, cy - bh / 2f, x + barW, cy + bh / 2f)
-                canvas.drawRoundRect(barRect, radius, radius, paint)
-                x += barW + gap
-            }
-            if (playing && isAttachedToWindow) {
-                postInvalidateOnAnimation()
-            }
-        }
     }
 }
