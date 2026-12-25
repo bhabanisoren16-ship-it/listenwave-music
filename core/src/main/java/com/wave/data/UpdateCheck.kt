@@ -50,13 +50,13 @@ object UpdateCheck {
     private const val DOWNLOADS = "https://github.com/bhabanisoren16-ship-it/listenwave-music/releases/download"
     const val RELEASES_PAGE = "https://github.com/bhabanisoren16-ship-it/listenwave-music/releases"
     /** How often the automatic check goes online, at most. */
-    private const val AUTO_EVERY_MS = 30L * 60 * 1000
+    private const val AUTO_EVERY_MS = 15L * 60 * 1000
     /**
      * How often it goes online while a found release is waiting: on a day
      * with several releases, the one offered should be the newest, not the
      * first one this phone happened to see.
      */
-    private const val RECHECK_FOUND_MS = 20L * 60 * 1000
+    private const val RECHECK_FOUND_MS = 10L * 60 * 1000
     /** The processors releases carry their own APK for; anything else gets the universal one. */
     private val BUILT_FOR = listOf("arm64-v8a", "armeabi-v7a", "x86_64")
     private val TAG_IN_URL = Regex("""/releases/tag/v?([0-9][0-9A-Za-z.\-]*)$""")
@@ -337,6 +337,7 @@ object UpdateCheck {
         _pending.value = release
         // A version the user said "not now" to isn't offered again until the next one.
         if (prefs.getString("skipped", null) == release.version) return null
+        notifyIfNeeded(context, prefs, release)
         return release
     }
 
@@ -403,19 +404,23 @@ object UpdateCheck {
     private const val CHANNEL = "updates"
     private const val UPDATED_NOTIFY_ID = 73001
 
-    /** Checks in the background and, when there's a new version, says so in a notification with its latest changes. */
+    /** Checks in the background and, when there's a new version, says so in a notification with an Update button. */
     class Worker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
         override suspend fun doWork(): androidx.work.ListenableWorker.Result {
             if (!com.wave.data.settings.AppSettings.ui.value.checkForUpdates) return androidx.work.ListenableWorker.Result.success()
             val prefs = applicationContext.getSharedPreferences("updates", Context.MODE_PRIVATE)
-            val before = prefs.getString("notified", null)
             val release = checkIfDue(applicationContext) ?: return androidx.work.ListenableWorker.Result.success()
-            if (release.version != before) {
-                notify(applicationContext, release)
-                prefs.edit { putString("notified", release.version) }
-            }
+            notifyIfNeeded(applicationContext, prefs, release)
             return androidx.work.ListenableWorker.Result.success()
         }
+    }
+
+    private fun notifyIfNeeded(context: Context, prefs: android.content.SharedPreferences, release: Release) {
+        val token = "${release.version}:${release.notes.hashCode()}"
+        if (prefs.getString("notified", null) == token) return
+        if (prefs.getString("skipped", null) == release.version) return
+        notify(context, release)
+        prefs.edit { putString("notified", token) }
     }
 
     /** Formats release notes cleanly for notification summary / BigTextStyle. */
@@ -447,6 +452,7 @@ object UpdateCheck {
             .setContentTitle(com.wave.i18n.Tr.f("Wave {0} is out", release.version))
             .setContentText(shortText)
             .setContentIntent(open)
+            .addAction(com.wave.core.R.drawable.ic_stat_wave, com.wave.i18n.Tr.t("Update"), open)
             .setAutoCancel(true)
         if (summary.isNotBlank()) {
             builder.setStyle(NotificationCompat.BigTextStyle().bigText(summary))

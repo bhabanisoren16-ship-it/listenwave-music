@@ -55,6 +55,10 @@ object WhatsNew {
 
     /** Newest first. Add the coming version's notes at the top when releasing. */
     val NOTES: List<Pair<String, List<Note>>> = listOf(
+        "1.2.19" to listOf(
+            Note(AppIcons.SystemUpdate, "Direct Update button in notifications", "Update alerts now include an Update action button directly in the notification shade and appear faster across background and foreground checks."),
+            Note(AppIcons.NewReleases, "Automatic GitHub version & release pipeline", "Added automated version bumping, changelog generation, and release pushing so every pushed change builds and notifies listeners."),
+        ),
         "1.2.18" to listOf(
             Note(AppIcons.MusicNote, "Video options removed everywhere", "Removed the Videos search filter/section across mobile, desktop, and web, deleted the Song/Video player switch, and forced saved video-mode settings off after updates."),
         ),

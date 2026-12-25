@@ -1,0 +1,2 @@
+- **Notification Update button**: Added a direct `Update` button inside update notifications and shortened automatic check intervals to 15 minutes so updates arrive with an immediate action button.
+- **Automatic GitHub release pipeline**: Added an automated workflow (`auto-bump-release.yml`) and `scripts/push-latest.ps1` to auto-bump versions, generate latest changes, and push releases cleanly to GitHub.

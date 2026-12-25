@@ -1,0 +1,102 @@
+# Automatically bumps app/build.gradle.kts, generates changelog notes, and pushes/triggers
+# a new GitHub Release whenever app changes are pushed to main without a manual version bump.
+name: Auto Release Latest Version
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "app/**"
+      - "core/**"
+      - "shared/**"
+      - "tv/**"
+      - "wear/**"
+      - "desktop/**"
+      - "ios/**"
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: auto-bump-release
+  cancel-in-progress: false
+
+jobs:
+  bump-and-release:
+    if: >-
+      ${{ github.actor != 'github-actions[bot]' &&
+      !contains(github.event.head_commit.message, '[skip ci]') &&
+      !contains(github.event.head_commit.message, '[skip deploy]') &&
+      !contains(github.event.head_commit.message, '[auto-bump]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Check and bump version if current version is already released
+        id: bump
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cur_ver="$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts | head -n 1)"
+          cur_code="$(sed -n 's/.*versionCode = \([0-9]*\).*/\1/p' app/build.gradle.kts | head -n 1)"
+          draft="$(gh release view "v$cur_ver" --json isDraft -q .isDraft 2>/dev/null || echo missing)"
+          if [ "$draft" != "false" ]; then
+            echo "v$cur_ver is not yet published ($draft); Release workflow will handle it."
+            echo "bumped=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          # Increment patch component cleanly: X.Y.Z -> X.Y.(Z+1)
+          IFS='.' read -r major minor patch <<< "$cur_ver"
+          patch="${patch%%-*}"
+          next_patch=$((patch + 1))
+          next_ver="${major}.${minor}.${next_patch}"
+          next_code=$((cur_code + 1))
+
+          sed -i "s/versionCode = ${cur_code}/versionCode = ${next_code}/" app/build.gradle.kts
+          sed -i "s/versionName = \"${cur_ver}\"/versionName = \"${next_ver}\"/" app/build.gradle.kts
+
+          prev_tag="$(git tag --list 'v*' --sort=-v:refname | head -n 1 || true)"
+          range="${prev_tag:+${prev_tag}..HEAD}"
+          summary="$(git log ${range:-HEAD~5..HEAD} --no-merges --format='- %s' | grep -vE '^- (Auto-bump|Bump version|Release v)' | head -n 8 || true)"
+          if [ -z "$summary" ]; then
+            summary="- Latest app improvements and bug fixes."
+          fi
+
+          mkdir -p fastlane/metadata/android/en-US/changelogs docs/releases
+          printf '%s\n' "$summary" > "fastlane/metadata/android/en-US/changelogs/${next_code}.txt"
+          {
+            echo "**What's new in Wave v${next_ver}**"
+            printf '%s\n' "$summary"
+          } > "docs/releases/${next_ver}.md"
+
+          for f in site/index.html site/privacy/index.html site/assets/home.js; do
+            [ -f "$f" ] && sed -i "s/v${cur_ver}/v${next_ver}/g" "$f" || true
+          done
+          if [ -f site/ios/source.json ]; then
+            sed -i "s/\"version\": \"${cur_ver}\"/\"version\": \"${next_ver}\"/" site/ios/source.json
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Auto-bump to v${next_ver} (${next_code}) [auto-bump]"
+          git push origin main
+
+          echo "bumped=true" >> "$GITHUB_OUTPUT"
+          echo "version=${next_ver}" >> "$GITHUB_OUTPUT"
+
+      - name: Trigger Release, iOS, and Website builds for auto-bumped version
+        if: steps.bump.outputs.bumped == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh workflow run release.yml --ref main
+          gh workflow run ios.yml --ref main
+          gh workflow run pages.yml --ref main
