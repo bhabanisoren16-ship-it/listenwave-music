@@ -135,13 +135,7 @@ object Pages {
         val artists = browse(SearchFilter.ARTISTS)
         val albums = browse(SearchFilter.ALBUMS)
         val playlists = browse(SearchFilter.PLAYLISTS)
-        val videos = async {
-            runCatching {
-                songsIn(InnertubeParser.parseSearchPage(Innertube.search(query, SearchFilter.VIDEOS.params), includeVideos = true).rows)
-                    .take(20).map { ShelfItem(it.title, it.artist, it.thumbnailUrl, it.videoId, null, it.isExplicit == true) }
-            }
-        }
-        val all: List<Result<List<Any>>> = listOf(songs.await(), artists.await(), albums.await(), playlists.await(), videos.await())
+        val all: List<Result<List<Any>>> = listOf(songs.await(), artists.await(), albums.await(), playlists.await())
         all.firstOrNull { it.isSuccess }
             ?: throw (all.first().exceptionOrNull() ?: IllegalStateException("search failed"))
         Found(
@@ -149,7 +143,7 @@ object Pages {
             artists.await().getOrDefault(emptyList()),
             albums.await().getOrDefault(emptyList()),
             playlists.await().getOrDefault(emptyList()),
-            videos.await().getOrDefault(emptyList()),
+            emptyList(),
         )
     }
 

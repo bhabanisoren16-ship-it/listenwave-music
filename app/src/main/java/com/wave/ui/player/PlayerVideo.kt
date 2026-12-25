@@ -768,30 +768,3 @@ private fun fitVideo(view: TextureView, video: VideoSize) {
     matrix.setScale(frameW * scale / vw, frameH * scale / vh, vw / 2f, vh / 2f)
     view.setTransform(matrix)
 }
-
-/** The player's Song | Video switch, shown only for songs that have a video. An episode or a chapter is no song: its side of the switch reads Audio. */
-@Composable
-internal fun SongVideoToggle(videoMode: Boolean, onSelect: (Boolean) -> Unit, modifier: Modifier = Modifier, isEpisode: Boolean = false) {
-    Row(modifier.clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHigh)) {
-        Segment(Tr.f(if (isEpisode) "Audio" else "Song"), selected = !videoMode) { if (videoMode) onSelect(false) }
-        Segment(Tr.f("Video"), selected = videoMode) { if (!videoMode) onSelect(true) }
-    }
-}
-
-@Composable
-private fun Segment(label: String, selected: Boolean, onClick: () -> Unit) {
-    Box(
-        Modifier
-            .clip(CircleShape)
-            .background(if (selected) MaterialTheme.colorScheme.onSurface else Color.Transparent)
-            .clickable(onClickLabel = label, onClick = onClick)
-            .padding(horizontal = 20.dp, vertical = 7.dp),
-    ) {
-        Text(
-            label,
-            color = if (selected) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.onSurfaceVariant,
-            fontSize = 13.sp,
-            fontWeight = FontWeight.Medium,
-        )
-    }
-}

@@ -355,31 +355,8 @@ class PlayerConnection(private val context: Context) {
         // (an upgrade, a recovery) settles the toggle on what is actually playing.
         // A merged video source publishes its first side's item, whose address
         // is the picture-only one, so both video addresses count.
-        _videoMode.value = (mixing?.item ?: player.currentMediaItem)?.localConfiguration?.uri
-            ?.let { isVideoUri(it) || isVideoOnlyUri(it) } == true
-        _videoAvailable.value = AppSettings.playback.value.videoModeEnabled && id?.let { StreamResolver.hasVideo(it) } == true
-        // A song served without its response ever being parsed (from the cache,
-        // a download) has no answer yet: ask, and light the toggle if it has one.
-        if (id != null && !_videoAvailable.value && videoCheckId != id && AppSettings.playback.value.videoModeEnabled) {
-            videoCheckId = id
-            scope.launch {
-                // A song restored paused after a relaunch can be asked about
-                // before the probe's engine has warmed up: that ask comes
-                // back unanswered, which is not a no. Keep asking, a few
-                // seconds apart, while the song stays current and the answer
-                // stays unknown, so the switch still arrives on its own.
-                var tries = 0
-                while (_currentSong.value?.videoId == id && !StreamResolver.videoKnown(id) && tries < 6) {
-                    if (StreamResolver.videoAvailable(id)) {
-                        if (_currentSong.value?.videoId == id && AppSettings.playback.value.videoModeEnabled) _videoAvailable.value = true
-                        break
-                    }
-                    tries++
-                    if (!StreamResolver.videoKnown(id)) kotlinx.coroutines.delay(5_000)
-                }
-                if (videoCheckId == id) videoCheckId = null
-            }
-        }
+        _videoMode.value = false
+        _videoAvailable.value = false
         _videoSize.value = player.videoSize
         // Buffering on the way, with playback meant to go on (a quality switch
         // loading its stream, a stall), still counts as playing: the button
@@ -402,7 +379,7 @@ class PlayerConnection(private val context: Context) {
      */
     fun playVideo(song: Song, source: String? = null): Boolean {
         if (controller == null) return false
-        play(song, source, asVideo = AppSettings.playback.value.videoModeEnabled)
+        play(song, source, asVideo = false)
         return true
     }
 

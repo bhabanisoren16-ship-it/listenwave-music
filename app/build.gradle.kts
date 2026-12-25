@@ -20,8 +20,8 @@ android {
         applicationId = "com.wave.music"
         minSdk = 26
         targetSdk = 36
-        versionCode = 65
-        versionName = "1.2.17"
+        versionCode = 66
+        versionName = "1.2.18"
         // This version's changelog, shown as What's new when a release goes out before manual
         // in-app notes are written. Falls back to docs/releases/$versionName.md if needed.
         val fastlaneNotes = rootProject.file("fastlane/metadata/android/en-US/changelogs/$versionCode.txt")

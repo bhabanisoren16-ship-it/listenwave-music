@@ -357,8 +357,9 @@ class SearchViewModel(application: android.app.Application) : androidx.lifecycle
     }
 
     fun setFilter(filter: SearchFilter) {
-        if (_filter.value == filter) return
-        _filter.value = filter
+        val allowed = if (filter == SearchFilter.VIDEOS) SearchFilter.ALL else filter
+        if (_filter.value == allowed) return
+        _filter.value = allowed
         run()
     }
 

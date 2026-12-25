@@ -1,0 +1,1 @@
+- **Removed Video options everywhere**: Removed `Videos` filter/sections in Search across Android, Desktop, and Web, removed `Song | Video` toggle code, and disabled legacy saved `videoModeEnabled` flags upon upgrade so playback remains pure music.

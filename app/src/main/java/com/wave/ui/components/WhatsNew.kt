@@ -55,6 +55,9 @@ object WhatsNew {
 
     /** Newest first. Add the coming version's notes at the top when releasing. */
     val NOTES: List<Pair<String, List<Note>>> = listOf(
+        "1.2.18" to listOf(
+            Note(AppIcons.MusicNote, "Video options removed everywhere", "Removed the Videos search filter/section across mobile, desktop, and web, deleted the Song/Video player switch, and forced saved video-mode settings off after updates."),
+        ),
         "1.2.17" to listOf(
             Note(AppIcons.PictureInPicture, "System Dynamic Island & Live Pill audit fixes", "Removed remaining fake overlay files, fixed iOS Now Playing playbackRate/artwork sync & remote command deduplication, and wired Android Media3 DefaultMediaNotificationProvider, player commands, content:// artwork, and Android 13+ notification permissions."),
         ),

@@ -1315,8 +1315,11 @@ object AppSettings {
 
     private fun publish(stored: SettingsState) {
         // Curves saved by the seven-band equalizer are redrawn on fifteen bands.
-        val s = if (stored.equalizer.bands.size == EQ_BANDS_HZ.size) stored
+        val resampled = if (stored.equalizer.bands.size == EQ_BANDS_HZ.size) stored
         else stored.copy(equalizer = stored.equalizer.copy(bands = resampleBands(stored.equalizer.bands)))
+        // Music videos option is permanently disabled across upgrades as well as fresh installs.
+        val s = if (!resampled.playback.videoModeEnabled) resampled
+        else resampled.copy(playback = resampled.playback.copy(videoModeEnabled = false))
         _state.value = s
         _theme.value = s.theme
         _sound.value = s.sound

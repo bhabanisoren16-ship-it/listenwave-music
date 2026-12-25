@@ -35,7 +35,6 @@ function shelvesFor(results: SearchResults): Shelf[] {
     shelf('Albums', results.albums, 'square'),
     shelf('Songs', results.songs, 'tracks'),
     shelf('Playlists', results.playlists, 'square'),
-    shelf('Videos', results.videos, 'video'),
   ].filter((s): s is Shelf => !!s);
 }
 

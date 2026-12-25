@@ -621,7 +621,7 @@ internal fun SearchPage(
                         Box(Modifier.padding(horizontal = GUTTER - 12.dp)) { ChromeSongResultRow(found.songs[i], found.songs, i) }
                     }
                 }
-                listOf("Artists" to found.artists, "Albums" to found.albums, "Playlists" to found.playlists, "Videos" to found.videos).forEach { (title, list) ->
+                listOf("Artists" to found.artists, "Albums" to found.albums, "Playlists" to found.playlists).forEach { (title, list) ->
                     section(title, list.size, 4) { i ->
                         item(key = "$title:$i:${list[i].browseId ?: list[i].videoId}") {
                             Box(Modifier.padding(horizontal = GUTTER - 12.dp)) { ChromeItemResultRow(list[i]) { ChromeSearchHits.open(list[i], onOpenAny) } }
