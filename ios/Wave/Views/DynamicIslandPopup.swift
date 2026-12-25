@@ -26,12 +26,12 @@ struct DynamicIslandPopup: View {
             let safeTop = geo.safeAreaInsets.top
             // Align snugly inside the Dynamic Island band on Face ID / Island iPhones, or cleanly under the bar on older screens.
             let topPad: CGFloat = expanded
-                ? max(12, safeTop > 48 ? safeTop - 40 : safeTop + 6)
-                : (safeTop >= 52 ? 11 : max(8, safeTop + 4))
+                ? max(12, safeTop > 48 ? safeTop + 6 : safeTop + 6)
+                : (safeTop >= 52 ? 11 : max(6, safeTop - 2))
 
             if let song = player.current, !hidden, dismissedId != song.videoId {
                 VStack {
-                    capsuleView(for: song)
+                    capsuleView(for: song, hasHardwareIsland: safeTop >= 52)
                         .padding(.top, topPad)
                         .padding(.horizontal, 12)
                     Spacer(minLength: 0)
@@ -76,44 +76,22 @@ struct DynamicIslandPopup: View {
     }
 
     @ViewBuilder
-    private func capsuleView(for song: Song) -> some View {
-        let shape = RoundedRectangle(cornerRadius: expanded ? 30 : 22, style: .continuous)
+    private func capsuleView(for song: Song, hasHardwareIsland: Bool) -> some View {
+        let shape = RoundedRectangle(cornerRadius: expanded ? 30 : 20, style: .continuous)
         let liked = library.isLiked(song)
         let dur = player.duration
 
         Group {
             if !expanded {
-                HStack(spacing: 9) {
-                    Artwork(url: song.thumbnailUrl, size: Art.row, corner: 7)
-                        .frame(width: 24, height: 24)
-                    VStack(alignment: .leading, spacing: 0.5) {
-                        Text(song.title)
-                            .font(.system(size: 12.5, weight: .semibold))
-                            .foregroundStyle(.white)
-                            .lineLimit(1)
-                        if popping && !song.artist.isEmpty {
-                            Text(song.artist)
-                                .font(.system(size: 10.5))
-                                .foregroundStyle(.white.opacity(0.68))
-                                .lineLimit(1)
-                                .transition(.opacity)
-                        }
-                    }
+                HStack(spacing: 0) {
+                    Artwork(url: song.thumbnailUrl, size: Art.row, corner: 6)
+                        .frame(width: 22, height: 22)
+                    Spacer()
+                        .frame(width: hasHardwareIsland ? 124 : 36)
                     IslandBars(active: player.isPlaying)
-                    Button {
-                        player.toggle()
-                    } label: {
-                        Image(systemName: player.isPlaying ? "pause.fill" : "play.fill")
-                            .font(.system(size: 12.5, weight: .bold))
-                            .foregroundStyle(.white)
-                            .frame(width: 26, height: 26)
-                            .contentShape(Circle())
-                    }
-                    .buttonStyle(.plain)
                 }
-                .padding(.horizontal, 10)
-                .padding(.vertical, popping ? 7 : 6)
-                .frame(minWidth: popping ? 216 : 190, maxWidth: popping ? 276 : 244)
+                .padding(.horizontal, 7)
+                .frame(height: hasHardwareIsland ? 36 : 32)
                 .contentShape(Capsule())
                 .onTapGesture {
                     withAnimation(.spring(response: 0.36, dampingFraction: 0.8)) {
@@ -258,8 +236,8 @@ struct DynamicIslandPopup: View {
                 .frame(maxWidth: 360)
             }
         }
-        .background(Color(red: 0.043, green: 0.047, blue: 0.063).opacity(0.96), in: shape)
-        .overlay(shape.stroke(.white.opacity(0.16), lineWidth: 0.8))
+        .background(Color.black, in: shape)
+        .overlay(shape.stroke(.white.opacity(0.14), lineWidth: 0.8))
         .shadow(color: .black.opacity(0.35), radius: 14, y: 6)
         .gesture(
             DragGesture(minimumDistance: 16)
@@ -291,16 +269,17 @@ private struct IslandBars: View {
         TimelineView(.animation(minimumInterval: 0.14, paused: !active)) { ctx in
             let t = ctx.date.timeIntervalSinceReferenceDate
             HStack(spacing: 2) {
-                ForEach(0..<3, id: \.self) { i in
-                    let h: CGFloat = active
-                        ? 4 + 8 * CGFloat(0.5 + 0.5 * sin(t * 7.5 + Double(i) * 1.6))
-                        : 4
+                ForEach(0..<6, id: \.self) { i in
+                    let wave = 0.5 + 0.5 * sin(t * 7.2 + Double(i) * 1.45)
+                    let frac: CGFloat = active
+                        ? (i < 4 ? (0.36 + 0.64 * CGFloat(wave)) : (0.16 + 0.22 * CGFloat(wave)))
+                        : (i < 4 ? 0.28 : 0.16)
                     Capsule()
-                        .fill(Theme.accent)
-                        .frame(width: 2.2, height: h)
+                        .fill(Color(red: 0.0, green: 0.90, blue: 1.0))
+                        .frame(width: 2.1, height: max(2.2, 13.5 * frac))
                 }
             }
-            .frame(width: 12, height: 14)
+            .frame(width: 24, height: 15)
         }
     }
 }

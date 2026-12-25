@@ -153,6 +153,20 @@ object DynamicIsland {
         val wm = context.getSystemService(WindowManager::class.java) ?: return null
         val metrics = context.resources.displayMetrics
         val maxWidth = (metrics.widthPixels - (24 * metrics.density).toInt()).coerceAtMost((360 * metrics.density).toInt())
+        val statusResId = context.resources.getIdentifier("status_bar_height", "dimen", "android")
+        val statusHeightPx = if (statusResId > 0) context.resources.getDimensionPixelSize(statusResId) else (32 * metrics.density).toInt()
+        val cutoutRect = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            val cutout = wm.currentWindowMetrics.windowInsets.displayCutout
+            val centerX = metrics.widthPixels / 2
+            cutout?.boundingRects?.firstOrNull { r -> r.left <= centerX + r.width() && r.right >= centerX - r.width() }
+        } else null
+        val compactHeightPx = (32 * metrics.density).toInt()
+        val compactY = if (cutoutRect != null && cutoutRect.height() > 0) {
+            (cutoutRect.top + (cutoutRect.height() - compactHeightPx) / 2).coerceAtLeast((3 * metrics.density).toInt())
+        } else {
+            ((statusHeightPx - compactHeightPx) / 2).coerceAtLeast((4 * metrics.density).toInt())
+        }
+        val expandedY = maxOf(statusHeightPx + (4 * metrics.density).toInt(), (cutoutRect?.bottom ?: 0) + (4 * metrics.density).toInt())
 
         val view = DynamicIslandPill(
             context = context,
@@ -160,7 +174,12 @@ object DynamicIsland {
             onExpandToggle = { expanded ->
                 mainHandler.removeCallbacks(progressTick)
                 if (expanded) mainHandler.post(progressTick)
-                pill?.let { p -> layoutParams?.let { lp -> runCatching { wm.updateViewLayout(p, lp) } } }
+                pill?.let { p ->
+                    layoutParams?.let { lp ->
+                        lp.y = if (expanded) expandedY else compactY
+                        runCatching { wm.updateViewLayout(p, lp) }
+                    }
+                }
             },
             onPlayPause = {
                 val p = activePlayer ?: return@DynamicIslandPill
@@ -194,6 +213,10 @@ object DynamicIsland {
             },
         )
 
+        cutoutRect?.let { r ->
+            view.setCutoutGapPx(r.width() + (14 * metrics.density).toInt())
+        }
+
         val lp = WindowManager.LayoutParams(
             WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.WRAP_CONTENT,
@@ -202,7 +225,7 @@ object DynamicIsland {
             PixelFormat.TRANSLUCENT,
         ).apply {
             gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
-            y = (6 * metrics.density).toInt()
+            y = compactY
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
                 layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
             }

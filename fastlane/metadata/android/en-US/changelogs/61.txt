@@ -1,0 +1,1 @@
+- Redesigned the Dynamic Island compact pill to wrap cleanly around the camera cutout with album art on the left and cyan animated waveform bars on the right, expanding on tap.
