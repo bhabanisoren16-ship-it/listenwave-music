@@ -16,8 +16,6 @@ struct DynamicIslandPopup: View {
 
     @State private var expanded = false
     @State private var dismissedId: String?
-    @State private var popping = false
-    @State private var popTask: Task<Void, Never>?
     @State private var dragging = false
     @State private var dragFrac: Double = 0
 
@@ -26,7 +24,7 @@ struct DynamicIslandPopup: View {
             let safeTop = geo.safeAreaInsets.top
             // Align snugly inside the Dynamic Island band on Face ID / Island iPhones, or cleanly under the bar on older screens.
             let topPad: CGFloat = expanded
-                ? max(12, safeTop > 48 ? safeTop + 6 : safeTop + 6)
+                ? max(12, safeTop + 6)
                 : (safeTop >= 52 ? 11 : max(6, safeTop - 2))
 
             if let song = player.current, !hidden, dismissedId != song.videoId {
@@ -42,36 +40,12 @@ struct DynamicIslandPopup: View {
             }
         }
         .onChange(of: player.current?.videoId) { id in
-            guard let id else {
+            guard id != nil else {
                 expanded = false
                 dismissedId = nil
-                popping = false
-                popTask?.cancel()
                 return
             }
             dismissedId = nil
-            triggerPop()
-        }
-        .onChange(of: player.isPlaying) { playing in
-            if playing, player.current != nil {
-                triggerPop()
-            }
-        }
-    }
-
-    private func triggerPop() {
-        popTask?.cancel()
-        withAnimation(.spring(response: 0.36, dampingFraction: 0.78)) {
-            popping = true
-        }
-        popTask = Task {
-            try? await Task.sleep(nanoseconds: 3_000_000_000)
-            guard !Task.isCancelled else { return }
-            await MainActor.run {
-                withAnimation(.spring(response: 0.4, dampingFraction: 0.84)) {
-                    popping = false
-                }
-            }
         }
     }
 
@@ -88,16 +62,15 @@ struct DynamicIslandPopup: View {
                         .frame(width: 24, height: 24)
                     if hasHardwareIsland {
                         Spacer()
-                            .frame(width: 120)
+                            .frame(width: 130)
                     }
                 }
                 .padding(.horizontal, 5)
-                .frame(height: hasHardwareIsland ? 36 : 34)
+                .frame(height: hasHardwareIsland ? 37 : 34)
                 .contentShape(Capsule())
                 .onTapGesture {
                     withAnimation(.spring(response: 0.36, dampingFraction: 0.8)) {
                         expanded = true
-                        popping = false
                     }
                 }
             } else {
@@ -240,6 +213,7 @@ struct DynamicIslandPopup: View {
         .background(Color.black, in: shape)
         .overlay(shape.stroke(.white.opacity(0.14), lineWidth: 0.8))
         .shadow(color: .black.opacity(0.35), radius: 14, y: 6)
+        .offset(x: (!expanded && hasHardwareIsland) ? -14 : 0)
         .gesture(
             DragGesture(minimumDistance: 16)
                 .onEnded { v in
@@ -250,7 +224,6 @@ struct DynamicIslandPopup: View {
                     } else if v.translation.height > 28, !expanded {
                         withAnimation(.spring(response: 0.36, dampingFraction: 0.8)) {
                             expanded = true
-                            popping = false
                         }
                     }
                 }

@@ -167,6 +167,7 @@ object DynamicIsland {
             ((statusHeightPx - compactHeightPx) / 2).coerceAtLeast((4 * metrics.density).toInt())
         }
         val expandedY = maxOf(statusHeightPx + (4 * metrics.density).toInt(), (cutoutRect?.bottom ?: 0) + (4 * metrics.density).toInt())
+        val compactX = if (cutoutRect != null) -(14 * metrics.density).toInt() else 0
 
         val view = DynamicIslandPill(
             context = context,
@@ -176,6 +177,7 @@ object DynamicIsland {
                 if (expanded) mainHandler.post(progressTick)
                 pill?.let { p ->
                     layoutParams?.let { lp ->
+                        lp.x = if (expanded) 0 else compactX
                         lp.y = if (expanded) expandedY else compactY
                         runCatching { wm.updateViewLayout(p, lp) }
                     }
@@ -225,6 +227,7 @@ object DynamicIsland {
             PixelFormat.TRANSLUCENT,
         ).apply {
             gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
+            x = compactX
             y = compactY
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
                 layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES

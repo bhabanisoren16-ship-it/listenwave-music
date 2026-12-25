@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
@@ -167,6 +168,7 @@ internal fun DynamicIslandHost(
 
             Box(
                 modifier = Modifier
+                    .offset(x = if (!expanded && cutoutGapDp > 0.dp) (-14).dp else 0.dp)
                     .widthIn(
                         min = if (expanded) 300.dp else 34.dp,
                         max = if (expanded) 360.dp else 140.dp,
