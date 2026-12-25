@@ -178,9 +178,29 @@ fun UpdateDialog(
                 }
             }
             error?.let {
-                Text(it, color = MaterialTheme.colorScheme.onErrorContainer, style = MaterialTheme.typography.bodyMedium,
+                val signatureConflict = it.contains("signed differently", ignoreCase = true)
+                Column(
                     modifier = Modifier.fillMaxWidth().clip(AppShapes.medium)
-                        .background(MaterialTheme.colorScheme.errorContainer).padding(16.dp))
+                        .background(MaterialTheme.colorScheme.errorContainer).padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Text(it, color = MaterialTheme.colorScheme.onErrorContainer, style = MaterialTheme.typography.bodyMedium)
+                    if (signatureConflict) {
+                        androidx.compose.material3.OutlinedButton(
+                            onClick = {
+                                runCatching {
+                                    context.startActivity(
+                                        Intent(Intent.ACTION_DELETE, "package:${context.packageName}".toUri())
+                                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                                    )
+                                }
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Text("Uninstall old app")
+                        }
+                    }
+                }
             }
             Spacer(Modifier.height(4.dp))
         }

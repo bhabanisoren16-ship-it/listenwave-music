@@ -134,6 +134,16 @@ object MusicRepository {
     private var homeMoreJob: Job? = null
     private var libraryWarmJob: Job? = null
 
+    /** Clears cached Home shelves on disk after an app update so the latest UI and sections load fresh. */
+    fun clearHomeCache(context: Context) {
+        homeFile = File(context.filesDir, "home.json")
+        runCatching { File(context.filesDir, "home.json").delete() }
+        savedHomeLocale = null
+        homeMoreLocale = null
+        homeSavedAt = 0L
+        _homeMore.value = emptyList()
+    }
+
     /**
      * Remembers where Home is kept, and returns the first page saved last
      * time, so the app can open on it while the fresh one loads.

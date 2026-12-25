@@ -283,11 +283,26 @@ fun AppUpdateScreen(
                                 style = MaterialTheme.typography.bodyMedium,
                             )
                             if (conflict) {
-                                OutlinedButton(
-                                    onClick = { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, release.page.toUri())) } },
-                                    modifier = Modifier.fillMaxWidth(),
-                                ) {
-                                    Text("Open release page")
+                                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                                    OutlinedButton(
+                                        onClick = {
+                                            runCatching {
+                                                context.startActivity(
+                                                    Intent(Intent.ACTION_DELETE, "package:${context.packageName}".toUri())
+                                                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                                                )
+                                            }
+                                        },
+                                        modifier = Modifier.weight(1f),
+                                    ) {
+                                        Text("Uninstall old app")
+                                    }
+                                    OutlinedButton(
+                                        onClick = { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, release.page.toUri())) } },
+                                        modifier = Modifier.weight(1f),
+                                    ) {
+                                        Text("Release page")
+                                    }
                                 }
                             }
                         }

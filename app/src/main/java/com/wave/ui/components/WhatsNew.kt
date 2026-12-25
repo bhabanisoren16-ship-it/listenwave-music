@@ -55,6 +55,9 @@ object WhatsNew {
 
     /** Newest first. Add the coming version's notes at the top when releasing. */
     val NOTES: List<Pair<String, List<Note>>> = listOf(
+        "1.2.20" to listOf(
+            Note(AppIcons.AutoAwesome, "Latest update features activated immediately", "Purges old version disk caches in WaveApp startup before drawing the first frame, forces fresh RemoteConfig & Home features immediately, and adds 1-tap Uninstall & Release actions for mismatched APK signatures."),
+        ),
         "1.2.19" to listOf(
             Note(AppIcons.SystemUpdate, "Direct Update button in notifications", "Update alerts now include an Update action button directly in the notification shade and appear faster across background and foreground checks."),
             Note(AppIcons.NewReleases, "Automatic GitHub version & release pipeline", "Added automated version bumping, changelog generation, and release pushing so every pushed change builds and notifies listeners."),

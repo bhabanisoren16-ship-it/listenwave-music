@@ -1,0 +1,2 @@
+- **Immediate post-update feature activation**: Clears stale pre-update Home disk caches and refreshes RemoteConfig & recommendations right inside `WaveApp.onCreate` before frame #1 renders.
+- **1-tap signature conflict helper**: Adds a direct `Uninstall old app` button inside the update screen and dialog if an older APK uses a different signing key.

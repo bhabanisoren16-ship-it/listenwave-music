@@ -88,6 +88,19 @@ class WaveApp : Application(), SingletonImageLoader.Factory {
         com.wave.data.spotify.SpotifyWebPlayer.account = {
             if (com.wave.ui.spotify.SpotifyConnection.connected.value) com.wave.ui.spotify.SpotifyConnection.cookie() else null
         }
+        val upgradePrefs = getSharedPreferences("app_upgrade", MODE_PRIVATE)
+        val previousVersionCode = upgradePrefs.getInt("version_code", -1)
+        val justUpdated = previousVersionCode in 1 until BuildConfig.VERSION_CODE
+        if (previousVersionCode != BuildConfig.VERSION_CODE) {
+            upgradePrefs.edit().putInt("version_code", BuildConfig.VERSION_CODE).apply()
+        }
+        if (justUpdated) {
+            ScreenCache.clear()
+            MusicRepository.clearHomeCache(this)
+            com.wave.data.UpdateCheck.onInstalled(this)
+            com.wave.data.config.RemoteConfig.refresh(force = true)
+            MusicRepository.refreshHomeRecommendations()
+        }
         // Last session's Home, shown at once and refreshed in the background.
         // Kept under the country and language it was made for: opened somewhere else, Home is fetched afresh.
         MusicRepository.init(this)?.let { saved ->
