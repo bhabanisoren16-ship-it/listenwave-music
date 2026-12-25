@@ -338,7 +338,7 @@ object MusicRepository {
     private suspend fun shelvesOf(browseId: String): List<HomeShelf> {
         val response = Innertube.browse(browseId)
         return InnertubeParser.parseHome(response).ifEmpty { InnertubeParser.parseHomeContinuation(response) }
-            .filter { it.items.isNotEmpty() }
+            .filter { it.items.isNotEmpty() && !isVideoShelf(it) }
     }
 
     private var seedCache: Pair<List<String>, Fetched>? = null

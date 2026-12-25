@@ -61,7 +61,7 @@ object ExploreFeed {
         }
         val newTiles = releases.getOrDefault(emptyList()).filterNot { it.videos }.flatMap { shelf ->
             shelf.items
-                .filter { it.browseId != null && !isRegionalVideoChart(it.title) }
+                .filter { it.browseId != null && !it.video && !isRegionalVideoChart(it.title) }
                 .map { Tile.Item(it, shelf.title, Kind.NEW) }
         }.sortedByDescending { !it.item.thumbnailUrl.isNullOrBlank() }
         val artistNames = artists.map { it.name.trim().lowercase() }.filter { it.isNotBlank() }.toSet()
@@ -69,7 +69,7 @@ object ExploreFeed {
             shelf.items
                 .filter { item ->
                     val id = item.browseId ?: return@filter false
-                    !id.startsWith("UC") && !isRegionalVideoChart(item.title)
+                    !item.video && !id.startsWith("UC") && !isRegionalVideoChart(item.title)
                 }
                 .map { Tile.Item(it, shelf.title, Kind.CHART) }
         }.sortedWith(
@@ -89,6 +89,7 @@ object ExploreFeed {
         return t.contains("top weekly videos") ||
             t.contains("weekly top videos") ||
             t.contains("trending videos") ||
+            t.contains("top music videos") ||
             t.contains("music videos")
     }
 
