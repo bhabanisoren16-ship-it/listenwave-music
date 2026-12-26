@@ -149,6 +149,8 @@ fun SearchScreen(
     val libraryLists by vm.libraryLists.collectAsState()
     val addons by vm.addons.collectAsState()
     val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val appContext = androidx.compose.ui.platform.LocalContext.current
+    androidx.compose.runtime.LaunchedEffect(Unit) { SearchRecents.init(appContext) }
     val focus = LocalFocusManager.current
     var focused by remember { mutableStateOf(false) }
     // The search button tapped again while here: the cursor goes into the bar, keyboard up.
@@ -186,12 +188,17 @@ fun SearchScreen(
     }
 
     // An add-on's track plays as the same song from YouTube Music, started on the add-on's stream.
+    val recordAndPlay: (Song) -> Unit = { song ->
+        focus.clearFocus()
+        SearchRecents.add(appContext, song)
+        onPlay(song)
+    }
     val playHit: (AddonHit) -> Unit = { hit ->
         focus.clearFocus()
         vm.remember(query)
         scope.launch {
             val song = vm.songFor(hit)
-            if (song != null) onPlay(song) else com.wave.data.Pills.error(com.wave.i18n.Tr.f("Couldn't find \"{0}\" to play", hit.track.title))
+            if (song != null) recordAndPlay(song) else com.wave.data.Pills.error(com.wave.i18n.Tr.f("Couldn't find \"{0}\" to play", hit.track.title))
         }
     }
 
@@ -210,36 +217,73 @@ fun SearchScreen(
             style = MaterialTheme.typography.displaySmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Black, letterSpacing = (-0.5).sp),
             modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 4.dp),
         )
-        TextField(
-            value = fieldValue,
-            onValueChange = { fieldValue = it; vm.onQueryChange(it.text) },
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)
-                .then(if (poster) Modifier.posterGlass(CircleShape) else Modifier)
-                .focusRequester(field)
-                .onFocusChanged { focused = it.isFocused },
-            singleLine = true,
-            shape = CircleShape,
-            placeholder = { Text(source.placeholder) },
-            leadingIcon = {
-                SearchLeadingIcon(explore != null && searching, onBack = leave,
-                    onSearch = { field.requestFocus(); keyboard?.show() })
-            },
-            trailingIcon = {
-                if (query.isNotEmpty()) {
-                    IconButton(onClick = { vm.onQueryChange("") }) { Icon(ImageVector.vectorResource(AppIcons.Close), "Clear") }
-                } else if (onRecognize != null) {
-                    IconButton(onClick = onRecognize) { Icon(ImageVector.vectorResource(AppIcons.GraphicEq), "Name a song playing nearby") }
+        val showSpotifySearchHeader = explore != null && searching
+        if (showSpotifySearchHeader) {
+            Row(
+                Modifier.fillMaxWidth().padding(start = 6.dp, end = 16.dp, top = 8.dp, bottom = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                IconButton(onClick = leave, modifier = Modifier.size(44.dp)) {
+                    Icon(ImageVector.vectorResource(AppIcons.ArrowBack), "Back to Explore")
                 }
-            },
-            colors = TextFieldDefaults.colors(
-                focusedIndicatorColor = Color.Transparent,
-                unfocusedIndicatorColor = Color.Transparent,
-                focusedContainerColor = if (poster) Color.Transparent else MaterialTheme.colorScheme.surfaceContainerHigh,
-                unfocusedContainerColor = if (poster) Color.Transparent else MaterialTheme.colorScheme.surfaceContainerHigh,
-            ),
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-            keyboardActions = KeyboardActions(onSearch = { submit(query) }),
-        )
+                TextField(
+                    value = fieldValue,
+                    onValueChange = { fieldValue = it; vm.onQueryChange(it.text) },
+                    modifier = Modifier.weight(1f)
+                        .focusRequester(field)
+                        .onFocusChanged { focused = it.isFocused },
+                    singleLine = true,
+                    shape = RoundedCornerShape(8.dp),
+                    placeholder = { Text(source.placeholder, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                    trailingIcon = {
+                        if (query.isNotEmpty()) {
+                            IconButton(onClick = { vm.onQueryChange("") }) { Icon(ImageVector.vectorResource(AppIcons.Close), "Clear") }
+                        } else if (onRecognize != null) {
+                            IconButton(onClick = onRecognize) { Icon(ImageVector.vectorResource(AppIcons.GraphicEq), "Name a song playing nearby") }
+                        }
+                    },
+                    colors = TextFieldDefaults.colors(
+                        focusedIndicatorColor = Color.Transparent,
+                        unfocusedIndicatorColor = Color.Transparent,
+                        focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    ),
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                    keyboardActions = KeyboardActions(onSearch = { submit(query) }),
+                )
+            }
+        } else {
+            TextField(
+                value = fieldValue,
+                onValueChange = { fieldValue = it; vm.onQueryChange(it.text) },
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)
+                    .then(if (poster) Modifier.posterGlass(CircleShape) else Modifier)
+                    .focusRequester(field)
+                    .onFocusChanged { focused = it.isFocused },
+                singleLine = true,
+                shape = CircleShape,
+                placeholder = { Text(source.placeholder) },
+                leadingIcon = {
+                    SearchLeadingIcon(explore != null && searching, onBack = leave,
+                        onSearch = { field.requestFocus(); keyboard?.show() })
+                },
+                trailingIcon = {
+                    if (query.isNotEmpty()) {
+                        IconButton(onClick = { vm.onQueryChange("") }) { Icon(ImageVector.vectorResource(AppIcons.Close), "Clear") }
+                    } else if (onRecognize != null) {
+                        IconButton(onClick = onRecognize) { Icon(ImageVector.vectorResource(AppIcons.GraphicEq), "Name a song playing nearby") }
+                    }
+                },
+                colors = TextFieldDefaults.colors(
+                    focusedIndicatorColor = Color.Transparent,
+                    unfocusedIndicatorColor = Color.Transparent,
+                    focusedContainerColor = if (poster) Color.Transparent else MaterialTheme.colorScheme.surfaceContainerHigh,
+                    unfocusedContainerColor = if (poster) Color.Transparent else MaterialTheme.colorScheme.surfaceContainerHigh,
+                ),
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                keyboardActions = KeyboardActions(onSearch = { submit(query) }),
+            )
+        }
         // Where to look, while the bar is in use.
         // They stay while focused themselves: moving down to them takes the focus off the bar.
         androidx.compose.animation.AnimatedVisibility(
@@ -256,7 +300,7 @@ fun SearchScreen(
         }
         when {
             !searching -> explore?.invoke()
-            source == SearchSource.LIBRARY -> LibraryResults(query, library, libraryLists, contentPadding, currentVideoId, isPlaying, { focus.clearFocus(); onPlay(it) }, onPlayNext, onAddToQueue, { focus.clearFocus(); onOpenList(it) })
+            source == SearchSource.LIBRARY -> LibraryResults(query, library, libraryLists, contentPadding, currentVideoId, isPlaying, recordAndPlay, onPlayNext, onAddToQueue, { focus.clearFocus(); onOpenList(it) })
             source == SearchSource.ADDONS -> AddonResults(
                 query, addons, recentAddon, contentPadding,
                 onPick = { vm.onQueryChange(it) },
@@ -272,7 +316,7 @@ fun SearchScreen(
                 live = live,
                 currentVideoId = currentVideoId,
                 isPlaying = isPlaying,
-                onPlay = { focus.clearFocus(); onPlay(it) },
+                onPlay = recordAndPlay,
                 onPlayNext = onPlayNext,
                 onAddToQueue = onAddToQueue,
                 onBrowse = { focus.clearFocus(); onBrowse(it) },
@@ -286,7 +330,7 @@ fun SearchScreen(
                         FilterChip(selected = f == filter, onClick = { vm.setFilter(f) }, label = { Text(f.label) })
                     }
                 }
-                Results(results, contentPadding, currentVideoId, isPlaying, onPlay, onPlayNext, onAddToQueue, onBrowse, vm::retry,
+                Results(results, contentPadding, currentVideoId, isPlaying, recordAndPlay, onPlayNext, onAddToQueue, onBrowse, vm::retry,
                     more = moreResults, onLoadMore = vm::loadMore)
             }
         }
@@ -358,9 +402,14 @@ private fun Typing(
     onAddToQueue: (Song) -> Unit = {},
     onBrowse: (BrowseItem) -> Unit = {},
 ) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    androidx.compose.runtime.LaunchedEffect(Unit) { SearchRecents.init(context) }
+    val searchRecentSongs by SearchRecents.songs.collectAsState()
     val historyRecords by com.wave.data.history.History.records.collectAsState()
-    val recentSongs = androidx.compose.runtime.remember(historyRecords) {
-        com.wave.data.history.History.recents(historyRecords, limit = 30)
+    val recentSongs = androidx.compose.runtime.remember(searchRecentSongs, historyRecords) {
+        (searchRecentSongs + com.wave.data.history.History.recents(historyRecords, limit = 30))
+            .distinctBy { it.videoId }
+            .take(30)
     }
     val likedIds by com.wave.data.library.LibraryStore.liked.collectAsState()
     LazyColumn(state = rememberSearchListState(), contentPadding = contentPadding, modifier = Modifier.fillMaxSize()) {
@@ -378,7 +427,7 @@ private fun Typing(
                 if (recentSongs.isNotEmpty()) {
                     item(key = "recents-header") {
                         Row(
-                            Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 6.dp),
+                            Modifier.fillMaxWidth().padding(start = 16.dp, end = 12.dp, top = 12.dp, bottom = 8.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Text(
@@ -396,18 +445,27 @@ private fun Typing(
                             liked = liked,
                             onClick = { onPlay(song) },
                             onToggleLike = { com.wave.data.library.LibraryStore.setLiked(song, !liked) },
-                            onRemove = { com.wave.data.history.History.removeSong(song.videoId) },
+                            onRemove = {
+                                SearchRecents.remove(context, song.videoId)
+                                com.wave.data.history.History.removeSong(song.videoId)
+                            },
                         )
                     }
                 }
                 if (recent.isNotEmpty()) {
                     item(key = "recent-queries-header") {
                         Row(
-                            Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = if (recentSongs.isNotEmpty()) 12.dp else 4.dp),
+                            Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = if (recentSongs.isNotEmpty()) 14.dp else 8.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Text("Recent searches", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                            TextButton(onClick = AppSettings::clearRecentSearches) { Text("Clear all") }
+                            Text(
+                                if (recentSongs.isEmpty()) "Recents" else "Recent searches",
+                                style = if (recentSongs.isEmpty()) MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold) else MaterialTheme.typography.titleMedium,
+                                modifier = Modifier.weight(1f),
+                            )
+                            TextButton(onClick = AppSettings::clearRecentSearches) {
+                                Text("Clear all", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
                         }
                     }
                     items(recent, key = { "rq:$it" }) { q ->
@@ -869,18 +927,18 @@ private fun RecentSongRow(
         com.wave.ui.components.Artwork(
             url = song.thumbnailUrl.artworkAt(com.wave.data.model.ROW_ART_PX),
             modifier = Modifier.size(52.dp),
-            shape = RoundedCornerShape(6.dp),
+            shape = RoundedCornerShape(4.dp),
         )
-        Column(Modifier.weight(1f).padding(start = 14.dp, end = 8.dp)) {
+        Column(Modifier.weight(1f).padding(start = 14.dp, end = 6.dp)) {
             Text(
                 song.title,
-                style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
+                style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
                 color = if (isCurrent) accentGreen else colors.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                if (song.artist.isNotBlank()) "Song · ${song.artist}" else "Song",
+                if (song.artist.isNotBlank()) "Song • ${song.artist}" else "Song",
                 style = MaterialTheme.typography.bodyMedium,
                 color = colors.onSurfaceVariant,
                 maxLines = 1,
@@ -889,12 +947,17 @@ private fun RecentSongRow(
         }
         IconButton(onClick = onToggleLike, modifier = Modifier.size(40.dp)) {
             if (liked) {
-                Icon(
-                    ImageVector.vectorResource(AppIcons.CheckCircle),
-                    contentDescription = "Remove from Liked",
-                    tint = accentGreen,
-                    modifier = Modifier.size(24.dp),
-                )
+                Box(
+                    Modifier.size(22.dp).background(accentGreen, CircleShape),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        ImageVector.vectorResource(AppIcons.Check),
+                        contentDescription = "Remove from Liked",
+                        tint = Color.Black,
+                        modifier = Modifier.size(15.dp),
+                    )
+                }
             } else {
                 Box(
                     Modifier.size(22.dp),
@@ -903,14 +966,14 @@ private fun RecentSongRow(
                     androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
                         drawCircle(
                             color = colors.onSurfaceVariant,
-                            style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.6.dp.toPx()),
+                            style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.5.dp.toPx()),
                         )
                     }
                     Icon(
                         ImageVector.vectorResource(AppIcons.Add),
                         contentDescription = "Add to Liked",
                         tint = colors.onSurfaceVariant,
-                        modifier = Modifier.size(15.dp),
+                        modifier = Modifier.size(14.dp),
                     )
                 }
             }
@@ -923,5 +986,57 @@ private fun RecentSongRow(
                 modifier = Modifier.size(22.dp),
             )
         }
+    }
+}
+
+/** Immediate song history for Search Recents so tapped songs show up right away even before playback stats record them. */
+private object SearchRecents {
+    private const val PREFS = "search_recents"
+    private const val KEY = "songs"
+    private const val MAX = 30
+    private val json = kotlinx.serialization.json.Json { ignoreUnknownKeys = true }
+    private val serializer = kotlinx.serialization.builtins.ListSerializer(com.wave.data.library.SongRef.serializer())
+    private val _songs = kotlinx.coroutines.flow.MutableStateFlow<List<Song>>(emptyList())
+    val songs: kotlinx.coroutines.flow.StateFlow<List<Song>> = _songs
+    @Volatile private var loaded = false
+
+    fun init(context: android.content.Context) {
+        if (loaded) return
+        loaded = true
+        val raw = context.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE).getString(KEY, null) ?: return
+        _songs.value = runCatching {
+            json.decodeFromString(serializer, raw).map { it.toSong() }
+        }.getOrDefault(emptyList())
+    }
+
+    fun add(context: android.content.Context, song: Song) {
+        init(context)
+        val next = (listOf(song) + _songs.value.filterNot { it.videoId == song.videoId }).take(MAX)
+        _songs.value = next
+        save(context, next)
+    }
+
+    fun remove(context: android.content.Context, videoId: String) {
+        init(context)
+        val next = _songs.value.filterNot { it.videoId == videoId }
+        _songs.value = next
+        save(context, next)
+    }
+
+    private fun save(context: android.content.Context, list: List<Song>) {
+        val refs = list.map {
+            com.wave.data.library.SongRef(
+                videoId = it.videoId,
+                title = it.title,
+                artist = it.artist,
+                thumbnailUrl = it.thumbnailUrl,
+                durationText = it.durationText,
+                albumName = it.albumName,
+                explicit = it.isExplicit,
+            )
+        }
+        context.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE).edit()
+            .putString(KEY, runCatching { json.encodeToString(serializer, refs) }.getOrDefault("[]"))
+            .apply()
     }
 }
