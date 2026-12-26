@@ -99,9 +99,9 @@
      the site deploys after every release, so it names the newest build without an edit.
      GitHub's API is asked as well for download counts, when its hourly limit allows. */
   const LATEST_PAGE = "https://github.com/bhabanisoren16-ship-it/add-free-music/releases/latest";
-  const DEFAULT_APK_NAME = "Wave-v1.2.28-Android-All-Devices-universal.apk";
+  const DEFAULT_APK_NAME = "Wave-v1.2.29-Android-All-Devices-universal.apk";
   const DEFAULT_VERSION = (DEFAULT_APK_NAME.match(/v(\d+\.\d+\.\d+)/) || [])[1] || "0.0.0";
-  const DEFAULT_APK_URL = "https://github.com/bhabanisoren16-ship-it/listenwave-music/releases/download/v1.2.28/" + DEFAULT_APK_NAME;
+  const DEFAULT_APK_URL = "https://github.com/bhabanisoren16-ship-it/listenwave-music/releases/download/v1.2.29/" + DEFAULT_APK_NAME;
   const verNewer = (a, b) => {
     const pa = String(a || "").replace(/^v/, "").split(/[.-]/).map((n) => parseInt(n, 10) || 0);
     const pb = String(b || "").replace(/^v/, "").split(/[.-]/).map((n) => parseInt(n, 10) || 0);
