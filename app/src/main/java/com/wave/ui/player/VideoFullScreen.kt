@@ -1037,14 +1037,6 @@ private fun VideoControls(
                             onLike()
                         },
                     )
-                    if (state.ui.commentsButton) {
-                        Spacer(Modifier.width(4.dp))
-                        ControlIcon(
-                            ImageVector.vectorResource(AppIcons.Chat),
-                            "Comments",
-                            onClick = { onTouch(); onComments(!commentsOpen) },
-                        )
-                    }
                     Spacer(Modifier.width(4.dp))
                     ControlIcon(
                         PlayerIcons.Lyrics,

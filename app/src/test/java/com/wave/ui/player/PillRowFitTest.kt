@@ -64,7 +64,7 @@ class PillRowFitTest {
             shuffle = false, repeatMode = Player.REPEAT_MODE_OFF, durationMs = 467_000,
             lyrics = LyricsState.NotFound, queue = listOf(song), currentIndex = 0, upNext = emptyList(),
             sound = SoundSettings(), theme = ThemeSettings(), source = null,
-            ui = InterfaceSettings(playerStyle = style, reduceAnimation = true, commentsButton = true),
+            ui = InterfaceSettings(playerStyle = style, reduceAnimation = true),
         )
         compose.mainClock.autoAdvance = false
         compose.setContent {
@@ -77,7 +77,7 @@ class PillRowFitTest {
         val queue = compose.onNodeWithContentDescription("Queue").fetchSemanticsNode().boundsInRoot
         val buttons = buildList {
             if (style != PlayerStyle.APPLE_MUSIC) add("Sleep timer")
-            add("Audio output"); add("Comments")
+            add("Audio output")
             if (style == PlayerStyle.APPLE_MUSIC) add("Listen together")
         }.map { compose.onNodeWithContentDescription(it, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot }
         save(name)

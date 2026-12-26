@@ -2227,7 +2227,6 @@ fun PlayerLayout(
                                         listOf(
                                             !apple,
                                             true,
-                                            state.ui.commentsButton,
                                             apple
                                         ).count { it })
                                     val segmentWidth =
@@ -2301,21 +2300,6 @@ fun PlayerLayout(
                                                             { showOutput = true },
                                                             enabled = enabled,
                                                         )
-                                                        if (state.ui.commentsButton) {
-                                                            androidx.compose.material3.VerticalDivider(
-                                                                Modifier.height(30.dp),
-                                                                color = Color.White.copy(alpha = 0.18f)
-                                                            )
-                                                            PillButton(
-                                                                ImageVector.vectorResource(
-                                                                    AppIcons.Chat
-                                                                ),
-                                                                "Comments",
-                                                                showComments,
-                                                                { showComments = true },
-                                                                enabled = enabled
-                                                            )
-                                                        }
                                                         if (apple) {
                                                             val room by Together.room.collectAsState()
                                                             androidx.compose.material3.VerticalDivider(
@@ -2627,11 +2611,6 @@ fun PlayerLayout(
                                 "Upgrade quality"
                             ) { close(); PlaybackRequests.upgradeQuality() }
                         }
-                        // Always here: the Comments button setting only takes it out of the button pill.
-                        MenuRow(
-                            ImageVector.vectorResource(AppIcons.Chat),
-                            "Comments"
-                        ) { close(); showComments = true }
                     },
                     tools = { close ->
                         // Genre, release, the song's story and where else it is: About song, over the song sheet.
