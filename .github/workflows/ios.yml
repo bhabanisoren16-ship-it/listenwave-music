@@ -11,7 +11,7 @@ on:
   push:
     branches: ["**"]
     tags: ["v*"]
-    paths: ["ios/**", "app/build.gradle.kts", ".github/workflows/ios.yml"]
+    paths: ["ios/**", "app/build.gradle.kts", "core/**", "shared/**", ".github/workflows/ios.yml"]
   pull_request:
     paths: ["ios/**", ".github/workflows/ios.yml"]
   workflow_dispatch:

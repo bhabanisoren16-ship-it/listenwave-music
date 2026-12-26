@@ -230,28 +230,33 @@
     location.assign(apkUrl || DEFAULT_APK_URL);
   }
 
+  const LIVE_API = "https://api.github.com/repos/bhabanisoren16-ship-it/listenwave-music/releases?per_page=10";
   const published = (list) => (Array.isArray(list) ? list.filter((r) => !r.draft && !r.prerelease) : []);
   const getJson = (url, opts) => fetch(url, opts).then((r) => (r.ok ? r.json() : Promise.reject(r.status)));
   let shown = false;
-  getJson("releases.json", { cache: "no-cache" }).then(published)
-    .then((list) => {
-      if (list.length) {
-        const apkHref = renderReleases(list, false);
-        shown = true;
-        maybeAutoDownload(apkHref);
-      }
-    })
-    .catch(() => {})
-    .then(() => getJson("https://api.github.com/repos/bhabanisoren16-ship-it/add-free-music/releases?per_page=10"))
+  // Always check GitHub's live releases first so downloads always fetch the single newest build only.
+  getJson(LIVE_API, { cache: "no-store" })
     .then(published)
     .then((list) => {
-      if (list.length) {
-        const apkHref = renderReleases(list, true);
-        shown = true;
-        maybeAutoDownload(apkHref);
-      }
+      if (!list.length) return Promise.reject("empty");
+      const apkHref = renderReleases(list, true);
+      shown = true;
+      maybeAutoDownload(apkHref);
     })
-    .catch(() => { maybeAutoDownload(DEFAULT_APK_URL); });
+    .catch(() =>
+      getJson("releases.json", { cache: "no-cache" })
+        .then(published)
+        .then((list) => {
+          if (list.length) {
+            const apkHref = renderReleases(list, false);
+            shown = true;
+            maybeAutoDownload(apkHref);
+          } else {
+            maybeAutoDownload(DEFAULT_APK_URL);
+          }
+        })
+        .catch(() => { maybeAutoDownload(DEFAULT_APK_URL); })
+    );
 
   // ios/source.json is written at deploy time once an iPhone build exists.
   getJson("ios/source.json", { cache: "no-cache" }).then((src) => {

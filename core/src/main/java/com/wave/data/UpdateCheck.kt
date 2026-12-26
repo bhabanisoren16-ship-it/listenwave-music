@@ -255,12 +255,10 @@ object UpdateCheck {
     }
 
     /**
-     * [release], or a newer one published since it was found, so the
-     * update installed is the latest even when it was found hours ago.
+     * Always checks live before installing so the update downloaded is strictly
+     * the latest published version, even if a newer release shipped moments ago.
      */
     suspend fun newest(context: Context, release: Release): Release {
-        val prefs = context.getSharedPreferences("updates", Context.MODE_PRIVATE)
-        if (System.currentTimeMillis() - prefs.getLong("checkedAt", 0) < 2 * 60 * 1000L) return release
         val fresh = (checkNow(context) as? Result.Newer)?.release ?: return release
         return if (isNewer(fresh.version, release.version)) fresh else release
     }
