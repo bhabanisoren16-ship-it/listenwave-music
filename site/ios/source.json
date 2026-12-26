@@ -18,9 +18,9 @@
       "category": "entertainment",
       "versions": [
         {
-          "version": "1.2.26",
+          "version": "1.2.27",
           "date": "2026-12-25T12:00:00Z",
-          "localizedDescription": "Unsigned build for SideStore, AltStore or Sideloadly (v1.2.26). In SideStore or AltStore, add the source https://listenwave.vercel.app/ios/source.json to install Wave and get its updates on the phone.",
+          "localizedDescription": "Unsigned build for SideStore, AltStore or Sideloadly (v1.2.27). In SideStore or AltStore, add the source https://listenwave.vercel.app/ios/source.json to install Wave and get its updates on the phone.",
           "downloadURL": "https://github.com/bhabanisoren16-ship-it/listenwave-music/releases/download/ios/Wave-iOS.ipa",
           "size": 1286565,
           "minOSVersion": "16.0"
