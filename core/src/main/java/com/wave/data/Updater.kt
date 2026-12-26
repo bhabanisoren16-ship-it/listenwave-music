@@ -41,8 +41,15 @@ object Updater {
     private val _installState = MutableStateFlow<InstallState>(InstallState.Idle)
     val installState: StateFlow<InstallState> = _installState.asStateFlow()
 
+    /** Installer confirmation intent saved for foreground Activity launch (avoids Android 12–16 BAL blocks). */
+    private val _confirmationIntent = MutableStateFlow<Intent?>(null)
+    val confirmationIntent: StateFlow<Intent?> = _confirmationIntent.asStateFlow()
+
+    fun consumeConfirmationIntent(): Intent? = _confirmationIntent.value.also { _confirmationIntent.value = null }
+
     fun resetInstallState() {
         _installState.value = InstallState.Idle
+        _confirmationIntent.value = null
     }
 
     /** Whether Android lets the app install apps; if not, [allowInstallsIntent] opens the switch. */
@@ -151,7 +158,7 @@ object Updater {
     }
 
     private fun listedSum(sums: UpdateCheck.Asset, fileName: String): String? =
-        Http.client.newCall(Request.Builder().url(sums.url).build()).execute().use { r ->
+        Http.client.newCall(Request.Builder().url(sums.url).cacheControl(okhttp3.CacheControl.FORCE_NETWORK).build()).execute().use { r ->
             if (!r.isSuccessful) throw IOException("Couldn't fetch the checksums (${r.code})")
             expectedSum(r.body?.string().orEmpty(), fileName)
         }
@@ -177,32 +184,52 @@ object Updater {
             .firstOrNull { it.size == 2 && it[1].removePrefix("*") == fileName }
             ?.get(0)
 
-    /** Starts installing [apk]; Android asks the user to confirm. */
+    /**
+     * Starts installing [apk]. Uses Android's PackageInstaller session API (with silent self-update
+     * requested on Android 12+ and update ownership on Android 14+). Falls back automatically to the
+     * FileProvider system installer intent if a device ROM refuses session creation.
+     */
     fun install(context: Context, apk: File) {
         _installState.value = InstallState.Idle
-        val installer = context.packageManager.packageInstaller
+        _confirmationIntent.value = null
+        val appContext = context.applicationContext
+        val installer = appContext.packageManager.packageInstaller
         val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL).apply {
-            setAppPackageName(context.packageName)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED)
+            setAppPackageName(appContext.packageName)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED)
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                setRequestUpdateOwnership(true)
+            }
         }
-        val id = installer.createSession(params)
+        var sessionId = -1
         try {
-            installer.openSession(id).use { session ->
+            sessionId = installer.createSession(params)
+            installer.openSession(sessionId).use { session ->
                 session.openWrite("base.apk", 0, apk.length()).use { out ->
                     apk.inputStream().use { it.copyTo(out) }
                     session.fsync(out)
                 }
+                val statusIntent = Intent(appContext, StatusReceiver::class.java).setPackage(appContext.packageName)
                 val status = PendingIntent.getBroadcast(
-                    context,
-                    id,
-                    Intent(context, StatusReceiver::class.java),
+                    appContext,
+                    sessionId,
+                    statusIntent,
                     PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
                 )
                 session.commit(status.intentSender)
             }
         } catch (e: Exception) {
-            // A session left open holds its copy of the APK until Android clears it, days later.
-            runCatching { installer.abandonSession(id) }
+            if (sessionId >= 0) runCatching { installer.abandonSession(sessionId) }
+            Log.w(TAG, "PackageInstaller session failed; falling back to system installer", e)
+            val fallback = systemInstallIntent(appContext, apk)
+            if (fallback != null) {
+                _installState.value = InstallState.PendingConfirmation
+                _confirmationIntent.value = fallback
+                runCatching { appContext.startActivity(fallback) }
+                return
+            }
             throw e
         }
     }
@@ -212,16 +239,23 @@ object Updater {
         override fun onReceive(context: Context, intent: Intent) {
             when (val status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE)) {
                 PackageInstaller.STATUS_PENDING_USER_ACTION -> {
+                    val confirm = IntentCompat.getParcelableExtra(intent, Intent.EXTRA_INTENT, Intent::class.java)
+                        ?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
                     _installState.value = InstallState.PendingConfirmation
-                    IntentCompat.getParcelableExtra(intent, Intent.EXTRA_INTENT, Intent::class.java)
-                        ?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                        ?.let(context::startActivity)
+                    if (confirm != null) {
+                        // Save for the foreground Activity first so OEM BAL limits never swallow the prompt.
+                        _confirmationIntent.value = confirm
+                        runCatching { context.startActivity(confirm) }
+                            .onFailure { Log.w(TAG, "Background launch of installer prompt blocked; waiting for foreground Activity", it) }
+                    }
                 }
                 PackageInstaller.STATUS_SUCCESS -> {
+                    _confirmationIntent.value = null
                     _installState.value = InstallState.Succeeded
                     UpdateCheck.onInstalled(context)
                 }
                 else -> {
+                    _confirmationIntent.value = null
                     val message = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE)
                     Log.w(TAG, "Install failed: $status $message")
                     val conflict = status == PackageInstaller.STATUS_FAILURE_CONFLICT || status == PackageInstaller.STATUS_FAILURE_INCOMPATIBLE

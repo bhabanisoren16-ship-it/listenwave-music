@@ -1,0 +1,3 @@
+- Fixed in-app APK install flow to launch Android's installer reliably from the foreground screen with automatic FileProvider fallback.
+- Automatically starts download and installation right after granting "Install unknown apps" permission, and requests silent self-updates on Android 12+ / update ownership on Android 14+.
+- Fixed RemoteLinkTest CI race condition so releases build, pass tests, and publish cleanly.

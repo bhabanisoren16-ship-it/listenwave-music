@@ -100,6 +100,7 @@ class RemoteLinkTest {
         val c = client()
         val tv = pairedTv()
         connected(c, tv)
+        await("controller listed") { controllers.isNotEmpty() }
         val id = phones.phones.value.single().id
         phones.remove(id); host.disconnect(id)
         await("cut off") { c.state.value is RemoteClient.State.Failed }

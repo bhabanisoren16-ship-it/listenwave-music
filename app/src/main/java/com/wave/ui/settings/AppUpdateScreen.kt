@@ -77,24 +77,46 @@ fun AppUpdateScreen(
     val pending by UpdateCheck.pending.collectAsState()
     val lastCheckedAt by UpdateCheck.lastCheckedAt.collectAsState()
     val installState by Updater.installState.collectAsState()
+    val confirmIntent by Updater.confirmationIntent.collectAsState()
 
     var checking by remember { mutableStateOf(false) }
     var checkError by remember { mutableStateOf<String?>(null) }
     var statusNote by remember { mutableStateOf<String?>(null) }
     var canInstall by remember { mutableStateOf(Updater.canInstall(context)) }
+    var autoStartAfterPermission by remember { mutableStateOf(false) }
+    var launchedInstaller by remember { mutableStateOf(false) }
     var keptBytes by remember { mutableLongStateOf(0L) }
     var showWhatsNew by remember { mutableStateOf(false) }
     var install by remember { mutableStateOf<UpdateInstall?>(null) }
 
     LaunchedEffect(pending) {
-        if (install?.progress == null) {
+        if (install?.progress == null && install?.installing != true) {
             install = pending?.let { UpdateInstall(context, scope, it) }
         }
         keptBytes = withContext(Dispatchers.IO) { Updater.cachedBytes(context) }
     }
 
+    LaunchedEffect(confirmIntent) {
+        if (confirmIntent == null) return@LaunchedEffect
+        Updater.consumeConfirmationIntent()?.let { intent ->
+            launchedInstaller = true
+            runCatching { context.startActivity(intent) }
+        }
+    }
+
     LifecycleResumeEffect(Unit) {
         canInstall = Updater.canInstall(context)
+        if (launchedInstaller && installState is Updater.InstallState.PendingConfirmation) {
+            launchedInstaller = false
+            install?.installing = false
+            Updater.resetInstallState()
+        }
+        if (canInstall && autoStartAfterPermission) {
+            autoStartAfterPermission = false
+            install?.let {
+                if (it.progress == null && !it.installing) it.start()
+            }
+        }
         scope.launch { keptBytes = withContext(Dispatchers.IO) { Updater.cachedBytes(context) } }
         onPauseOrDispose {}
     }
@@ -133,6 +155,7 @@ fun AppUpdateScreen(
 
     LaunchedEffect(installState) {
         if (installState is Updater.InstallState.Succeeded) {
+            activeInstall?.installing = false
             release?.let { UpdateCheck.recordInstalling(context, it) }
             UpdateCheck.onInstalled(context)
             com.wave.data.MusicRepository.refreshHomeRecommendations()
@@ -140,6 +163,8 @@ fun AppUpdateScreen(
             com.wave.ui.ScreenCache.clear()
             statusNote = com.wave.i18n.Tr.f("Updated to {0} · latest features are ready.", release?.version ?: BuildConfig.VERSION_NAME)
             showWhatsNew = true
+        } else if (installState is Updater.InstallState.Failed) {
+            activeInstall?.installing = false
         }
     }
 
@@ -231,11 +256,14 @@ fun AppUpdateScreen(
                                     color = MaterialTheme.colorScheme.primary,
                                 )
                             }
+                            val hasCachedApk = remember(release, keptBytes) { Updater.cachedApkFor(context, release) != null }
+                            val isInstalling = activeInstall?.installing == true || installState is Updater.InstallState.PendingConfirmation
                             Button(
-                                enabled = progress == null,
+                                enabled = progress == null && !isInstalling,
                                 onClick = {
                                     Updater.resetInstallState()
                                     if (!canInstall) {
+                                        autoStartAfterPermission = true
                                         runCatching { context.startActivity(Updater.allowInstallsIntent(context)) }
                                     } else {
                                         activeInstall?.start()
@@ -246,7 +274,9 @@ fun AppUpdateScreen(
                                 Text(
                                     when {
                                         progress != null -> "Downloading…"
+                                        isInstalling -> "Installing…"
                                         !canInstall -> "Allow Wave to install updates"
+                                        hasCachedApk -> com.wave.i18n.Tr.f("Install {0}", release.version)
                                         else -> com.wave.i18n.Tr.f("Update to {0}", release.version)
                                     },
                                 )

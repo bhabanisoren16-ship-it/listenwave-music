@@ -31,6 +31,8 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import com.wave.ui.theme.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -40,6 +42,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.wave.BuildConfig
 import com.wave.data.UpdateCheck
 import com.wave.data.Updater
@@ -60,29 +63,37 @@ internal class UpdateInstall(private val context: android.content.Context, priva
     /** Swapped for a newer release if one came out since it was found. */
     var release by mutableStateOf(found)
     var progress by mutableStateOf<Float?>(null)
+    var installing by mutableStateOf(false)
     var error by mutableStateOf<String?>(null)
+    var waitingForPermission by mutableStateOf(false)
+    var launchedInstaller by mutableStateOf(false)
     var kept by mutableStateOf(Updater.cachedBytes(context))
     private var job: Job? = null
 
     fun start(onHandedOver: () -> Unit = {}) {
         if (!Updater.canInstall(context)) {
+            waitingForPermission = true
             runCatching { context.startActivity(Updater.allowInstallsIntent(context)) }
-            error = "Allow Wave to install apps, then tap Update again."
+            error = "Allow Wave to install apps — installation will start automatically when you return."
             return
         }
+        waitingForPermission = false
         error = null
         progress = 0f
+        installing = false
         job = scope.launch {
             try {
                 release = UpdateCheck.newest(context, release)
                 UpdateCheck.recordInstalling(context, release)
                 val file = Updater.download(context, release) { p -> progress = p }
+                installing = true
                 // Off the main thread: it copies the whole APK into the installer, which froze the screen.
                 kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { Updater.install(context, file) }
                 onHandedOver()
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
+                installing = false
                 error = e.message ?: "Download failed"
             } finally {
                 progress = null
@@ -91,7 +102,17 @@ internal class UpdateInstall(private val context: android.content.Context, priva
         }
     }
 
-    fun cancel() { job?.cancel() }
+    fun resumeAfterPermission(onHandedOver: () -> Unit = {}) {
+        if (waitingForPermission && Updater.canInstall(context) && progress == null && !installing) {
+            start(onHandedOver)
+        }
+    }
+
+    fun cancel() {
+        waitingForPermission = false
+        installing = false
+        job?.cancel()
+    }
 
     fun openReleasePage() {
         runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, release.page.toUri())) }
@@ -119,12 +140,43 @@ fun UpdateDialog(
 ) {
     val context = LocalContext.current
     val install = rememberUpdateInstall(found)
+    val installState by Updater.installState.collectAsState()
+    val confirmIntent by Updater.confirmationIntent.collectAsState()
     val release = install.release
     val progress = install.progress
-    val error = install.error
+    val hasCachedApk = remember(release, install.kept) { Updater.cachedApkFor(context, release) != null }
+    val error = install.error ?: (installState as? Updater.InstallState.Failed)?.reason
+    val conflict = (installState as? Updater.InstallState.Failed)?.signatureConflict == true
     val kept = install.kept
     val apk = release.apk
-    fun start() = install.start(onHandedOver = onDismiss)
+    fun start() = install.start()
+
+    LifecycleResumeEffect(Unit) {
+        if (install.launchedInstaller && installState is Updater.InstallState.PendingConfirmation) {
+            install.launchedInstaller = false
+            install.installing = false
+            Updater.resetInstallState()
+        }
+        install.resumeAfterPermission()
+        onPauseOrDispose {}
+    }
+
+    LaunchedEffect(confirmIntent) {
+        if (confirmIntent == null) return@LaunchedEffect
+        Updater.consumeConfirmationIntent()?.let { pending ->
+            install.launchedInstaller = true
+            runCatching { context.startActivity(pending) }
+        }
+    }
+
+    LaunchedEffect(installState) {
+        if (installState is Updater.InstallState.Succeeded) {
+            install.installing = false
+            onDismiss()
+        } else if (installState is Updater.InstallState.Failed) {
+            install.installing = false
+        }
+    }
 
     FloatingCard(
         onDismiss = onDismiss,
@@ -132,13 +184,21 @@ fun UpdateDialog(
         dismissible = progress == null,
         actions = {
             Column(Modifier.fillMaxWidth().padding(horizontal = 6.dp)) {
-                Button(enabled = progress == null, onClick = {
+                Button(enabled = progress == null && !install.installing, onClick = {
                     if (apk == null) {
                         runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, release.page.toUri())) }
                         onDismiss()
                     } else start()
                 }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
-                    Text(if (progress != null) "Downloading…" else if (apk == null) "Open release page" else "Update Wave")
+                    Text(
+                        when {
+                            progress != null -> "Downloading…"
+                            install.installing -> "Installing…"
+                            apk == null -> "Open release page"
+                            hasCachedApk -> "Install Wave"
+                            else -> "Update Wave"
+                        },
+                    )
                 }
                 if (progress == null && onOpenUpdateScreen != null) {
                     TextButton(onClick = onOpenUpdateScreen, modifier = Modifier.fillMaxWidth()) {
@@ -178,7 +238,7 @@ fun UpdateDialog(
                 }
             }
             error?.let {
-                val signatureConflict = it.contains("signed differently", ignoreCase = true)
+                val signatureConflict = conflict || it.contains("signed differently", ignoreCase = true)
                 Column(
                     modifier = Modifier.fillMaxWidth().clip(AppShapes.medium)
                         .background(MaterialTheme.colorScheme.errorContainer).padding(16.dp),

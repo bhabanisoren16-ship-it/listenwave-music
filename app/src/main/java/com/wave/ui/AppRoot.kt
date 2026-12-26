@@ -359,9 +359,16 @@ fun AppRoot(vm: PlayerViewModel) {
         com.wave.ui.settings.AddSourceSheet(link, onClose = { addSourceLink = null })
     }
     val pendingUpdate by com.wave.data.UpdateCheck.pending.collectAsState()
+    val pendingInstallerIntent by com.wave.data.Updater.confirmationIntent.collectAsState()
     var bannerDismissedVersion by rememberSaveable { mutableStateOf<String?>(null) }
     LaunchedEffect(pendingUpdate) {
         if (pendingUpdate == null) update = null
+    }
+    LaunchedEffect(pendingInstallerIntent) {
+        if (pendingInstallerIntent == null) return@LaunchedEffect
+        com.wave.data.Updater.consumeConfirmationIntent()?.let { intent ->
+            runCatching { appContext.startActivity(intent) }
+        }
     }
 
     // The opening animation, once per launch: the app comes forward out of

@@ -55,6 +55,9 @@ object WhatsNew {
 
     /** Newest first. Add the coming version's notes at the top when releasing. */
     val NOTES: List<Pair<String, List<Note>>> = listOf(
+        "1.2.25" to listOf(
+            Note(AppIcons.SystemUpdate, "Automatic in-app install & fallback", "Launches Android's installer prompt directly from the foreground screen (no blocked background popups), resumes download and install automatically after enabling unknown-app installs, keeps UpdateDialog open through install status, requests silent self-updates on Android 12+ and update ownership on Android 14+, and falls back automatically to the FileProvider installer if a device ROM blocks PackageInstaller."),
+        ),
         "1.2.24" to listOf(
             Note(AppIcons.SystemUpdate, "Live update delivery & instant features", "Fixed cross-module release summary formatting so both debug tests and signed release APKs compile cleanly, displaying latest updates live and activating new features automatically upon install."),
         ),
