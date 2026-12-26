@@ -218,55 +218,40 @@ fun SearchScreen(
             modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 4.dp),
         )
         val showSpotifySearchHeader = explore != null && searching
-        if (showSpotifySearchHeader) {
-            Row(
-                Modifier.fillMaxWidth().padding(start = 6.dp, end = 16.dp, top = 8.dp, bottom = 6.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
+        val leadIcon: @Composable () -> Unit = {
+            SearchLeadingIcon(
+                back = false,
+                onBack = leave,
+                onSearch = { field.requestFocus(); keyboard?.show() },
+            )
+        }
+        // Keep one TextField in the same slot across idle/searching states so tapping the bar
+        // doesn't dispose the newly focused field and immediately drop focus/keyboard.
+        Row(
+            Modifier.fillMaxWidth().padding(
+                start = if (showSpotifySearchHeader) 6.dp else 16.dp,
+                end = 16.dp,
+                top = if (showSpotifySearchHeader) 8.dp else 10.dp,
+                bottom = if (showSpotifySearchHeader) 6.dp else 10.dp,
+            ),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (showSpotifySearchHeader) {
                 IconButton(onClick = leave, modifier = Modifier.size(44.dp)) {
                     Icon(ImageVector.vectorResource(AppIcons.ArrowBack), "Back to Explore")
                 }
-                TextField(
-                    value = fieldValue,
-                    onValueChange = { fieldValue = it; vm.onQueryChange(it.text) },
-                    modifier = Modifier.weight(1f)
-                        .focusRequester(field)
-                        .onFocusChanged { focused = it.isFocused },
-                    singleLine = true,
-                    shape = RoundedCornerShape(8.dp),
-                    placeholder = { Text(source.placeholder, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                    trailingIcon = {
-                        if (query.isNotEmpty()) {
-                            IconButton(onClick = { vm.onQueryChange("") }) { Icon(ImageVector.vectorResource(AppIcons.Close), "Clear") }
-                        } else if (onRecognize != null) {
-                            IconButton(onClick = onRecognize) { Icon(ImageVector.vectorResource(AppIcons.GraphicEq), "Name a song playing nearby") }
-                        }
-                    },
-                    colors = TextFieldDefaults.colors(
-                        focusedIndicatorColor = Color.Transparent,
-                        unfocusedIndicatorColor = Color.Transparent,
-                        focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    ),
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                    keyboardActions = KeyboardActions(onSearch = { submit(query) }),
-                )
             }
-        } else {
             TextField(
                 value = fieldValue,
                 onValueChange = { fieldValue = it; vm.onQueryChange(it.text) },
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)
-                    .then(if (poster) Modifier.posterGlass(CircleShape) else Modifier)
+                modifier = Modifier.weight(1f)
+                    .then(if (poster && !showSpotifySearchHeader) Modifier.posterGlass(CircleShape) else Modifier)
                     .focusRequester(field)
                     .onFocusChanged { focused = it.isFocused },
                 singleLine = true,
-                shape = CircleShape,
-                placeholder = { Text(source.placeholder) },
-                leadingIcon = {
-                    SearchLeadingIcon(explore != null && searching, onBack = leave,
-                        onSearch = { field.requestFocus(); keyboard?.show() })
-                },
+                shape = if (showSpotifySearchHeader) RoundedCornerShape(8.dp) else CircleShape,
+                placeholder = { Text(source.placeholder, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                leadingIcon = if (showSpotifySearchHeader) null else leadIcon,
                 trailingIcon = {
                     if (query.isNotEmpty()) {
                         IconButton(onClick = { vm.onQueryChange("") }) { Icon(ImageVector.vectorResource(AppIcons.Close), "Clear") }
@@ -277,8 +262,8 @@ fun SearchScreen(
                 colors = TextFieldDefaults.colors(
                     focusedIndicatorColor = Color.Transparent,
                     unfocusedIndicatorColor = Color.Transparent,
-                    focusedContainerColor = if (poster) Color.Transparent else MaterialTheme.colorScheme.surfaceContainerHigh,
-                    unfocusedContainerColor = if (poster) Color.Transparent else MaterialTheme.colorScheme.surfaceContainerHigh,
+                    focusedContainerColor = if (poster && !showSpotifySearchHeader) Color.Transparent else MaterialTheme.colorScheme.surfaceContainerHigh,
+                    unfocusedContainerColor = if (poster && !showSpotifySearchHeader) Color.Transparent else MaterialTheme.colorScheme.surfaceContainerHigh,
                 ),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                 keyboardActions = KeyboardActions(onSearch = { submit(query) }),
