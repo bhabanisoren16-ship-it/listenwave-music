@@ -434,15 +434,6 @@ fun AppUpdateScreen(
                         icon = ImageVector.vectorResource(AppIcons.DeleteSweep),
                     )
                 }
-                RowDivider()
-                NavRow(
-                    "All releases on GitHub",
-                    onClick = {
-                        runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, UpdateCheck.RELEASES_PAGE.toUri())) }
-                    },
-                    summary = "Browse previous versions and full changelogs",
-                    icon = ImageVector.vectorResource(AppIcons.OpenInNew),
-                )
             }
         }
     }
