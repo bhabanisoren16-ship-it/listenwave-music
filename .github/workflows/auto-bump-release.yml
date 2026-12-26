@@ -81,12 +81,21 @@ jobs:
           done
           if [ -f site/ios/source.json ]; then
             sed -i "s/\"version\": \"${cur_ver}\"/\"version\": \"${next_ver}\"/" site/ios/source.json
+            sed -i "s/(v${cur_ver})/(v${next_ver})/g" site/ios/source.json
           fi
 
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add -A
+          git add app/build.gradle.kts "fastlane/metadata/android/en-US/changelogs/${next_code}.txt" "docs/releases/${next_ver}.md"
+          for f in site/index.html site/privacy/index.html site/assets/home.js site/ios/source.json; do
+            [ -f "$f" ] && git add "$f" || true
+          done
+          if git diff --cached --quiet; then
+            echo "bumped=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           git commit -m "Auto-bump to v${next_ver} (${next_code}) [auto-bump]"
+          git pull --rebase --autostash origin main
           git push origin main
 
           echo "bumped=true" >> "$GITHUB_OUTPUT"
@@ -98,5 +107,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh workflow run release.yml --ref main
+          gh workflow run ios.yml --ref main || true
+          gh workflow run pages.yml --ref main || true
           gh workflow run ios.yml --ref main
           gh workflow run pages.yml --ref main

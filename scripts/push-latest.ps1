@@ -4,11 +4,16 @@ param(
 
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
+$utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+function Write-Utf8NoBom([string]$Path, [string]$Text) {
+    [System.IO.File]::WriteAllText($Path, $Text, $utf8NoBom)
+}
+
 Push-Location $root
 
 try {
     $gradlePath = Join-Path $root "app\build.gradle.kts"
-    $gradle = Get-Content $gradlePath -Raw
+    $gradle = [System.IO.File]::ReadAllText($gradlePath)
 
     if ($gradle -notmatch 'versionCode\s*=\s*(\d+)' -or $gradle -notmatch 'versionName\s*=\s*"([^"]+)"') {
         throw "Could not parse versionCode / versionName in app/build.gradle.kts"
@@ -24,7 +29,7 @@ try {
 
     $gradle = $gradle -replace "versionCode = $curCode", "versionCode = $nextCode"
     $gradle = $gradle -replace "versionName = `"$curVer`"", "versionName = `"$nextVer`""
-    Set-Content $gradlePath $gradle -NoNewline -Encoding UTF8
+    Write-Utf8NoBom $gradlePath $gradle
 
     $prevTag = (git tag --list 'v*' --sort=-v:refname | Select-Object -First 1)
     $range = if ($prevTag) { "$prevTag..HEAD" } else { "HEAD~5..HEAD" }
@@ -35,23 +40,29 @@ try {
 
     $fastlanePath = Join-Path $root "fastlane\metadata\android\en-US\changelogs\$nextCode.txt"
     $docsPath = Join-Path $root "docs\releases\$nextVer.md"
-    Set-Content $fastlanePath ($notes -join "`n") -Encoding UTF8
-    Set-Content $docsPath (@("**What's new in Wave v$nextVer**") + $notes -join "`n") -Encoding UTF8
+    Write-Utf8NoBom $fastlanePath (($notes -join "`n") + "`n")
+    Write-Utf8NoBom $docsPath ((@("**What's new in Wave v$nextVer**") + $notes -join "`n") + "`n")
 
     foreach ($rel in @("site\index.html", "site\privacy\index.html", "site\assets\home.js")) {
         $p = Join-Path $root $rel
         if (Test-Path $p) {
-            (Get-Content $p -Raw) -replace [regex]::Escape("v$curVer"), "v$nextVer" | Set-Content $p -NoNewline -Encoding UTF8
+            $content = [System.IO.File]::ReadAllText($p)
+            $content = $content -replace [regex]::Escape("v$curVer"), "v$nextVer"
+            Write-Utf8NoBom $p $content
         }
     }
     $iosSource = Join-Path $root "site\ios\source.json"
     if (Test-Path $iosSource) {
-        (Get-Content $iosSource -Raw) -replace "`"version`": `"$curVer`"", "`"version`": `"$nextVer`"" | Set-Content $iosSource -NoNewline -Encoding UTF8
+        $content = [System.IO.File]::ReadAllText($iosSource)
+        $content = $content -replace "`"version`": `"$curVer`"", "`"version`": `"$nextVer`""
+        $content = $content -replace [regex]::Escape("(v$curVer)"), "(v$nextVer)"
+        Write-Utf8NoBom $iosSource $content
     }
 
     $commitMsg = if ($Message) { "$Message (v$nextVer)" } else { "Release latest changes (v$nextVer)" }
     git add -A
     git commit -m $commitMsg
+    git pull --rebase --autostash origin main
     git push origin main
     Write-Host "Pushed v$nextVer ($nextCode) to origin/main."
 } finally {
