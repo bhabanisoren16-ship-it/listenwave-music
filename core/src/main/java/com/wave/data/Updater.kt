@@ -2,10 +2,13 @@ package com.wave.data
 
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
+import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageInstaller
 import android.os.Build
+import android.os.Environment
+import android.provider.MediaStore
 import android.provider.Settings
 import androidx.core.content.IntentCompat
 import androidx.core.net.toUri
@@ -77,6 +80,48 @@ object Updater {
         val apk = release.apk ?: return null
         val target = File(dir(context), apk.name)
         return target.takeIf { it.isFile && it.length() > 0 && (apk.bytes <= 0 || it.length() == apk.bytes) }
+    }
+
+    /** Copies the downloaded update APK into the public Downloads folder so it survives uninstalling an older differently-signed Wave. */
+    fun saveToDownloads(context: Context, apk: File): String? = runCatching {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            val resolver = context.contentResolver
+            val selection = "${MediaStore.MediaColumns.DISPLAY_NAME} = ? AND ${MediaStore.MediaColumns.RELATIVE_PATH} = ?"
+            val relativePath = Environment.DIRECTORY_DOWNLOADS + "/"
+            resolver.delete(
+                MediaStore.Downloads.EXTERNAL_CONTENT_URI,
+                selection,
+                arrayOf(apk.name, relativePath),
+            )
+            val values = ContentValues().apply {
+                put(MediaStore.MediaColumns.DISPLAY_NAME, apk.name)
+                put(MediaStore.MediaColumns.MIME_TYPE, "application/vnd.android.package-archive")
+                put(MediaStore.MediaColumns.RELATIVE_PATH, relativePath)
+                put(MediaStore.MediaColumns.IS_PENDING, 1)
+            }
+            val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values) ?: return@runCatching null
+            resolver.openOutputStream(uri)?.use { out ->
+                apk.inputStream().use { it.copyTo(out) }
+            } ?: return@runCatching null
+            values.clear()
+            values.put(MediaStore.MediaColumns.IS_PENDING, 0)
+            resolver.update(uri, values, null, null)
+            "Downloads/${apk.name}"
+        } else {
+            @Suppress("DEPRECATION")
+            val dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
+            dir.mkdirs()
+            val outFile = File(dir, apk.name)
+            apk.inputStream().use { input -> outFile.outputStream().use { input.copyTo(it) } }
+            "Downloads/${apk.name}"
+        }
+    }.onFailure { Log.w(TAG, "Couldn't export update APK to Downloads", it) }.getOrNull()
+
+    /** Deletes old update APKs other than [keepName] before starting a new update. */
+    fun deleteOtherCached(context: Context, keepName: String?) {
+        dir(context).listFiles().orEmpty()
+            .filter { keepName == null || it.name != keepName }
+            .forEach { it.delete() }
     }
 
     /** Fallback intent opening Android's standard package installer for a cached APK via FileProvider. */
@@ -261,7 +306,7 @@ object Updater {
                     val conflict = status == PackageInstaller.STATUS_FAILURE_CONFLICT || status == PackageInstaller.STATUS_FAILURE_INCOMPATIBLE
                     val text = when (status) {
                         PackageInstaller.STATUS_FAILURE_CONFLICT, PackageInstaller.STATUS_FAILURE_INCOMPATIBLE ->
-                            "This update is signed differently from the installed app. Uninstall Wave, then install the update."
+                            "Different signing key — tap Save APK & uninstall, then reinstall from Downloads."
                         PackageInstaller.STATUS_FAILURE_ABORTED -> "Update cancelled"
                         PackageInstaller.STATUS_FAILURE_STORAGE -> "Not enough space for the update"
                         else -> "Update failed${message?.let { ": $it" } ?: ""}"

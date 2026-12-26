@@ -300,32 +300,47 @@ fun AppUpdateScreen(
                     }
 
                     val errorText = activeInstall?.error ?: (installState as? Updater.InstallState.Failed)?.reason
-                    val conflict = (installState as? Updater.InstallState.Failed)?.signatureConflict == true
+                    val conflict = (installState as? Updater.InstallState.Failed)?.signatureConflict == true ||
+                        errorText?.contains("signing key", ignoreCase = true) == true ||
+                        errorText?.contains("signed differently", ignoreCase = true) == true
                     if (errorText != null) {
                         Column(
                             Modifier.fillMaxWidth().clip(AppShapes.medium)
                                 .background(MaterialTheme.colorScheme.errorContainer).padding(16.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
-                            Text(
-                                errorText,
-                                color = MaterialTheme.colorScheme.onErrorContainer,
-                                style = MaterialTheme.typography.bodyMedium,
-                            )
                             if (conflict) {
+                                Text(
+                                    "One-time reinstall needed",
+                                    color = MaterialTheme.colorScheme.onErrorContainer,
+                                    style = MaterialTheme.typography.titleSmall,
+                                )
+                                Text(
+                                    "Your installed Wave uses an older signing key. Save the downloaded update to Downloads, uninstall the old app once, then tap the APK in Downloads to install — all future updates will install automatically in-app.",
+                                    color = MaterialTheme.colorScheme.onErrorContainer,
+                                    style = MaterialTheme.typography.bodySmall,
+                                )
                                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
                                     OutlinedButton(
                                         onClick = {
-                                            runCatching {
-                                                context.startActivity(
-                                                    Intent(Intent.ACTION_DELETE, "package:${context.packageName}".toUri())
-                                                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-                                                )
+                                            scope.launch {
+                                                val cached = withContext(Dispatchers.IO) { Updater.cachedApkFor(context, release) }
+                                                val saved = cached?.let { withContext(Dispatchers.IO) { Updater.saveToDownloads(context, it) } }
+                                                if (saved != null) {
+                                                    statusNote = "Saved $saved — uninstall old Wave, then open it to install."
+                                                    com.wave.data.Pills.info("Saved $saved. Open it after uninstalling.", context)
+                                                }
+                                                runCatching {
+                                                    context.startActivity(
+                                                        Intent(Intent.ACTION_DELETE, "package:${context.packageName}".toUri())
+                                                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                                                    )
+                                                }
                                             }
                                         },
-                                        modifier = Modifier.weight(1f),
+                                        modifier = Modifier.weight(1.3f),
                                     ) {
-                                        Text("Uninstall old app")
+                                        Text("Save & uninstall")
                                     }
                                     OutlinedButton(
                                         onClick = { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, release.page.toUri())) } },
@@ -335,6 +350,11 @@ fun AppUpdateScreen(
                                     }
                                 }
                             } else {
+                                Text(
+                                    errorText,
+                                    color = MaterialTheme.colorScheme.onErrorContainer,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                )
                                 Updater.cachedApkFor(context, release)?.let { file ->
                                     OutlinedButton(
                                         onClick = {

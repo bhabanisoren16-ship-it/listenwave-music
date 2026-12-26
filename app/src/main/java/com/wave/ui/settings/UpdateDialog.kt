@@ -84,6 +84,13 @@ internal class UpdateInstall(private val context: android.content.Context, priva
         job = scope.launch {
             try {
                 release = UpdateCheck.newest(context, release)
+                // Remove old cached APKs, screens, and stale Home data right when updating.
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    Updater.deleteOtherCached(context, release.apk?.name)
+                    com.wave.data.MusicRepository.clearHomeCache(context)
+                }
+                com.wave.ui.ScreenCache.clear()
+                com.wave.data.UpdateCheck.clearUpdatedNotification(context)
                 UpdateCheck.recordInstalling(context, release)
                 val file = Updater.download(context, release) { p -> progress = p }
                 installing = true
@@ -139,6 +146,7 @@ fun UpdateDialog(
     onOpenUpdateScreen: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     val install = rememberUpdateInstall(found)
     val installState by Updater.installState.collectAsState()
     val confirmIntent by Updater.confirmationIntent.collectAsState()
@@ -238,28 +246,53 @@ fun UpdateDialog(
                 }
             }
             error?.let {
-                val signatureConflict = conflict || it.contains("signed differently", ignoreCase = true)
+                val signatureConflict = conflict ||
+                    it.contains("signing key", ignoreCase = true) ||
+                    it.contains("signed differently", ignoreCase = true)
                 Column(
                     modifier = Modifier.fillMaxWidth().clip(AppShapes.medium)
                         .background(MaterialTheme.colorScheme.errorContainer).padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Text(it, color = MaterialTheme.colorScheme.onErrorContainer, style = MaterialTheme.typography.bodyMedium)
                     if (signatureConflict) {
+                        Text(
+                            "One-time reinstall needed",
+                            color = MaterialTheme.colorScheme.onErrorContainer,
+                            style = MaterialTheme.typography.titleSmall,
+                        )
+                        Text(
+                            "Your installed Wave uses an older signing key. Save the APK to Downloads, uninstall once, then tap it in Downloads to install. Future updates will install automatically in-app.",
+                            color = MaterialTheme.colorScheme.onErrorContainer,
+                            style = MaterialTheme.typography.bodySmall,
+                        )
                         androidx.compose.material3.OutlinedButton(
                             onClick = {
-                                runCatching {
-                                    context.startActivity(
-                                        Intent(Intent.ACTION_DELETE, "package:${context.packageName}".toUri())
-                                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-                                    )
+                                scope.launch {
+                                    val cached = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                                        Updater.cachedApkFor(context, release)
+                                    }
+                                    val saved = cached?.let {
+                                        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                                            Updater.saveToDownloads(context, it)
+                                        }
+                                    }
+                                    if (saved != null) {
+                                        com.wave.data.Pills.info("Saved $saved. Open it after uninstalling.", context)
+                                    }
+                                    runCatching {
+                                        context.startActivity(
+                                            Intent(Intent.ACTION_DELETE, "package:${context.packageName}".toUri())
+                                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                                        )
+                                    }
                                 }
                             },
                             modifier = Modifier.fillMaxWidth(),
                         ) {
-                            Text("Uninstall old app")
+                            Text("Save APK & uninstall old app")
                         }
                     } else {
+                        Text(it, color = MaterialTheme.colorScheme.onErrorContainer, style = MaterialTheme.typography.bodyMedium)
                         Updater.cachedApkFor(context, release)?.let { file ->
                             androidx.compose.material3.OutlinedButton(
                                 onClick = {
