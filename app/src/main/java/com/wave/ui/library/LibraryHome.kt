@@ -499,13 +499,11 @@ fun LibraryScreen(contentPadding: PaddingValues, actions: SongActions, nav: Libr
     val libraryFace: @Composable () -> Unit = { LazyColumn(state = libraryListState, contentPadding = facePadding, modifier = Modifier.fillMaxSize()) {
         item {
             val server by Subsonic.server.collectAsState()
-            val telegram by com.wave.data.telegram.Telegram.state.collectAsState()
-            val telegramSongs = com.wave.data.telegram.Telegram.library.collectAsState().value.tracks.size
             val room by com.wave.data.together.Together.room.collectAsState()
             val podcastShows by com.wave.data.podcasts.Podcasts.subscriptions.collectAsState()
             val likedCovers = remember(liked) { liked.take(3).mapNotNull { it.thumbnailUrl?.takeIf(String::isNotBlank) } }
             val downloadCovers = remember(finished) { finished.sortedByDescending { it.addedAt }.take(3).mapNotNull { it.song.thumbnailUrl?.takeIf(String::isNotBlank) } }
-            val others = listOfNotNull(
+            val others = listOf(
                 LibraryShortcut(ImageVector.vectorResource(AppIcons.LibraryMusic), "On this phone", localCount?.takeIf { it > 0 }?.let(::songCount) ?: "Local files", nav.local),
                 LibraryShortcut(ImageVector.vectorResource(AppIcons.History), "Replay", "Your top songs", nav.replay),
                 LibraryShortcut(ImageVector.vectorResource(AppIcons.Person), "Your listening", "Habits and picks", nav.profile),
@@ -513,12 +511,6 @@ fun LibraryScreen(contentPadding: PaddingValues, actions: SongActions, nav: Libr
                     ImageVector.vectorResource(AppIcons.Dns), "Music server",
                     server?.let { it.url.substringAfter("://").trimEnd('/') } ?: "Your own server",
                     nav.server,
-                ),
-                // Telegram, where the app has it (not on a phone it can't run on).
-                if (telegram == com.wave.data.telegram.TelegramState.Unavailable) null else LibraryShortcut(
-                    ImageVector.vectorResource(AppIcons.Send), "Telegram",
-                    if (telegramSongs > 0) songCount(telegramSongs) else com.wave.i18n.Tr.t("Music in your chats"),
-                    nav.telegram,
                 ),
                 LibraryShortcut(
                     ImageVector.vectorResource(AppIcons.Groups), "Listen together",
