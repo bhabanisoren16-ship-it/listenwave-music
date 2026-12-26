@@ -101,13 +101,10 @@ jobs:
           echo "bumped=true" >> "$GITHUB_OUTPUT"
           echo "version=${next_ver}" >> "$GITHUB_OUTPUT"
 
-      - name: Trigger Release, iOS, and Website builds for auto-bumped version
+      - name: Trigger Release and iOS builds for auto-bumped version
         if: steps.bump.outputs.bumped == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh workflow run release.yml --ref main
-          gh workflow run ios.yml --ref main || true
-          gh workflow run pages.yml --ref main || true
           gh workflow run ios.yml --ref main
-          gh workflow run pages.yml --ref main
