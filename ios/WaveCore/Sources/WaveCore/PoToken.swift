@@ -320,7 +320,10 @@ final class PageLoad: NSObject, WKNavigationDelegate {
     static func load(_ html: String, in view: WKWebView) async throws {
         let waiter = PageLoad()
         view.navigationDelegate = waiter
-        defer { view.navigationDelegate = nil }
+        defer {
+            view.navigationDelegate = nil
+            waiter.finish(.failure(PoTokenError.timedOut))
+        }
         view.loadHTMLString(html, baseURL: URL(string: "https://www.youtube.com"))
         try await withDeadline(15) { try await waiter.finished() }
     }

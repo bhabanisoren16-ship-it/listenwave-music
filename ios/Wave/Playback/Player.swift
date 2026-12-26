@@ -96,6 +96,9 @@ final class Player: ObservableObject {
     private var failObserver: NSObjectProtocol?
     private var artworkFor: String?
     private var loadingArtworkFor: String?
+    private var failedArtworkFor: String?
+    private var artworkTask: Task<Void, Never>?
+    private var wasPlayingBeforeInterruption = false
     private var observersRegistered = false
     private var unshuffled: [Song]?
     private var cancellables = Set<AnyCancellable>()
@@ -197,8 +200,13 @@ final class Player: ObservableObject {
     func toggleShuffle() {
         guard let cur = current else { return }
         if shuffled, let original = unshuffled {
-            queue = original
-            index = original.firstIndex { $0.videoId == cur.videoId } ?? 0
+            // Preserve tracks added or removed while shuffled.
+            let currentIds = Set(queue.map(\.videoId))
+            let keptOriginal = original.filter { currentIds.contains($0.videoId) }
+            let originalIds = Set(keptOriginal.map(\.videoId))
+            let added = queue.filter { !originalIds.contains($0.videoId) }
+            queue = keptOriginal + added
+            index = queue.firstIndex { $0.videoId == cur.videoId } ?? 0
             unshuffled = nil
             shuffled = false
         } else {
@@ -454,7 +462,7 @@ final class Player: ObservableObject {
         itemObservers = [
             item.observe(\.status) { [weak self] item, _ in
                 Task { @MainActor in
-                    guard let self else { return }
+                    guard let self, self.player.currentItem === item else { return }
                     if item.status == .failed { self.streamFailed(item, item.error) }
                     if item.status == .readyToPlay, item.duration.isNumeric {
                         self.duration = item.duration.seconds
@@ -479,7 +487,7 @@ final class Player: ObservableObject {
                     self.sleepAtSongEnd = false
                     // Ready on the next song for the morning, but quiet.
                     if self.index + 1 < self.queue.count { self.index += 1; self.load(autoplay: false) } else { self.seek(to: 0) }
-                } else if self.repeatMode == .one { self.seek(to: 0); self.player.play() } else { self.next() }
+                } else if self.repeatMode == .one { self.countedPlay = false; self.seek(to: 0); self.player.play() } else { self.next() }
             }
         }
     }
@@ -616,11 +624,19 @@ final class Player: ObservableObject {
                   let type = AVAudioSession.InterruptionType(rawValue: raw) else { return }
             switch type {
             case .began:
-                MainActor.assumeIsolated { self?.pause() }
+                MainActor.assumeIsolated {
+                    guard let self else { return }
+                    self.wasPlayingBeforeInterruption = self.isPlaying || self.player.timeControlStatus == .waitingToPlayAtSpecifiedRate
+                    self.pause()
+                }
             case .ended:
                 let opts = (note.userInfo?[AVAudioSessionInterruptionOptionKey] as? UInt).map(AVAudioSession.InterruptionOptions.init(rawValue:)) ?? []
-                guard opts.contains(.shouldResume) else { return }
-                MainActor.assumeIsolated { self?.play() }
+                MainActor.assumeIsolated {
+                    guard let self else { return }
+                    let shouldResume = self.wasPlayingBeforeInterruption && opts.contains(.shouldResume)
+                    self.wasPlayingBeforeInterruption = false
+                    if shouldResume { self.play() }
+                }
             @unknown default:
                 break
             }
@@ -749,18 +765,26 @@ final class Player: ObservableObject {
         let existing = center.nowPlayingInfo
         if artworkFor == song.videoId, let art = existing?[MPMediaItemPropertyArtwork] { info[MPMediaItemPropertyArtwork] = art }
         center.nowPlayingInfo = info
-        if artworkFor != song.videoId, loadingArtworkFor != song.videoId, let url = song.thumbnailUrl.artworkAt(Art.player) {
+        if artworkFor != song.videoId, loadingArtworkFor != song.videoId, failedArtworkFor != song.videoId, let url = song.thumbnailUrl.artworkAt(Art.player) {
+            artworkTask?.cancel()
             loadingArtworkFor = song.videoId
-            Task { [songId = song.videoId] in
+            artworkTask = Task { [weak self, songId = song.videoId] in
                 defer {
-                    Task { @MainActor in
-                        if self.loadingArtworkFor == songId { self.loadingArtworkFor = nil }
+                    Task { @MainActor [weak self] in
+                        if self?.loadingArtworkFor == songId { self?.loadingArtworkFor = nil }
                     }
                 }
-                guard let (data, _) = try? await URLSession.shared.data(from: url), let image = UIImage(data: data) else { return }
+                guard let (data, _) = try? await URLSession.shared.data(from: url), let image = UIImage(data: data) else {
+                    await MainActor.run {
+                        guard let self, self.current?.videoId == songId else { return }
+                        self.failedArtworkFor = songId
+                    }
+                    return
+                }
                 await MainActor.run {
-                    guard self.current?.videoId == songId else { return }
+                    guard let self, self.current?.videoId == songId else { return }
                     self.artworkFor = songId
+                    self.failedArtworkFor = nil
                     var now = center.nowPlayingInfo ?? info
                     now[MPMediaItemPropertyArtwork] = MPMediaItemArtwork(boundsSize: image.size) { _ in image }
                     center.nowPlayingInfo = now

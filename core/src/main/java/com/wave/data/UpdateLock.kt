@@ -79,7 +79,13 @@ object UpdateLock {
             .filter { (release, _) -> release.apk != null && release.version.firstOrNull()?.isDigit() == true }
         if (releases.isEmpty()) return@withContext
         val versions = releases.map { it.first.version }
-        val newest = releases.maxWithOrNull { a, b -> if (UpdateCheck.isNewer(a.first.version, b.first.version)) 1 else -1 }!!
+        val newest = releases.maxWithOrNull { a, b ->
+            when {
+                UpdateCheck.isNewer(a.first.version, b.first.version) -> 1
+                UpdateCheck.isNewer(b.first.version, a.first.version) -> -1
+                else -> 0
+            }
+        }!!
         // The site's list carries the release's highlights rather than its full notes.
         val notes = newest.second["highlights"]?.let { h -> (h as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull } }
             ?.joinToString("\n") { "• $it" }

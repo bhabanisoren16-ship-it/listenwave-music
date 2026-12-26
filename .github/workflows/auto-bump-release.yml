@@ -59,12 +59,13 @@ jobs:
           next_ver="${major}.${minor}.${next_patch}"
           next_code=$((cur_code + 1))
 
-          sed -i "s/versionCode = ${cur_code}/versionCode = ${next_code}/" app/build.gradle.kts
-          sed -i "s/versionName = \"${cur_ver}\"/versionName = \"${next_ver}\"/" app/build.gradle.kts
+          cur_ver_re="${cur_ver//./\\.}"
+          sed -E -i "s/\bversionCode = ${cur_code}\b/versionCode = ${next_code}/" app/build.gradle.kts
+          sed -i "s/versionName = \"${cur_ver_re}\"/versionName = \"${next_ver}\"/" app/build.gradle.kts
 
           prev_tag="$(git tag --list 'v*' --sort=-v:refname | head -n 1 || true)"
           range="${prev_tag:+${prev_tag}..HEAD}"
-          summary="$(git log ${range:-HEAD~5..HEAD} --no-merges --format='- %s' | grep -vE '^- (Auto-bump|Bump version|Release v)' | head -n 8 || true)"
+          summary="$(git log ${range:-HEAD~5..HEAD} --no-merges --format='- %s' | grep -vE '^- (Auto-bump|Bump version|Release v)' | sed -E 's/ *\[(skip ci|skip deploy|auto-bump)\]//gi; s/ +$//' | head -n 8 || true)"
           if [ -z "$summary" ]; then
             summary="- Latest app improvements and bug fixes."
           fi
@@ -77,11 +78,11 @@ jobs:
           } > "docs/releases/${next_ver}.md"
 
           for f in site/index.html site/privacy/index.html site/assets/home.js; do
-            [ -f "$f" ] && sed -i "s/v${cur_ver}/v${next_ver}/g" "$f" || true
+            [ -f "$f" ] && sed -i "s/v${cur_ver_re}/v${next_ver}/g" "$f" || true
           done
           if [ -f site/ios/source.json ]; then
-            sed -i "s/\"version\": \"${cur_ver}\"/\"version\": \"${next_ver}\"/" site/ios/source.json
-            sed -i "s/(v${cur_ver})/(v${next_ver})/g" site/ios/source.json
+            sed -i "s/\"version\": \"${cur_ver_re}\"/\"version\": \"${next_ver}\"/" site/ios/source.json
+            sed -i "s/(v${cur_ver_re})/(v${next_ver})/g" site/ios/source.json
           fi
 
           git config user.name "github-actions[bot]"

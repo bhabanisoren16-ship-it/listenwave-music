@@ -397,6 +397,7 @@ private fun Typing(
             .take(30)
     }
     val likedIds by com.wave.data.library.LibraryStore.liked.collectAsState()
+    val likedSet = androidx.compose.runtime.remember(likedIds) { likedIds.map { it.videoId }.toHashSet() }
     LazyColumn(state = rememberSearchListState(), contentPadding = contentPadding, modifier = Modifier.fillMaxSize()) {
         if (query.isBlank()) {
             if (recentSongs.isEmpty() && recent.isEmpty()) {
@@ -423,17 +424,14 @@ private fun Typing(
                         }
                     }
                     items(recentSongs, key = { "rs:${it.videoId}" }) { song ->
-                        val liked = likedIds.any { it.videoId == song.videoId }
+                        val liked = song.videoId in likedSet
                         RecentSongRow(
                             song = song,
                             isCurrent = song.videoId == currentVideoId,
                             liked = liked,
                             onClick = { onPlay(song) },
                             onToggleLike = { com.wave.data.library.LibraryStore.setLiked(song, !liked) },
-                            onRemove = {
-                                SearchRecents.remove(context, song.videoId)
-                                com.wave.data.history.History.removeSong(song.videoId)
-                            },
+                            onRemove = { SearchRecents.remove(context, song.videoId) },
                         )
                     }
                 }

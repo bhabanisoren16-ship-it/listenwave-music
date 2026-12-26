@@ -60,7 +60,7 @@ internal class ConnectRemotePlayer : SimpleBasePlayer(Looper.getMainLooper()) {
         return MediaItemData.Builder("${t.id}#$i")
             .setMediaItem(MediaItem.Builder().setMediaId(t.id.ifBlank { "connect" }).setMediaMetadata(meta).build())
             .setDurationUs(t.lengthMs.takeIf { it > 0 }?.times(1000) ?: C.TIME_UNSET)
-            .setIsSeekable(true)
+            .setIsSeekable(t.lengthMs > 0)
             .build()
     }
 

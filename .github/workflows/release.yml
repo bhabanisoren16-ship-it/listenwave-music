@@ -190,7 +190,7 @@ jobs:
           if [ ! -s "$fastlane" ] && [ ! -s "$notes" ]; then
             prev_tag="$(git tag --list 'v*' --sort=-v:refname | grep -Fxv "$TAG" | head -n 1 || true)"
             range="${prev_tag:+${prev_tag}..HEAD}"
-            summary="$(git log ${range:-HEAD~10..HEAD} --no-merges --format='- %s' | grep -vE '^- (Bump version|Release v)' | head -n 8 || true)"
+            summary="$(git log ${range:-HEAD~10..HEAD} --no-merges --format='- %s' | grep -vE '^- (Bump version|Release v)' | sed -E 's/ *\[(skip ci|skip deploy|auto-bump)\]//gi; s/ +$//' | head -n 8 || true)"
             if [ -z "$summary" ]; then
               summary="- Latest app improvements and bug fixes."
             fi

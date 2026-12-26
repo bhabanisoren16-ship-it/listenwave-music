@@ -359,6 +359,7 @@ fun AppRoot(vm: PlayerViewModel) {
         com.wave.ui.settings.AddSourceSheet(link, onClose = { addSourceLink = null })
     }
     val pendingUpdate by com.wave.data.UpdateCheck.pending.collectAsState()
+    val skippedUpdateVersion by com.wave.data.UpdateCheck.skippedVersion.collectAsState()
     val pendingInstallerIntent by com.wave.data.Updater.confirmationIntent.collectAsState()
     var bannerDismissedVersion by rememberSaveable { mutableStateOf<String?>(null) }
     LaunchedEffect(pendingUpdate) {
@@ -1362,6 +1363,7 @@ fun AppRoot(vm: PlayerViewModel) {
                 !sheetOpen &&
                 chromeRoute &&
                 bannerDismissedVersion != bannerRelease.version &&
+                skippedUpdateVersion != bannerRelease.version &&
                 com.wave.data.UpdateCheck.isNewer(bannerRelease.version, com.wave.BuildConfig.VERSION_NAME)
             ) {
                 Box(Modifier.align(Alignment.TopCenter)) {

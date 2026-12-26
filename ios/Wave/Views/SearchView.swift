@@ -12,6 +12,7 @@ struct SearchView: View {
     @State private var searching = false
     @State private var error: String?
     @State private var searched = ""
+    @State private var searchTask: Task<Void, Never>?
 
     var body: some View {
         List {
@@ -46,11 +47,22 @@ struct SearchView: View {
         .navigationTitle("Search")
         .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Songs, albums, artists")
         .onSubmit(of: .search, submit)
-        .onChange(of: query) { q in if q.isEmpty { searched = ""; results = [] } }
+        .onChange(of: query) { q in
+            if q.isEmpty {
+                searchTask?.cancel()
+                searchTask = nil
+                searching = false
+                searched = ""
+                results = []
+                error = nil
+            }
+        }
         .task(id: query) {
             guard !query.isEmpty, query != searched else { suggestions = []; return }
-            try? await Task.sleep(nanoseconds: 250_000_000)
-            suggestions = (try? await MusicRepository.suggestions(query)) ?? []
+            guard (try? await Task.sleep(nanoseconds: 250_000_000)) != nil, !Task.isCancelled else { return }
+            let next = (try? await MusicRepository.suggestions(query)) ?? []
+            guard !Task.isCancelled else { return }
+            suggestions = next
         }
     }
 
@@ -142,14 +154,22 @@ struct SearchView: View {
     private func submit() {
         let q = query.trimmingCharacters(in: .whitespaces)
         guard !q.isEmpty else { return }
+        searchTask?.cancel()
         searched = q
         library.recordSearch(q)
         suggestions = []
         searching = true
         error = nil
-        Task {
-            defer { searching = false }
-            do { results = try await MusicRepository.search(q) } catch { self.error = "Search didn't go through. \(error)" }
+        searchTask = Task {
+            defer { if !Task.isCancelled { searching = false } }
+            do {
+                let found = try await MusicRepository.search(q)
+                guard !Task.isCancelled else { return }
+                results = found
+            } catch {
+                guard !Task.isCancelled else { return }
+                self.error = "Search didn't go through. \(error)"
+            }
         }
     }
 }

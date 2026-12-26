@@ -1196,13 +1196,16 @@ class PlaybackService : MediaLibraryService() {
         ): ListenableFuture<SessionResult> {
             val device = remotePlayer?.device
             when (customCommand.customAction) {
-                ACTION_LIKE -> device?.state?.track?.let { t ->
-                    LibraryStore.setLiked(t.toSong(), !LibraryStore.isLiked(t.id))
+                ACTION_LIKE -> {
+                    device?.state?.track?.let { t ->
+                        LibraryStore.setLiked(t.toSong(), !LibraryStore.isLiked(t.id))
+                    }
+                    session.setMediaButtonPreferences(remoteButtons(device))
                 }
+                // Connect.toggleShuffle() updates Connect.controlling asynchronously, which calls showRemote().
                 ACTION_SHUFFLE -> com.wave.data.connect.Connect.toggleShuffle()
                 else -> return Futures.immediateFuture(SessionResult(SessionError.ERROR_NOT_SUPPORTED))
             }
-            session.setMediaButtonPreferences(remoteButtons(device))
             return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
         }
     }
@@ -2126,9 +2129,9 @@ class PlaybackService : MediaLibraryService() {
                 null
             }
             if (localFile == null && coverUrl == null) return@launch
-            scope.launch(Dispatchers.Main) {
-                val player = mediaSession?.player ?: return@launch
-                val current = player.currentMediaItem?.takeIf { it.mediaId == id } ?: return@launch
+            kotlinx.coroutines.withContext(Dispatchers.Main) {
+                val player = mediaSession?.player ?: return@withContext
+                val current = player.currentMediaItem?.takeIf { it.mediaId == id } ?: return@withContext
                 val updated = current.withResolvedArtwork(
                     videoId = id,
                     title = song.title,

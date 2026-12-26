@@ -95,12 +95,14 @@ class WaveApp : Application(), SingletonImageLoader.Factory {
         val upgradePrefs = getSharedPreferences("app_upgrade", MODE_PRIVATE)
         val previousVersionCode = upgradePrefs.getInt("version_code", -1)
         val whatsNewPrefs = getSharedPreferences("whats_new", MODE_PRIVATE)
-        val justUpdated = previousVersionCode in 1 until BuildConfig.VERSION_CODE ||
-            (previousVersionCode == -1 && whatsNewPrefs.contains("seen")) ||
-            runCatching {
+        val justUpdated = when {
+            previousVersionCode in 1 until BuildConfig.VERSION_CODE -> true
+            previousVersionCode == -1 -> whatsNewPrefs.contains("seen") || runCatching {
                 val info = packageManager.getPackageInfo(packageName, 0)
                 info.lastUpdateTime > info.firstInstallTime
             }.getOrDefault(false)
+            else -> false
+        }
         if (previousVersionCode != BuildConfig.VERSION_CODE) {
             upgradePrefs.edit().putInt("version_code", BuildConfig.VERSION_CODE).apply()
         }

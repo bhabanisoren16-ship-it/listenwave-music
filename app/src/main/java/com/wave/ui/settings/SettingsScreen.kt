@@ -672,7 +672,13 @@ private fun settingsSections(
     }
     if (lyricsSourcesDialog) LyricsSourcesDialog(onDismiss = { lyricsSourcesDialog = false })
     if (sponsorBlockDialog) SponsorBlockDialog(onDismiss = { sponsorBlockDialog = false })
-    update?.let { UpdateDialog(it, onDismiss = { update = null }) }
+    update?.let {
+        UpdateDialog(
+            it,
+            onDismiss = { update = null },
+            onNotNow = { shown -> com.wave.data.UpdateCheck.skip(context, shown.version); update = null },
+        )
+    }
     if (showWhatsNew) com.wave.ui.components.WhatsNewSheet(
         com.wave.ui.components.WhatsNew.since(null, BuildConfig.VERSION_NAME, BuildConfig.CHANGELOG),
         BuildConfig.VERSION_NAME, onDismiss = { showWhatsNew = false },

@@ -126,8 +126,8 @@ object UpdateCheck {
                     isNewer(b.release.version, a.release.version) -> -1
                     // Prefer the copy that carries full notes and exact file byte size.
                     a.release.notes.isNotBlank() && b.release.notes.isBlank() -> 1
-                    (a.release.apk?.bytes ?: 0L) > (b.release.apk?.bytes ?: 0L) -> 1
-                    else -> -1
+                    b.release.notes.isNotBlank() && a.release.notes.isBlank() -> -1
+                    else -> compareValues(a.release.apk?.bytes ?: 0L, b.release.apk?.bytes ?: 0L)
                 }
             }!!
         }
@@ -169,6 +169,9 @@ object UpdateCheck {
     private val _lastCheckedAt = MutableStateFlow(0L)
     val lastCheckedAt: StateFlow<Long> = _lastCheckedAt.asStateFlow()
 
+    private val _skippedVersion = MutableStateFlow<String?>(null)
+    val skippedVersion: StateFlow<String?> = _skippedVersion.asStateFlow()
+
     /** Reads the pending release a past check remembered, at start. */
     fun init(context: Context) {
         val prefs = context.getSharedPreferences("updates", Context.MODE_PRIVATE)
@@ -177,6 +180,7 @@ object UpdateCheck {
             forget(context, prefs)
         } else {
             _pending.value = known
+            _skippedVersion.value = prefs.getString("skipped", null)
         }
         _lastCheckedAt.value = prefs.getLong("checkedAt", 0L)
         Updater.clearInstalled(context)
@@ -342,6 +346,7 @@ object UpdateCheck {
 
     fun skip(context: Context, version: String) {
         context.getSharedPreferences("updates", Context.MODE_PRIVATE).edit { putString("skipped", version) }
+        _skippedVersion.value = version
         clearNotification(context)
     }
 
@@ -375,6 +380,7 @@ object UpdateCheck {
             remove("skipped")
         }
         _pending.value = null
+        _skippedVersion.value = null
         clearNotification(context)
     }
 
@@ -415,9 +421,7 @@ object UpdateCheck {
     class Worker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
         override suspend fun doWork(): androidx.work.ListenableWorker.Result {
             if (!com.wave.data.settings.AppSettings.ui.value.checkForUpdates) return androidx.work.ListenableWorker.Result.success()
-            val prefs = applicationContext.getSharedPreferences("updates", Context.MODE_PRIVATE)
-            val release = checkIfDue(applicationContext) ?: return androidx.work.ListenableWorker.Result.success()
-            notifyIfNeeded(applicationContext, prefs, release)
+            checkIfDue(applicationContext)
             return androidx.work.ListenableWorker.Result.success()
         }
     }

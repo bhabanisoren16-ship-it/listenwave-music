@@ -77,14 +77,12 @@ fun AppUpdateScreen(
     val pending by UpdateCheck.pending.collectAsState()
     val lastCheckedAt by UpdateCheck.lastCheckedAt.collectAsState()
     val installState by Updater.installState.collectAsState()
-    val confirmIntent by Updater.confirmationIntent.collectAsState()
 
     var checking by remember { mutableStateOf(false) }
     var checkError by remember { mutableStateOf<String?>(null) }
     var statusNote by remember { mutableStateOf<String?>(null) }
     var canInstall by remember { mutableStateOf(Updater.canInstall(context)) }
     var autoStartAfterPermission by remember { mutableStateOf(false) }
-    var launchedInstaller by remember { mutableStateOf(false) }
     var keptBytes by remember { mutableLongStateOf(0L) }
     var showWhatsNew by remember { mutableStateOf(false) }
     var install by remember { mutableStateOf<UpdateInstall?>(null) }
@@ -96,18 +94,9 @@ fun AppUpdateScreen(
         keptBytes = withContext(Dispatchers.IO) { Updater.cachedBytes(context) }
     }
 
-    LaunchedEffect(confirmIntent) {
-        if (confirmIntent == null) return@LaunchedEffect
-        Updater.consumeConfirmationIntent()?.let { intent ->
-            launchedInstaller = true
-            runCatching { context.startActivity(intent) }
-        }
-    }
-
     LifecycleResumeEffect(Unit) {
         canInstall = Updater.canInstall(context)
-        if (launchedInstaller && installState is Updater.InstallState.PendingConfirmation) {
-            launchedInstaller = false
+        if (installState is Updater.InstallState.PendingConfirmation && Updater.consumeInstallerLaunched()) {
             install?.installing = false
             Updater.resetInstallState()
         }
@@ -119,10 +108,6 @@ fun AppUpdateScreen(
         }
         scope.launch { keptBytes = withContext(Dispatchers.IO) { Updater.cachedBytes(context) } }
         onPauseOrDispose {}
-    }
-
-    DisposableEffect(Unit) {
-        onDispose { Updater.resetInstallState() }
     }
 
     fun runCheck(manual: Boolean) {
@@ -329,12 +314,15 @@ fun AppUpdateScreen(
                                                 if (saved != null) {
                                                     statusNote = "Saved $saved — uninstall old Wave, then open it to install."
                                                     com.wave.data.Pills.info("Saved $saved. Open it after uninstalling.", context)
-                                                }
-                                                runCatching {
-                                                    context.startActivity(
-                                                        Intent(Intent.ACTION_DELETE, "package:${context.packageName}".toUri())
-                                                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-                                                    )
+                                                    runCatching {
+                                                        context.startActivity(
+                                                            Intent(Intent.ACTION_DELETE, "package:${context.packageName}".toUri())
+                                                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                                                        )
+                                                    }
+                                                } else {
+                                                    statusNote = "Couldn't save the APK to Downloads. Download it again or use the release page."
+                                                    com.wave.data.Pills.error("Couldn't save APK to Downloads", context)
                                                 }
                                             }
                                         },

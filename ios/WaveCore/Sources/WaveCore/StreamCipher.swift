@@ -242,6 +242,7 @@ public final class StreamCipher {
     public func reset() {
         generation += 1
         loading = nil
+        webView?.stopLoading()
         webView = nil
         loadedPlayer = nil
         checkedPlayerAt = .distantPast

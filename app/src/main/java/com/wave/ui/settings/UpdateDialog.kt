@@ -66,7 +66,6 @@ internal class UpdateInstall(private val context: android.content.Context, priva
     var installing by mutableStateOf(false)
     var error by mutableStateOf<String?>(null)
     var waitingForPermission by mutableStateOf(false)
-    var launchedInstaller by mutableStateOf(false)
     var kept by mutableStateOf(Updater.cachedBytes(context))
     private var job: Job? = null
 
@@ -149,7 +148,6 @@ fun UpdateDialog(
     val scope = rememberCoroutineScope()
     val install = rememberUpdateInstall(found)
     val installState by Updater.installState.collectAsState()
-    val confirmIntent by Updater.confirmationIntent.collectAsState()
     val release = install.release
     val progress = install.progress
     val hasCachedApk = remember(release, install.kept) { Updater.cachedApkFor(context, release) != null }
@@ -160,21 +158,12 @@ fun UpdateDialog(
     fun start() = install.start()
 
     LifecycleResumeEffect(Unit) {
-        if (install.launchedInstaller && installState is Updater.InstallState.PendingConfirmation) {
-            install.launchedInstaller = false
+        if (installState is Updater.InstallState.PendingConfirmation && Updater.consumeInstallerLaunched()) {
             install.installing = false
             Updater.resetInstallState()
         }
         install.resumeAfterPermission()
         onPauseOrDispose {}
-    }
-
-    LaunchedEffect(confirmIntent) {
-        if (confirmIntent == null) return@LaunchedEffect
-        Updater.consumeConfirmationIntent()?.let { pending ->
-            install.launchedInstaller = true
-            runCatching { context.startActivity(pending) }
-        }
     }
 
     LaunchedEffect(installState) {
@@ -278,12 +267,14 @@ fun UpdateDialog(
                                     }
                                     if (saved != null) {
                                         com.wave.data.Pills.info("Saved $saved. Open it after uninstalling.", context)
-                                    }
-                                    runCatching {
-                                        context.startActivity(
-                                            Intent(Intent.ACTION_DELETE, "package:${context.packageName}".toUri())
-                                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-                                        )
+                                        runCatching {
+                                            context.startActivity(
+                                                Intent(Intent.ACTION_DELETE, "package:${context.packageName}".toUri())
+                                                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                                            )
+                                        }
+                                    } else {
+                                        com.wave.data.Pills.error("Couldn't save APK to Downloads", context)
                                     }
                                 }
                             },

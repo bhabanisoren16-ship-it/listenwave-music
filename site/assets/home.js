@@ -100,7 +100,16 @@
      GitHub's API is asked as well for download counts, when its hourly limit allows. */
   const LATEST_PAGE = "https://github.com/bhabanisoren16-ship-it/add-free-music/releases/latest";
   const DEFAULT_APK_NAME = "Wave-v1.2.27-Android-All-Devices-universal.apk";
-  const DEFAULT_APK_URL = "https://github.com/bhabanisoren16-ship-it/add-free-music/releases/download/v1.2.27/" + DEFAULT_APK_NAME;
+  const DEFAULT_VERSION = (DEFAULT_APK_NAME.match(/v(\d+\.\d+\.\d+)/) || [])[1] || "0.0.0";
+  const DEFAULT_APK_URL = "https://github.com/bhabanisoren16-ship-it/listenwave-music/releases/download/v1.2.27/" + DEFAULT_APK_NAME;
+  const verNewer = (a, b) => {
+    const pa = String(a || "").replace(/^v/, "").split(/[.-]/).map((n) => parseInt(n, 10) || 0);
+    const pb = String(b || "").replace(/^v/, "").split(/[.-]/).map((n) => parseInt(n, 10) || 0);
+    for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+      if ((pa[i] || 0) !== (pb[i] || 0)) return (pa[i] || 0) > (pb[i] || 0);
+    }
+    return false;
+  };
   const safeUrl = (raw) => {
     try {
       const u = new URL(String(raw));
@@ -120,6 +129,7 @@
   };
   // GitHub's generated notes end each line with "by @someone in <link>"; only the change is kept.
   const cleanNote = (l) => l.replace(/^[-*•] /, "").replace(/\*\*/g, "").replace(/\(?https?:\/\/\S+\)?/g, "")
+    .replace(/\s*\[(?:skip ci|skip deploy|auto-bump)\]/gi, "")
     .replace(/\s+by\s+@[\w-]+(\s+in)?\s*$/i, "").replace(/\s+in\s*$/i, "").trim();
   const notesOf = (rel) => {
     if (Array.isArray(rel.highlights) && rel.highlights.length) return rel.highlights.map(cleanNote).filter(Boolean);
@@ -247,7 +257,8 @@
       getJson("releases.json", { cache: "no-cache" })
         .then(published)
         .then((list) => {
-          if (list.length) {
+          // Never downgrade the page's default latest download link if releases.json lags behind.
+          if (list.length && !verNewer(DEFAULT_VERSION, list[0].tag_name)) {
             const apkHref = renderReleases(list, false);
             shown = true;
             maybeAutoDownload(apkHref);

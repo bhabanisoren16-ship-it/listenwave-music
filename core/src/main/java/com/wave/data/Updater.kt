@@ -48,11 +48,21 @@ object Updater {
     private val _confirmationIntent = MutableStateFlow<Intent?>(null)
     val confirmationIntent: StateFlow<Intent?> = _confirmationIntent.asStateFlow()
 
-    fun consumeConfirmationIntent(): Intent? = _confirmationIntent.value.also { _confirmationIntent.value = null }
+    @Volatile private var installerLaunched = false
+
+    fun consumeConfirmationIntent(): Intent? = _confirmationIntent.value.also {
+        if (it != null) {
+            _confirmationIntent.value = null
+            installerLaunched = true
+        }
+    }
+
+    fun consumeInstallerLaunched(): Boolean = installerLaunched.also { installerLaunched = false }
 
     fun resetInstallState() {
         _installState.value = InstallState.Idle
         _confirmationIntent.value = null
+        installerLaunched = false
     }
 
     /** Whether Android lets the app install apps; if not, [allowInstallsIntent] opens the switch. */
@@ -165,41 +175,45 @@ object Updater {
         }
         val part = File(dir, apk.name + ".part")
         val digest = MessageDigest.getInstance("SHA-256")
-        Http.client.newCall(Request.Builder().url(apk.url).build()).execute().use { r ->
-            if (!r.isSuccessful) throw IOException("GitHub answered ${r.code}")
-            val body = r.body ?: throw IOException("Empty download")
-            val total = body.contentLength().takeIf { it > 0 } ?: apk.bytes
-            body.byteStream().use { input ->
-                part.outputStream().use { out ->
-                    val buffer = ByteArray(64 * 1024)
-                    var done = 0L
-                    while (true) {
-                        ensureActive()
-                        val n = input.read(buffer)
-                        if (n < 0) break
-                        out.write(buffer, 0, n)
-                        digest.update(buffer, 0, n)
-                        done += n
-                        if (total > 0) onProgress((done.toFloat() / total).coerceIn(0f, 1f))
+        try {
+            Http.client.newCall(Request.Builder().url(apk.url).build()).execute().use { r ->
+                if (!r.isSuccessful) throw IOException("GitHub answered ${r.code}")
+                val body = r.body ?: throw IOException("Empty download")
+                val total = body.contentLength().takeIf { it > 0 } ?: apk.bytes
+                body.byteStream().use { input ->
+                    part.outputStream().use { out ->
+                        val buffer = ByteArray(64 * 1024)
+                        var done = 0L
+                        while (true) {
+                            ensureActive()
+                            val n = input.read(buffer)
+                            if (n < 0) break
+                            out.write(buffer, 0, n)
+                            digest.update(buffer, 0, n)
+                            done += n
+                            if (total > 0) onProgress((done.toFloat() / total).coerceIn(0f, 1f))
+                        }
                     }
                 }
             }
-        }
-        // Cut short, with no checksum to catch it, it went to the installer and failed there.
-        if (apk.bytes > 0 && part.length() != apk.bytes) {
-            part.delete()
-            throw IOException("The download stopped before the end; try again")
-        }
-        val actual = digest.digest().hex()
-        release.sums?.let { sums ->
-            val listed = listedSum(sums, apk.name)
-            if (listed != null && !listed.equals(actual, ignoreCase = true)) {
-                part.delete()
-                throw IOException("The download is damaged (checksum mismatch)")
+            // Cut short, with no checksum to catch it, it went to the installer and failed there.
+            if (apk.bytes > 0 && part.length() != apk.bytes) {
+                throw IOException("The download stopped before the end; try again")
             }
+            val actual = digest.digest().hex()
+            release.sums?.let { sums ->
+                val listed = listedSum(sums, apk.name)
+                if (listed != null && !listed.equals(actual, ignoreCase = true)) {
+                    throw IOException("The download is damaged (checksum mismatch)")
+                }
+            }
+            if (target.exists() && !target.delete()) throw IOException("Couldn't replace the previous download")
+            if (!part.renameTo(target)) throw IOException("Couldn't save the download")
+            target
+        } catch (e: Throwable) {
+            part.delete()
+            throw e
         }
-        if (!part.renameTo(target)) throw IOException("Couldn't save the download")
-        target
     }
 
     private fun listedSum(sums: UpdateCheck.Asset, fileName: String): String? =
@@ -237,6 +251,7 @@ object Updater {
     fun install(context: Context, apk: File) {
         _installState.value = InstallState.Idle
         _confirmationIntent.value = null
+        installerLaunched = false
         val appContext = context.applicationContext
         val installer = appContext.packageManager.packageInstaller
         val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL).apply {
@@ -272,7 +287,6 @@ object Updater {
             if (fallback != null) {
                 _installState.value = InstallState.PendingConfirmation
                 _confirmationIntent.value = fallback
-                runCatching { appContext.startActivity(fallback) }
                 return
             }
             throw e
@@ -288,10 +302,9 @@ object Updater {
                         ?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
                     _installState.value = InstallState.PendingConfirmation
                     if (confirm != null) {
-                        // Save for the foreground Activity first so OEM BAL limits never swallow the prompt.
+                        // Hand off exclusively to the foreground Activity (AppRoot) so OEM BAL limits
+                        // never swallow the prompt and devices never double-launch it.
                         _confirmationIntent.value = confirm
-                        runCatching { context.startActivity(confirm) }
-                            .onFailure { Log.w(TAG, "Background launch of installer prompt blocked; waiting for foreground Activity", it) }
                     }
                 }
                 PackageInstaller.STATUS_SUCCESS -> {
