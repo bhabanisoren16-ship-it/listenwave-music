@@ -1,0 +1,2 @@
+- Fix updater, WaveApp cold-start, playback, iOS, site, and CI bugs
+- Remove 'Comments button' from SettingsLayout to fix SettingsLayoutTest
